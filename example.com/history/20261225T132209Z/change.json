@@ -1,0 +1,28 @@
+{
+  "time": "2026-12-25T14:22:09+01:00",
+  "kind": "change",
+  "reason": "Reusable blocks added and two of them used in the article on how a page is made",
+  "content": [
+    "20261224-5",
+    "20261225-1",
+    "20261225-2",
+    "20261225-3",
+    "20261225-4",
+    "20261225-5",
+    "20261225-6",
+    "20261225-7"
+  ],
+  "files": {
+    "data/block-categories.json": "added",
+    "data/blocks/de/affiliate-note.md": "added",
+    "data/blocks/de/key-points.md": "added",
+    "data/blocks/de/project-box.md": "added",
+    "data/blocks/en/affiliate-note.md": "added",
+    "data/blocks/en/key-points.md": "added",
+    "data/blocks/en/project-box.md": "added",
+    "data/pages/de/artikel/so-entsteht-eine-seite.md": "changed",
+    "data/pages/en/articles/how-a-page-is-made.md": "changed",
+    "design/block.html": "added",
+    "design/style.css": "changed"
+  }
+}

@@ -1,0 +1,23 @@
+# Same line endings on every system. The history of the store module "files" is compared
+# byte by byte, so converted line endings would look like changes.
+* text=auto eol=lf
+
+*.svg  text
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+
+# Generated files: collapsed in diffs and left out of the language statistics on GitHub
+example.com/www-public/** linguist-generated
+example.com/history/**    linguist-generated
+
+# Not part of the release archives
+.gitattributes        export-ignore
+.gitignore            export-ignore
+.github               export-ignore
+.claude               export-ignore
+example.com/history   export-ignore
+example.com/reports   export-ignore

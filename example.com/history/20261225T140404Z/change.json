@@ -1,0 +1,13 @@
+{
+  "time": "2026-12-25T15:04:04+01:00",
+  "kind": "change",
+  "reason": "Recheck after 6 months set for the article on how a page is made",
+  "content": [
+    "20261224-5",
+    "20261225-1"
+  ],
+  "files": {
+    "data/pages/de/artikel/so-entsteht-eine-seite.md": "changed",
+    "data/pages/en/articles/how-a-page-is-made.md": "changed"
+  }
+}

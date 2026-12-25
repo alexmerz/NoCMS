@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>So entsteht eine Seite – Example.com</title>
+  <meta name="description" content="Der Weg vom Markdown-Text über die HTML-Vorlage bis zur fertigen Datei auf dem Webserver.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/">
+  <link rel="alternate" hreflang="en" href="https://example.com/en/web/static-websites/how-a-page-is-made/">
+  <link rel="alternate" hreflang="de" href="https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/">
+  <link rel="alternate" hreflang="x-default" href="https://example.com/en/web/static-websites/how-a-page-is-made/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Example.com">
+  <meta property="og:title" content="So entsteht eine Seite">
+  <meta property="og:description" content="Der Weg vom Markdown-Text über die HTML-Vorlage bis zur fertigen Datei auf dem Webserver.">
+  <meta property="og:url" content="https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/">
+  <meta property="article:published_time" content="2026-12-24T15:26:00+01:00">
+  <meta property="article:modified_time" content="2026-12-25T14:10:44+01:00">
+  <meta property="og:image" content="https://example.com/media/pages.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Zeichnung von drei Webseiten nebeneinander, jede mit Überschrift, Bild und Textzeilen.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "So entsteht eine Seite", "description": "Der Weg vom Markdown-Text über die HTML-Vorlage bis zur fertigen Datei auf dem Webserver.", "inLanguage": "de", "image": ["https://example.com/media/pages.png"], "datePublished": "2026-12-24T15:26:00+01:00", "dateModified": "2026-12-25T14:10:44+01:00", "author": [{"@type": "Person", "name": "Jane Doe", "url": "https://example.com/de/autoren/jane-doe/", "jobTitle": "Beispielautorin"}], "publisher": {"@type": "Organization", "name": "Example.com", "url": "https://example.com/de/ueber/", "logo": "https://example.com/media/logo.svg"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/"}, "citation": [{"@type": "CreativeWork", "name": "CommonMark Spec", "url": "https://spec.commonmark.org/0.31.2/", "author": [{"@type": "Person", "name": "John MacFarlane"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://example.com/de/"}, {"@type": "ListItem", "position": 2, "name": "Web", "item": "https://example.com/de/web/"}, {"@type": "ListItem", "position": 3, "name": "Statische Webseiten", "item": "https://example.com/de/web/statische-webseiten/"}, {"@type": "ListItem", "position": 4, "name": "So entsteht eine Seite", "item": "https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/"}]}</script>
+  <link rel="alternate" type="application/rss+xml" title="Example.com" href="../../../feed.xml">
+  <link rel="stylesheet" href="../../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Zum Inhalt springen</a>
+  <header>
+    <p class="site-name"><img src="../../../../media/logo.svg" alt="Logo von Example.com" width="64" height="64"> <span class="image-title visually-hidden">Example.com-Logo</span> <span class="image-description visually-hidden">Ein blaues Quadrat mit einem weißen Blatt Papier.</span> <span class="image-credit visually-hidden">Bild: NoCMS, CC0 1.0</span> <a href="../../../">Example.com</a></p>
+    <nav aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="../../../">Start</a></li>
+        <li><a href="../../">Web</a></li>
+        <li><a href="../../../ueber/">Über</a></li>
+      </ul>
+    </nav>
+    <nav class="languages" aria-label="Sprache">
+      <ul>
+        <li><a href="../../../../en/web/static-websites/how-a-page-is-made/" lang="en" hreflang="en">English</a></li>
+        <li><a href="./" lang="de" hreflang="de" aria-current="true">Deutsch</a></li>
+      </ul>
+    </nav>
+  </header>
+  <nav class="breadcrumb" aria-label="Brotkrümelnavigation">
+    <ol>
+      <li><a href="../../../">Start</a></li>
+      <li><a href="../../">Web</a></li>
+      <li><a href="../">Statische Webseiten</a></li>
+      <li aria-current="page">So entsteht eine Seite</li>
+    </ol>
+  </nav>
+  <main id="content">
+    <h1>So entsteht eine Seite</h1>
+    <p class="meta">Von <a href="../../../autoren/jane-doe/">Jane Doe</a>, <time datetime="2026-12-24T15:26:00+01:00">24. Dezember 2026</time></p>
+    <p class="meta">Aktualisiert am <time datetime="2026-12-25T14:10:44+01:00">25. Dezember 2026</time> · <a href="#changes">Änderungen: 1</a></p>
+    <p class="abstract">Der Weg vom Markdown-Text über die HTML-Vorlage bis zur fertigen Datei auf dem Webserver.</p>
+    <figure>
+      <img src="../../../../media/pages.png" srcset="../../../../media/pages-480.png 480w, ../../../../media/pages.png 1200w" sizes="(min-width: 44rem) 41.5rem, calc(100vw - 2.5rem)" alt="Zeichnung von drei Webseiten nebeneinander, jede mit Überschrift, Bild und Textzeilen." width="1200" height="800">
+      <figcaption><span class="image-title visually-hidden">Drei Webseiten</span> <span class="image-description visually-hidden">Alle Seiten einer Webseite haben denselben Aufbau.</span> <span class="image-credit">Bild: NoCMS, CC0 1.0</span></figcaption>
+    </figure>
+    <aside class="block block-key-points" aria-label="Kurz gefasst">
+      <p class="block-title">Kurz gefasst</p>
+      <ul>
+        <li>Der Text steht in einer Markdown-Datei.</li>
+        <li>Eine Vorlage legt Kopf, Navigation und Fuß fest.</li>
+        <li>Das Ergebnis ist eine HTML-Datei für jeden Webserver.</li>
+      </ul>
+    </aside>
+    <p>Am Anfang steht eine Markdown-Datei. Sie enthält den Text und einige Metadaten wie Titel und Datum.</p>
+    <figure>
+      <img src="../../../../media/workflow.svg" alt="Ablauf in drei Schritten: Aus Markdown wird über das Template HTML." width="640" height="160" loading="lazy">
+      <figcaption><span class="image-title">Arbeitsablauf</span> <span class="image-description">Von der Quelle zur fertigen Seite.</span> <span class="image-credit">Bild: NoCMS, CC0 1.0</span></figcaption>
+    </figure>
+    <h2>Vorlage</h2>
+    <p>Die Vorlage legt Kopf, Navigation und Fuß fest. Ändert sie sich, werden alle Seiten neu erzeugt.</p>
+    <h2>Ergebnis</h2>
+    <p>Das Ergebnis ist eine HTML-Datei, die jeder Webserver ausliefern kann. Mehr dazu steht auf der Seite <a href="../../../ueber/">Über diese Webseite</a>.</p>
+    <h2>Verlauf</h2>
+    <p>Jede Änderung wird mit Zeitpunkt und Grund festgehalten. Frühere Fassungen lassen sich wiederherstellen.</p>
+    <aside class="block block-project-box" aria-label="Softwareprojekt">
+      <p><strong><a href="https://github.com/alexmerz/NoCMS">NoCMS</a></strong></p>
+      <p>Lizenz: MIT</p>
+    </aside>
+    <dl class="terms">
+      <div><dt>Kategorien</dt><dd><a href="../">Web › Statische Webseiten</a></dd></div>
+      <div><dt>Schlagwörter</dt><dd><a href="../../../schlagwoerter/html/">HTML</a>, <a href="../../../schlagwoerter/markdown/">Markdown</a></dd></div>
+      <div><dt>Hashtags</dt><dd>#nocms, #webseite</dd></div>
+    </dl>
+    <section class="authors">
+      <h2>Geschrieben von</h2>
+      <div class="author">
+        <p class="author-name"><a href="../../../autoren/jane-doe/">Jane Doe</a>, Beispielautorin</p>
+        <p>Jane Doe ist die erfundene Autorin dieser Beispielwebseite.</p>
+      </div>
+    </section>
+    <section class="sources">
+      <h2>Quellen</h2>
+      <ol>
+        <li><a href="https://spec.commonmark.org/0.31.2/">CommonMark Spec</a>, John MacFarlane, 2024, abgerufen am <time datetime="2026-12-25T14:55:22+01:00">25. Dezember 2026</time></li>
+      </ol>
+    </section>
+    <section class="changes" id="changes">
+      <h2>Änderungen</h2>
+      <ul>
+        <li><time datetime="2026-12-25T14:10:44+01:00">25. Dezember 2026</time>, Version 1.1: Abschnitt über den Verlauf ergänzt.</li>
+      </ul>
+    </section>
+    <p class="meta">Lesezeit in Minuten: 1</p>
+  </main>
+  <footer>
+    <p>Example.com · <a href="../../../feed.xml">RSS-Feed</a></p>
+  </footer>
+</body>
+</html>

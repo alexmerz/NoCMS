@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Example.com</title>
+    <link>https://example.com/de/</link>
+    <description>Beispielwebseite für NoCMS</description>
+    <language>de</language>
+    <atom:link href="https://example.com/de/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>So entsteht eine Seite</title>
+      <link>https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/</link>
+      <guid isPermaLink="false">20261225-1</guid>
+      <description>Der Weg vom Markdown-Text über die HTML-Vorlage bis zur fertigen Datei auf dem Webserver.</description>
+      <category>Statische Webseiten</category>
+      <category>HTML</category>
+      <category>Markdown</category>
+      <pubDate>Thu, 24 Dec 2026 15:26:00 +0100</pubDate>
+    </item>
+    <item>
+      <title>Warum statische Seiten?</title>
+      <link>https://example.com/de/web/statische-webseiten/warum-statische-seiten/</link>
+      <guid isPermaLink="false">20261224-6</guid>
+      <description>Statische Seiten brauchen weder Datenbank noch Programme auf dem Webserver. Für kleine Webseiten reicht das.</description>
+      <category>Statische Webseiten</category>
+      <category>HTML</category>
+      <category>Markdown</category>
+      <pubDate>Thu, 24 Dec 2026 15:26:00 +0100</pubDate>
+    </item>
+  </channel>
+</rss>

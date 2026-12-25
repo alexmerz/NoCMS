@@ -1,0 +1,11 @@
+{
+  "page": {
+    "readingTime": {
+      "type": "number",
+      "required": true,
+      "appliesTo": ["article"],
+      "label": { "en": "Reading time in minutes", "de": "Lesezeit in Minuten" },
+      "description": "Whole minutes, rounded up, at 200 words per minute"
+    }
+  }
+}

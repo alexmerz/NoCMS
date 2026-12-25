@@ -1,0 +1,18 @@
+{
+  "legal": {
+    "label": {
+      "en": "Legal",
+      "de": "Rechtliches"
+    },
+    "description": {
+      "en": "Notes for transparency or required by law",
+      "de": "Hinweise zur Transparenz oder aus rechtlichen Gründen"
+    }
+  },
+  "boxes": {
+    "label": {
+      "en": "Boxes",
+      "de": "Kästen"
+    }
+  }
+}

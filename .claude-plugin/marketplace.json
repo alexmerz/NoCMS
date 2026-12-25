@@ -1,0 +1,14 @@
+{
+  "name": "nocms",
+  "description": "Maintain small static websites without a CMS",
+  "owner": {
+    "name": "Alexander Merz"
+  },
+  "plugins": [
+    {
+      "name": "nocms",
+      "source": "./agent",
+      "description": "Create, change and check the pages of small static websites"
+    }
+  ]
+}

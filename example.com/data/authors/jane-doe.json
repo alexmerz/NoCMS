@@ -1,0 +1,29 @@
+{
+  "type": "person",
+  "name": "Jane Doe",
+  "slug": "jane-doe",
+  "summary": {
+    "en": "Jane Doe is the fictional author of this example website.",
+    "de": "Jane Doe ist die erfundene Autorin dieser Beispielwebseite."
+  },
+  "jobTitle": {
+    "en": "Example author",
+    "de": "Beispielautorin"
+  },
+  "affiliation": {
+    "name": "Example.com"
+  },
+  "bio": {
+    "en": "This profile shows which information an author page can contain.\n\nOn a real website, it would explain who writes here and what qualifies this person.",
+    "de": "Dieses Profil zeigt, welche Angaben eine Autorenseite enthalten kann.\n\nAuf einer echten Webseite stünde hier, wer schreibt und was diese Person dafür qualifiziert."
+  },
+  "expertise": [
+    {
+      "label": {
+        "en": "Static websites",
+        "de": "Statische Webseiten"
+      },
+      "category": "static-websites"
+    }
+  ]
+}

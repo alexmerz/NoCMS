@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Example.com</title>
+    <link>https://example.com/en/</link>
+    <description>Example website for NoCMS</description>
+    <language>en</language>
+    <atom:link href="https://example.com/en/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>How a page is made</title>
+      <link>https://example.com/en/web/static-websites/how-a-page-is-made/</link>
+      <guid isPermaLink="false">20261224-5</guid>
+      <description>The path from the Markdown text through the HTML template to the finished file on the web server.</description>
+      <category>Static websites</category>
+      <category>HTML</category>
+      <category>Markdown</category>
+      <pubDate>Thu, 24 Dec 2026 15:26:00 +0100</pubDate>
+    </item>
+  </channel>
+</rss>

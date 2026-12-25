@@ -1,0 +1,30 @@
+{
+  "time": "2026-12-25T14:10:44+01:00",
+  "kind": "start",
+  "reason": "Start of the history",
+  "content": [],
+  "files": {
+    "config/fields.json": "added",
+    "config/rules.md": "added",
+    "data/authors/jane-doe.json": "added",
+    "data/categories.json": "added",
+    "data/media/logo.svg": "added",
+    "data/media/logo.svg.json": "added",
+    "data/media/pages.png": "added",
+    "data/media/pages.png.json": "added",
+    "data/media/workflow.svg": "added",
+    "data/media/workflow.svg.json": "added",
+    "data/pages/de/artikel/so-entsteht-eine-seite.md": "added",
+    "data/pages/de/artikel/warum-statische-seiten.md": "added",
+    "data/pages/de/index.md": "added",
+    "data/pages/de/ueber.md": "added",
+    "data/pages/en/about.md": "added",
+    "data/pages/en/articles/how-a-page-is-made.md": "added",
+    "data/pages/en/index.md": "added",
+    "data/site.json": "added",
+    "data/tags.json": "added",
+    "design/page.html": "added",
+    "design/redirect.html": "added",
+    "design/style.css": "added"
+  }
+}

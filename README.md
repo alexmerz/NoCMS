@@ -1,0 +1,157 @@
+# NoCMS
+
+Maintain a website by talking to Claude, without a CMS, a database or a build tool.
+
+NoCMS is a plugin for [Claude Code](https://claude.com/claude-code). Your content is stored as plain Markdown and JSON files. You say what
+should change, and Claude writes the source, generates the HTML pages, checks the result and records the change. You can read, copy and
+move all files without NoCMS.
+
+> **Status:** 0.1.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+
+## What it can do
+
+- **Articles and pages** with categories, tags, authors, sources, images and SEO metadata
+- **Several languages**, kept in sync or deliberately different, article by article
+- **Author pages** with verifiable profiles, and expert reviews of articles
+- **Search engines:** readable addresses, canonical URLs, language links, structured data, sitemap and RSS feeds
+- **Internal links** and overlaps between articles, which Claude looks for on its own
+- **Reusable blocks** such as a disclaimer or a product box, which Claude suggests where they fit
+- **Images** in several sizes, created automatically
+- **History:** every change can be traced and undone. You decide which changes visitors see
+- **Rechecks:** a date or a period after which an article should be looked at again
+- **Checks** of links, metadata, accessibility and content
+- **Editors:** the history shows who asked for a change
+- **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
+
+Claude does not invent facts, sources, credentials or legal texts. If something is missing, it asks.
+
+### When it does not fit
+
+NoCMS is meant for small websites. When the layout changes, every page is generated again. With a few dozen pages that is no
+problem. With hundreds, a classic static site generator is the better choice. There is also no search, no forms and no comments, no
+paginated overviews, and no automatic upload yet.
+
+## Installation
+
+You need Claude Code. Enter there:
+
+```text
+/plugin marketplace add alexmerz/NoCMS
+/plugin install nocms@nocms
+```
+
+## First steps
+
+1. Create an empty directory for your website and start Claude Code in it.
+2. Say: "Set up a new website with NoCMS." Claude asks for the name, domain, languages, publisher, author and editors.
+3. Continue in your own language, for example:
+   - "Add a page about our opening hours."
+   - "Write an article about baking bread and publish it."
+   - "The links should be dark green."
+   - "Check the website."
+4. Copy the contents of `www-public/` to your web server.
+
+To view the website on your own computer, use a small local web server, because links lead to directories. With Python, for example:
+
+```sh
+python -m http.server 8000 --directory www-public
+```
+
+A complete example in English and German is in [example.com](example.com). Its people and contents are fictional.
+
+## Skills
+
+Just describe your task. Claude chooses the right skill, but you can also call it directly.
+
+| Skill | Task | For example |
+| --- | --- | --- |
+| `/nocms:setup` | Set up a website, change domain, publisher or editors | "The website moves to a new domain." |
+| `/nocms:create-page` | Write and change content, languages, authors | "Translate this article into German." |
+| `/nocms:blocks` | Reusable blocks | "Create a block with our note on affiliate links." |
+| `/nocms:render` | Generate the website, change the design | "Make the header smaller." |
+| `/nocms:check-page` | Find errors | "Check the website." |
+| `/nocms:recheck` | Keep content current | "Show me this article again in 6 months." |
+| `/nocms:history` | Show, compare and restore earlier states | "What has changed since October?" |
+| `/nocms:customize` | Own fields and rules | "Every article needs a reading time." |
+| `/nocms:deploy` | Put the website online and check it there | "Is the live website working?" |
+
+NoCMS sends no reminders. Claude names articles that are due for a recheck when you ask or have the website checked.
+
+## A website with NoCMS
+
+| Directory | Contents |
+| --- | --- |
+| `data/` | All content: pages, blocks, authors, categories, tags, images and the settings in `site.json` |
+| `design/` | HTML templates and CSS |
+| `config/` | Your own fields and rules, the list of editors, and your own backend modules |
+| `history/` | Earlier states, if they are kept as files |
+| `reports/` | Check reports |
+| `deploy/` | What a backend module remembers, such as the uploaded files |
+| `www-public/` | The generated website. Never edit it by hand |
+
+Only `www-public/` belongs on the web server.
+
+## Several websites and updates
+
+Every website has its own directory with everything that belongs to it. Start Claude Code there, one chat per website. The plugin itself stores nothing about them.
+
+By default, the plugin is installed for all directories. With `--scope local`, it is installed only for the current one, so websites can use different versions:
+
+```sh
+claude plugin install nocms@nocms --scope local
+```
+
+Update it with these commands. For a local installation, add `--scope local` to the second one:
+
+```sh
+claude plugin marketplace update nocms
+claude plugin update nocms@nocms
+```
+
+An update does not change your websites. Then say "Bring the website up to date" to add what the new version needs, without losing your design. What is new is in the
+[changelog](agent/CHANGELOG.md).
+
+## Modules
+
+Content, output, storage and hosting do not depend on each other. A website selects its modules in `data/site.json`:
+
+| Setting | Decides | Available |
+| --- | --- | --- |
+| `render` | What the content is turned into | [`pure-static-html`](agent/render/pure-static-html/RENDER.md): plain HTML and CSS without JavaScript |
+| `store` | Where the history is kept | [`files`](agent/store/files/STORE.md): in ordinary files (default)<br>[`git`](agent/store/git/STORE.md): in a Git repository |
+| `backend` | How the website gets online | [`manual`](agent/backend/manual/BACKEND.md): you copy the files yourself |
+
+A module consists mainly of instructions in Markdown. How to write your own, for example for another output format, a database or a hosting
+service, is described for [render modules](agent/render/README.md), [store modules](agent/store/README.md) and
+[backend modules](agent/backend/README.md).
+
+A backend module can live in the website itself, in `config/backend/`. Say "Develop a backend module for SFTP", for example, to try one out without changing the plugin.
+[DEVELOP.md](agent/backend/DEVELOP.md) describes this and how a proven module becomes part of the plugin.
+
+## Details
+
+| Topic | Document |
+| --- | --- |
+| Fields of articles and pages, sources, rechecks, public changes | [data-format.md](agent/skills/create-page/references/data-format.md) |
+| Addresses, categories and redirects | [addresses.md](agent/skills/create-page/references/addresses.md) |
+| Languages and synchronization | [variants.md](agent/skills/create-page/references/variants.md) |
+| Authors, reviews and publisher | [authors.md](agent/skills/create-page/references/authors.md) |
+| Images and their metadata | [images.md](agent/skills/create-page/references/images.md) |
+| Editors | [editors.md](agent/skills/setup/references/editors.md) |
+| Internal links | [internal-links.md](agent/skills/create-page/references/internal-links.md) |
+| Reusable blocks | [block-format.md](agent/skills/blocks/references/block-format.md) |
+| Own fields and rules | [customization.md](agent/skills/customize/references/customization.md) |
+
+## This repository
+
+| Directory | Contents |
+| --- | --- |
+| `agent/` | The plugin: `skills/`, `render/`, `store/` and `backend/` |
+| `.claude-plugin/` | The marketplace entry for the installation |
+| `example.com/` | The example website. Its history and check reports are only in the repository, not in the release archives |
+
+To try out changes to the plugin, start Claude Code with `claude --plugin-dir ./agent` and check it with `claude plugin validate ./agent`.
+
+## License
+
+[MIT](LICENSE)
