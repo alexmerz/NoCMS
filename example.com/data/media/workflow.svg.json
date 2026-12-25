@@ -1,0 +1,18 @@
+{
+  "alt": {
+    "en": "Three steps: Markdown becomes HTML by way of the template.",
+    "de": "Ablauf in drei Schritten: Aus Markdown wird über das Template HTML."
+  },
+  "title": {
+    "en": "Workflow",
+    "de": "Arbeitsablauf"
+  },
+  "description": {
+    "en": "From the source to the finished page.",
+    "de": "Von der Quelle zur fertigen Seite."
+  },
+  "credit": "NoCMS, CC0 1.0",
+  "license": "CC0 1.0",
+  "width": 640,
+  "height": 160
+}

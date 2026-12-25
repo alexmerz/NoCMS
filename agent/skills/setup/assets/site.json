@@ -1,0 +1,32 @@
+{
+  "name": "WEBSITE NAME",
+  "baseUrl": "https://ADDRESS",
+  "formatVersion": 1,
+  "pluginVersion": "PLUGIN VERSION",
+  "render": "pure-static-html",
+  "store": "files",
+  "backend": "manual",
+  "urlStyle": "directory",
+  "timeZone": "TIME ZONE",
+  "showTime": false,
+  "imageInfo": ["description", "credit"],
+  "changeInfo": "date",
+  "defaultLanguage": "en",
+  "defaultCategory": "general",
+  "publisher": {
+    "type": "organization",
+    "name": "PUBLISHER"
+  },
+  "languages": {
+    "en": {
+      "label": "English",
+      "description": "ONE SENTENCE ABOUT THE WEBSITE",
+      "navigation": [
+        { "label": "Home", "page": "index.md" }
+      ],
+      "tagPath": "tags",
+      "authorPath": "authors",
+      "strings": {}
+    }
+  }
+}

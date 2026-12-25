@@ -1,0 +1,20 @@
+{
+  "general": {
+    "label": { "en": "General", "de": "Allgemein" },
+    "slug": { "en": "general", "de": "allgemein" }
+  },
+  "web": {
+    "label": { "en": "Web", "de": "Web" },
+    "slug": { "en": "web", "de": "web" },
+    "description": {
+      "en": "Articles about websites and how they are made.",
+      "de": "Artikel über Webseiten und wie sie entstehen."
+    },
+    "children": {
+      "static-websites": {
+        "label": { "en": "Static websites", "de": "Statische Webseiten" },
+        "slug": { "en": "static-websites", "de": "statische-webseiten" }
+      }
+    }
+  }
+}

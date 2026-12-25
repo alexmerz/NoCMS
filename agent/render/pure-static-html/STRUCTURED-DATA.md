@@ -1,0 +1,58 @@
+# Structured data
+
+`{{structured_data}}` contains one `<script type="application/ld+json">` per line, each with one JSON object
+on one line, with `"@context": "https://schema.org"`. Write `<` as `\u003c`. All URLs are full URLs. Leave out
+properties without a value. Everything in it is also visible on the page or belongs to its metadata. Never
+add anything that is not in the source.
+
+| Page | Objects in this order |
+| --- | --- |
+| Start page of a language | Publisher |
+| Article | `Article`, `BreadcrumbList` |
+| Author page | `ProfilePage`, `BreadcrumbList` |
+| Overview page | `BreadcrumbList` |
+| Other page | none, the placeholder is empty |
+
+## BreadcrumbList
+
+`itemListElement` with one `ListItem` per entry of the breadcrumb: `position` from 1, `name` and `item` (URL).
+
+## Author reference
+
+Used in articles for every author and reviewer:
+
+- `@type`: `Person` or `Organization`
+- `name`: only `name`, without title or position
+- `url`: URL of the author page
+- for persons `honorificPrefix` and `jobTitle`
+
+## Publisher
+
+- `@type`: `Organization` or `Person`, `name`
+- `url`: URL of the `aboutPage` in the language of the page, otherwise of the start page of the language
+- `logo` (for persons `image`): URL of the image
+- `sameAs`: list of the URLs from `profiles`
+
+## Article
+
+- `@type`: `Article`
+- `headline`: `title`, `description`: `abstract`, `inLanguage`: language of the page
+- `image`: list with the URL of the lead image
+- `datePublished`: `displayPublished`, `dateModified`: `date` of the newest entry in `changes`
+- `citation`: list with one entry per source: `@type` `CreativeWork`, `name`, `url`, and if present `author` (`@type` `Person`, `name`; one per name) and `publisher`
+  (`@type` `Organization`, `name`)
+- `author`: list with one author reference per author, never several names in one
+- `publisher`: the publisher
+- `mainEntityOfPage`: `@type` `WebPage`, `@id` with the canonical URL, and after a review `reviewedBy` (list of
+  author references) and `lastReviewed` (`reviewedAt`)
+
+## ProfilePage
+
+- `@type`: `ProfilePage`, `url`: URL of the page, `inLanguage`
+- `mainEntity`: author reference plus
+  - `description`: `summary`, `image`: URL of the image
+  - `sameAs`: list of the URLs from `profiles`
+  - `knowsAbout`: list of the `label` from `expertise`
+  - for persons `worksFor`: `@type` `Organization`, `name` and `url` from `affiliation`
+  - for persons `hasCredential`: list with `@type` `EducationalOccupationalCredential`, `name`, `url` and
+    `recognizedBy` (`@type` `Organization`, `name` from `issuer`)

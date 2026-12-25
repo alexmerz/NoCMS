@@ -1,0 +1,10 @@
+{
+  "html": {
+    "label": { "en": "HTML", "de": "HTML" },
+    "slug": { "en": "html", "de": "html" }
+  },
+  "markdown": {
+    "label": { "en": "Markdown", "de": "Markdown" },
+    "slug": { "en": "markdown", "de": "markdown" }
+  }
+}

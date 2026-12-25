@@ -1,0 +1,10 @@
+{
+  "time": "2026-12-25T15:17:34+01:00",
+  "kind": "change",
+  "reason": "List of editors and plugin version added",
+  "content": [],
+  "files": {
+    "config/editors.json": "added",
+    "data/site.json": "changed"
+  }
+}

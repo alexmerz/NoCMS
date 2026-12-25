@@ -1,0 +1,18 @@
+{
+  "alt": {
+    "en": "Drawing of three web pages side by side, each with a heading, an image and lines of text.",
+    "de": "Zeichnung von drei Webseiten nebeneinander, jede mit Überschrift, Bild und Textzeilen."
+  },
+  "title": {
+    "en": "Three web pages",
+    "de": "Drei Webseiten"
+  },
+  "description": {
+    "en": "All pages of a website share the same structure.",
+    "de": "Alle Seiten einer Webseite haben denselben Aufbau."
+  },
+  "credit": "NoCMS, CC0 1.0",
+  "license": "CC0 1.0",
+  "width": 1200,
+  "height": 800
+}

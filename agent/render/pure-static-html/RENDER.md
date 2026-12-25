@@ -1,0 +1,262 @@
+# Render module: pure-static-html
+
+Turns the content into plain HTML files, CSS, a sitemap and RSS feeds. What the server and its
+requirements are is described by the backend module. Only pages with `status: published` are generated.
+
+## Setup for a new website
+
+- Copy `assets/page.html`, `assets/block.html`, `assets/redirect.html` and `assets/style.css` to `design/`.
+- Copy the texts from `assets/strings.json` to the `strings` of every language in `data/site.json`
+  and translate them. Keep the parts in braces such as `{authors}`.
+
+## Scope
+
+| Changed | Generate again |
+| --- | --- |
+| A page | This page and the sitemap |
+| An article | The article, the overview pages of all its categories (with their parents) and tags, the pages of its authors and reviewers, before and after the change, the pages linking to it if its title or address changed, the feed of the language and the sitemap |
+| An author | Their page in all languages, all articles they wrote or reviewed, and the sitemap |
+| Variants added, removed, published, unpublished or with a new address | In addition, all variants of the group |
+| An image | Its sizes and all pages using it. For images in `design/page.html`, all pages |
+| A block, or its template in `design/blocks/` | All pages using it, also through other blocks |
+| `design/block.html` | All pages with blocks |
+| `data/block-categories.json` | Nothing |
+| `data/categories.json` or `data/tags.json` | The overview pages of the changed entry, its parents and children, all articles using them, their feeds and the sitemap |
+| `data/redirects.json` | The redirect pages |
+| `data/site.json` or `design/page.html` | All pages, start page, sitemap and feeds |
+| `config/fields.json` | All pages with a changed field |
+| `config/rules.md` | Whatever the changed rule affects |
+| `design/redirect.html` | `www-public/index.html` and all redirect pages |
+| `design/style.css` | Only `www-public/style.css` |
+
+When a page is removed or unpublished, remove its HTML file and generate everything again that the table
+names for it. If a category, tag or author has no published article left, remove its page.
+
+## HTML pages
+
+Pages, articles, categories, tags and authors have a logical address, as described in
+[addresses.md](../../skills/create-page/references/addresses.md). `urlStyle` in `data/site.json` turns it
+into a file and a URL:
+
+| Logical address | `urlStyle` | File in `www-public/` | URL |
+| --- | --- | --- | --- |
+| `en` | both | `en/index.html` | `<baseUrl>/en/` |
+| `en/about` | `directory` | `en/about/index.html` | `<baseUrl>/en/about/` |
+| `en/about` | `file` | `en/about.html` | `<baseUrl>/en/about.html` |
+
+All pages are based on `design/page.html`. Copy everything outside the placeholders unchanged:
+
+| Placeholder | Content |
+| --- | --- |
+| `{{site_name}}` | `name` from `site.json` |
+| `{{language}}` | Language key of the page |
+| `{{title}}` | `title` of the page |
+| `{{seo_title}}` | `seoTitle`, otherwise `title` – `name` of the website |
+| `{{seo_description}}` | `seoDescription`, otherwise `abstract` |
+| `{{robots}}` | `robotsIndex` and `robotsFollow` with their defaults, separated by a comma, e.g. `index, follow`. Both are independent of each other |
+| `{{social}}` | Metadata for social networks, see below |
+| `{{canonical}}` | `canonical`. If it is missing, the URL of the page |
+| `{{alternates}}` | Links to the language variants for search engines, see Language selection |
+| `{{structured_data}}` | Data for search engines, see [STRUCTURED-DATA.md](STRUCTURED-DATA.md) |
+| `{{root}}` | Relative path from the file to the top level of `www-public/`: `../`, `../../` … |
+| `{{home}}` | Relative path from the file to the directory of the language: empty, `../` … |
+| `{{home_url}}` | Link to the start page of the language, see Links |
+| `{{breadcrumb}}` | See below |
+| `{{navigation}}` | One `<li><a href="…">…</a></li>` per entry of this language, with `aria-current="page"` on the current page |
+| `{{language_selection}}` | See below |
+| `{{strings.…}}` | Text from the `strings` of this language |
+| `{{content}}` | The content, see below |
+| `{{image.<file name>}}` | An image from `data/media/`, such as a logo, see Images in templates |
+| `{{custom.<field>}}`, `{{custom.<field>.label}}` | Value and label of a customized page field, see below |
+
+Escape `&`, `<`, `>` and `"` in text and attributes. Leave out lines consisting only of placeholders that
+are empty.
+
+**Language selection:** With several languages, a
+`<nav class="languages" aria-label="{{strings.languages}}">` with a `<ul>`. One entry per language,
+linking to its start page, with the `label` as text and `lang` and `hreflang` on the link. The
+language of the page gets `aria-current="true"`. With only one language, the placeholder is empty.
+If the page has a published variant in a language, link to it instead of the start page. On overview
+pages, link to the overview page of the same category or tag in that language, if there is one, and on
+author pages accordingly.
+
+**Alternates:** If at least two variants of a `variantGroup` are published, `{{alternates}}` contains one
+`<link rel="alternate" hreflang="…" href="…">` per line for each of them, including the page itself, with
+the full URL. Add `hreflang="x-default"` with the variant in the default language, if there is one. It
+makes no difference whether the variants are synchronized. Leave out variants with `robotsIndex: noindex` or a
+`canonical` of their own, and leave the placeholder empty on these pages and if fewer than two remain.
+
+**Breadcrumb:** For articles, categories, tags and authors,
+`<nav class="breadcrumb" aria-label="{{strings.breadcrumb}}">` with an `<ol>`: the start page with the text
+`{{strings.home}}`, then for articles and categories the path of categories (for articles the
+`primaryCategory`), and at the end the page itself as `<li aria-current="page">` without a link. For
+normal pages, it is empty.
+
+**Social:** One `<meta property="…" content="…">` per line:
+
+- `og:type` (`article`, `profile` for authors, otherwise `website`), `og:site_name`, `og:title` (`title`), `og:description` (like
+  `{{seo_description}}`) and `og:url` (like `{{canonical}}`)
+- for articles `article:published_time` (`displayPublished`) and, if set, `article:modified_time`
+  (`date` of the newest entry in `changes`)
+- with a lead image, or for authors with an `image`, `og:image` (full URL), `og:image:width`, `og:image:height` and `og:image:alt`, and
+  for articles and pages `<meta name="twitter:card" content="summary_large_image">`
+
+**Content of pages and articles:** In this order:
+
+1. `<h1>` with the title
+2. For articles, `<p class="meta">` with the `byline`: the authors, separated by commas and linked to their
+   pages, and `displayPublished`. Authors are always shown with their `honorificPrefix` before the name. For the
+   format, see Dates.
+   With a review, a second `<p class="meta">` with the `review` text, reviewers linked in the same way.
+   For articles and pages with `changes`, unless `changeInfo` is `none`, another `<p class="meta">` with the `updated` text and the date of
+   the newest entry, or the `corrected` text if that is a `correction`. With `count` and `list`, followed by ` · ` and
+   the `changeCount` text. With `list`, this text links to `#changes`
+3. `<p class="abstract">` with the `abstract`, if there is one
+4. The lead image, like every other image
+5. The converted Markdown
+6. For articles, `<dl class="terms">` with one `<div><dt>…</dt><dd>…</dd></div>` each for categories, tags
+   and hashtags. The `dt` is the text from `strings`. Separate entries with commas. The
+   primary category comes first. Categories, written with their parents (`Web › Accessibility`), and tags
+   link to their overview page. Hashtags have a `#` and no link. Leave out empty groups, and the
+   `<dl>` if all are empty
+7. For articles, `<section class="authors">` with `<h2>` and the text `writtenBy`. For each author one
+   `<div class="author">`: if there is an `image`, the image without visible metadata like in a template, then
+   `<p class="author-name">` with the linked name and, after a comma, the `jobTitle`, and `<p>` with the
+   `summary`
+8. With `sources`, `<section class="sources">` with `<h2>` and the text `sources`, and an `<ol>` with one `<li>` per source: `title`, linked to its `url`, then
+   `author`, `publisher`, `year` and the `accessed` text, separated by commas, as far as they exist. Sources of blocks on the page follow those of the page. Leave out
+   those with the same `url`, or without one the same `title`
+9. With `changes` and `changeInfo` `list`, `<section class="changes" id="changes">` with `<h2>` and the text `changes`, and a
+   `<ul>` with one `<li>` per entry, newest first: `date`, with a `version` a comma and the `changeVersion` text, then a colon, for a
+   `correction` `<strong>` with the `correction` text and a colon, and the `note`:
+   `<li><time …>December 25, 2026</time>, version 1.1: <strong>Correction:</strong> …</li>`
+
+**Content of author pages:** In this order, each part only if there is a value:
+
+1. `<h1>` with `honorificPrefix` and `name`
+2. `<p class="meta">` with `jobTitle` and the `name` of the `affiliation`, linked to its `url`, separated by a
+   comma
+3. `<p class="abstract">` with the `summary`
+4. The `image`, like every other image, with the default for visible metadata
+5. The `bio`, one `<p>` per paragraph
+6. `<h2>` with the text `expertise` and a `<ul>`. Entries with a `category` link to its overview page, if there is one
+7. `<h2>` with the text `experience` and a `<p>`
+8. `<h2>` with the text `credentials` and a `<ul>`: `name`, linked to its `url`, then `issuer` and `year`, separated by
+   commas
+9. `<h2>` with the text `profiles` and a `<ul>` with links with `rel="me"`
+10. `<h2>` with the text `articles` and `<ul class="articles">` like on overview pages, but with `<h3>`
+11. `<h2>` with the text `reviewedArticles` and the same list with the articles they reviewed
+
+The `title` is the name as in the `<h1>`, `{{seo_description}}` is the `summary`. Author pages are always
+`index, follow`.
+
+**Content of overview pages:** In this order:
+
+1. `<h1>` with the `label` of the category or tag
+2. `<p class="abstract">` with the `description`, if there is one
+3. For categories, `<ul class="subcategories">` with links to the direct subcategories that have an
+   overview page. Leave it out if there are none
+4. `<ul class="articles">` with all articles, sorted by `displayPublished`, newest first, then by `title`.
+   Each `<li>` contains `<h2>` with the linked title, `<p class="meta">` with `displayPublished` and `<p>`
+   with the `abstract`
+
+The `title` of an overview page is the `label`. `{{seo_description}}` is the `description`, otherwise the
+`overview` text from `strings`. Overview pages are always `index, follow` and have `og:type` `website`.
+
+Never output `searchIntent`, `recheck`, `recheckFrom`, `recheckNote`, `lastModified`, `firstPublished`, `synchronized` or the `version` of a page. A version is visible only in the
+list of changes. Nothing from the store module is output.
+
+**Dates:** Inside `<time datetime="…">` with the full value from the source, for example:
+
+| `showTime` | English | German |
+| --- | --- | --- |
+| `false` | `December 24, 2026` | `24. Dezember 2026` |
+| `true` | `December 24, 2026, 3:26 PM` | `24. Dezember 2026, 15:26 Uhr` |
+
+Write the visible text in the usual form of the language, in the `timeZone` of the website and without
+seconds or a leading zero in the hour (`9:30`, not `09:30`). With `showTime`, insert date and time into `dateTime` from `strings`. In metadata and the sitemap,
+output the full value unchanged, regardless of `showTime`.
+
+**Customized fields:** Fields from `config/fields.json` appear only where `design/page.html` contains
+their placeholder. Leave out every line containing a placeholder of a field that has no value on the
+page. Therefore each field, with its HTML, is on one line of its own, for example:
+
+```html
+<p class="meta">{{custom.readingTime.label}}: {{custom.readingTime}}</p>
+```
+
+Write a `date` as a date without a time and a `datetime` always with the time. Separate the entries of a list with commas and output a
+`url` as a link. For `boolean`, a line with only the label appears if the value is `true` and is
+left out if it is `false`. Fields of authors and media are output only if `config/rules.md` says where.
+
+**Blocks:** The format is described in [block-format.md](../../skills/blocks/references/block-format.md). At the place of the
+reference, output the block in the language of the page with the template `design/blocks/<name>.html`, or `design/block.html` if there is none:
+
+| Placeholder | Content |
+| --- | --- |
+| `{{block}}` | Name of the block |
+| `{{title}}` | `title` of the block |
+| `{{content}}` | The content, see below |
+| `{{root}}`, `{{language}}`, `{{strings.…}}`, `{{image.…}}`, `{{custom.…}}` | Like in `design/page.html`, with the customized fields of the block |
+
+`{{content}}` contains in this order, the first three only if `show` names them:
+
+1. `<p class="block-title">` with the `title`
+2. `<p class="meta">` with the `byline` and, after a review, another one with the `review` text, like in articles
+3. `<p class="abstract">` with the `abstract`
+4. `<p class="meta">` with the `updated` or `corrected` text, according to `changeInfo` of the block
+5. The `leadImage`, if there is one
+6. The converted text of the block with the values inserted, for `generated` the content from the page
+
+Links and images in a block are relative to its source file. Convert them so that they are right from the page. Escape
+values. Write a value of the type `date` or `datetime` as described under Dates. A block does not change the metadata, the structured data, the feed or the
+sitemap of the page.
+
+**Links:** All internal links are relative. They lead to exactly the URL of the target, so that it is the
+same as its `canonical`: with `directory` they end in `/` and never in `index.html`. The current directory
+is `./`. Replace links to `.md` files, `category:`, `tag:` and `author:` accordingly. A link with `{rel=…}` gets this `rel`, several values
+separated by spaces. Images are at the top level of
+`www-public/`: `{{root}}media/image.svg`.
+
+**Images:** Sizes, `srcset` and `loading` are described in [IMAGES.md](IMAGES.md). The metadata and the rules for what is visible are described in
+[images.md](../../skills/create-page/references/images.md). Every image in the content is a `<figure>` with
+`<img src alt width height>`, all texts in the language of the page, and a `<figcaption>`. It contains, on
+one line in this order and only if they have a value, separated by a space:
+
+```html
+<span class="image-title">…</span> <span class="image-description">…</span> <span class="image-credit">…</span>
+```
+
+The credit is inserted into `imageCredit` from `strings`. Parts that should not be visible additionally get
+the class `visually-hidden`, so only screen readers present them. For decoration, leave out the hidden parts,
+and the `<figcaption>` if it is empty.
+
+**Images in templates:** `{{image.<file name>}}` in `design/page.html`, for example `{{image.logo.svg}}`, stands
+for an image from `data/media/`. Without an addition, nothing but the image is visible.
+`{{image.logo.svg show=title,credit}}` makes parts visible. The output is `<img>` followed by the same spans,
+without `<figure>` and `<figcaption>`. Do not place the placeholder inside a link, because the link would
+then be read out with all metadata.
+
+## Other files
+
+- `index.html`: from `design/redirect.html`, forwards to the default language. `{{language}}` is the
+  default language, `{{target}}` the relative link to its start page, `{{canonical}}` its URL and
+  `{{label}}` its `label`.
+- Redirects, only if the backend module has `redirects` set to `output`: for every entry in `data/redirects.json`, the same page at the file of the `from` address.
+  `{{target}}` and `{{canonical}}` lead to the `to` address and `{{label}}` is its title.
+- `<language>/feed.xml`: one RSS 2.0 feed per language with its 20 latest articles, newest first,
+  even if there are none yet. Sort by `displayPublished`. Each entry has `title`,
+  `link` (URL of the page), `<guid isPermaLink="false">` with the `id`, `description` with the
+  `abstract`, one `category` with the `label` per category (primary one first) and tag, and `pubDate` with `displayPublished` in
+  the format `Thu, 24 Dec 2026 15:26:00 +0100`. The weekday must be right. The `channel` contains
+  `language` and an `atom:link` with `rel="self"`.
+- `sitemap.xml`: one for all languages, with every generated page including overview and
+  author pages, but without redirects. `<loc>` is the URL of the page, `<lastmod>` is the `date` of the newest entry in
+  `changes`, otherwise `displayPublished`, for overview and author pages the latest one of their articles. Leave out pages with `robotsIndex: noindex` and pages whose `canonical` is
+  a different address.
+- `style.css`: copy of `design/style.css`.
+- `media/`: the images in use in the sizes described in [IMAGES.md](IMAGES.md), without the `.json` files.
+- `robots.txt`: allows everything and names the address of the sitemap.
+
+If `www-public/` contains files that no longer have a source, name them and remove them only after
+confirmation.

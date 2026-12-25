@@ -1,0 +1,34 @@
+---
+id: 20261224-5
+type: article
+variantGroup: 20261224-5
+synchronized: true
+title: "How a page is made"
+slug: how-a-page-is-made
+abstract: "The path from the Markdown text through the HTML template to the finished file on the web server."
+authors: [jane-doe]
+status: published
+version: "1.0"
+lastModified: 2026-12-25T13:44:14+01:00
+firstPublished: 2026-12-24T15:26:00+01:00
+displayPublished: 2026-12-24T15:26:00+01:00
+primaryCategory: static-websites
+tags: [html, markdown]
+hashtags: [nocms, staticsite]
+leadImage: pages.png
+leadImageShow: [credit]
+custom:
+  readingTime: 1
+---
+
+It starts with a Markdown file. It contains the text and some metadata such as the title and date.
+
+![](../../../media/workflow.svg){show=all}
+
+## Template
+
+The template defines the header, navigation and footer. When it changes, all pages are generated again.
+
+## Result
+
+The result is an HTML file that any web server can deliver. There is more on the page [About this website](../about.md).

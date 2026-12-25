@@ -1,0 +1,18 @@
+{
+  "alt": {
+    "en": "Logo of Example.com",
+    "de": "Logo von Example.com"
+  },
+  "title": {
+    "en": "Example.com logo",
+    "de": "Example.com-Logo"
+  },
+  "description": {
+    "en": "A blue square with a white sheet of paper.",
+    "de": "Ein blaues Quadrat mit einem weißen Blatt Papier."
+  },
+  "credit": "NoCMS, CC0 1.0",
+  "license": "CC0 1.0",
+  "width": 64,
+  "height": 64
+}

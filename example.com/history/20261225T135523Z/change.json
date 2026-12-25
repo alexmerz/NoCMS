@@ -1,0 +1,17 @@
+{
+  "time": "2026-12-25T14:55:23+01:00",
+  "kind": "change",
+  "reason": "Search intent, sources and an internal link added to the articles, backend module and sources texts in site.json",
+  "content": [
+    "20261224-5",
+    "20261225-1",
+    "20261224-6"
+  ],
+  "files": {
+    "data/pages/de/artikel/so-entsteht-eine-seite.md": "changed",
+    "data/pages/de/artikel/warum-statische-seiten.md": "changed",
+    "data/pages/en/articles/how-a-page-is-made.md": "changed",
+    "data/site.json": "changed",
+    "design/style.css": "changed"
+  }
+}

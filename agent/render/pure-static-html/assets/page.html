@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{seo_title}}</title>
+  <meta name="description" content="{{seo_description}}">
+  <meta name="robots" content="{{robots}}">
+  <link rel="canonical" href="{{canonical}}">
+  {{alternates}}
+  {{social}}
+  {{structured_data}}
+  <link rel="alternate" type="application/rss+xml" title="{{site_name}}" href="{{home}}feed.xml">
+  <link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body>
+  <a class="skip" href="#content">{{strings.skip}}</a>
+  <header>
+    <p class="site-name"><a href="{{home_url}}">{{site_name}}</a></p>
+    <nav aria-label="{{strings.navigation}}">
+      <ul>
+        {{navigation}}
+      </ul>
+    </nav>
+    {{language_selection}}
+  </header>
+  {{breadcrumb}}
+  <main id="content">
+{{content}}
+  </main>
+  <footer>
+    <p>{{site_name}} · <a href="{{home}}feed.xml">{{strings.feed}}</a></p>
+  </footer>
+</body>
+</html>

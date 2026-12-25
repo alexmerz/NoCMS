@@ -1,0 +1,10 @@
+{
+  "name": "nocms",
+  "version": "0.1.0",
+  "description": "Create, change and check the pages of small static websites",
+  "author": {
+    "name": "Alexander Merz"
+  },
+  "repository": "https://github.com/alexmerz/NoCMS",
+  "license": "MIT"
+}
