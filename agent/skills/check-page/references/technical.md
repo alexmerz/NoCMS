@@ -37,6 +37,7 @@ Pages existing in only one language are not an error.
 - [ ] `recheck` is a point in time or a period like `P6M`. `recheckFrom` is present exactly with a period on content that was published before, and is not in
       the future
 - [ ] `changeInfo` is `none`, `date`, `count` or `list`
+- [ ] `externalLinksNewTab`, if present, is `true` or `false`
 - [ ] The lead image is a JPEG, PNG or WebP file of at least 1200 × 800 pixels. Read the size from the
       file, not only from its description. Articles without a lead image are a note
 - [ ] No duplicate titles, `seoTitle` or `seoDescription` within a language

@@ -1,0 +1,9 @@
+{
+  "time": "2026-12-26T21:03:05+01:00",
+  "kind": "change",
+  "reason": "Symbol added to links that open in a new tab",
+  "content": [],
+  "files": {
+    "design/style.css": "changed"
+  }
+}

@@ -90,7 +90,7 @@ An update never changes the website by itself. `pluginVersion` in `data/site.jso
 1. Read the entries of [CHANGELOG.md](../../CHANGELOG.md) since that version, in particular "Websites".
 2. Compare, even if the changelog names nothing:
    - `strings` of every language with those the render module needs. Translate missing ones.
-   - `data/site.json` with `assets/site.json`: missing settings get the value that keeps the previous behavior.
+   - `data/site.json` with `assets/site.json`: missing settings get the value that keeps the previous behavior, unless the changelog names another one.
    - `design/` with the templates of the render module: missing files, placeholders, and CSS rules for classes the module outputs.
    - `config/backend/` with the modules of the plugin. If a name is in both, the local one hides the one of the plugin. Compare them, including the names of the settings. Suggest
      removing the local one and adjusting `backendSettings`, and name what only the local one can do. Keep it if the user wants to continue developing it.

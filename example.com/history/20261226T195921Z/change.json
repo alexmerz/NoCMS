@@ -1,0 +1,9 @@
+{
+  "time": "2026-12-26T20:59:21+01:00",
+  "kind": "change",
+  "reason": "Open links to other websites in a new tab",
+  "content": [],
+  "files": {
+    "data/site.json": "changed"
+  }
+}

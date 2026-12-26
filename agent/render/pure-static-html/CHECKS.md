@@ -36,6 +36,8 @@
 - [ ] All internal links, anchors, images and CSS files exist, including upper and lower case
 - [ ] No internal link ends in `.md` or leads to a redirect. With `urlStyle` `directory`, none ends in
       `index.html`
+- [ ] External links in the content have `target="_blank"` and `noopener` in their `rel` exactly if `externalLinksNewTab` is not `false`. No other
+      link generated from the content has a `target`
 - [ ] Articles, categories, tags and authors have a breadcrumb with the same entries as in the structured data
 - [ ] The structured data is valid JSON, follows [STRUCTURED-DATA.md](STRUCTURED-DATA.md) and matches the source
 - [ ] Every author in the byline links to their page and is in the structured data
@@ -46,7 +48,7 @@
 
 - [ ] Every reference in the source is a block at the same place in the output, with the text in the language of the page
 - [ ] No text from `useWhen`, from the instruction of a `generated` block or from `data/block-categories.json` is in the output
-- [ ] Links marked with `{rel=…}` have this `rel`
+- [ ] Links marked with `{rel=…}` have these values in their `rel`
 
 ## Sitemap and feeds
 

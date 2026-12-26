@@ -11,6 +11,7 @@
   "showTime": false,
   "imageInfo": ["description", "credit"],
   "changeInfo": "date",
+  "externalLinksNewTab": true,
   "defaultLanguage": "en",
   "defaultCategory": "general",
   "publisher": {
