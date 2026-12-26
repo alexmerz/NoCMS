@@ -2,7 +2,7 @@
   "name": "Example.com",
   "baseUrl": "https://example.com",
   "formatVersion": 1,
-  "pluginVersion": "0.1.0",
+  "pluginVersion": "0.1.1",
   "render": "pure-static-html",
   "store": "files",
   "backend": "manual",
