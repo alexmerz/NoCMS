@@ -1,6 +1,6 @@
 {
   "name": "nocms",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Create, change and check the pages of small static websites",
   "author": {
     "name": "Alexander Merz"

@@ -14,7 +14,8 @@ the directory of an existing one.
 
 ## New website
 
-1. **Look around.** The directory should be empty or contain only things that do not collide. Otherwise name them and ask. Note whether it is in a Git repository.
+1. **Look around.** The directory should be empty or contain only things that do not collide. Otherwise name them and ask. Find out with `git rev-parse --show-toplevel` whether it is in a
+   Git repository. The repository can also begin in a directory further up.
 2. **Ask** for what is still missing, all at once and with your suggestions:
 
    | Question | Suggestion |
@@ -25,12 +26,15 @@ the directory of an existing one.
    | Publisher: organization or person | – |
    | First author, with one sentence about them | An organization such as the editorial team, if nobody should be named |
    | Editors, if several people work on the website | Leave out if there is only the user |
-   | Hosting | Backend module `manual` |
+   | How the website gets to the web server | The user copies the finished files themselves |
+   | How earlier versions of the content are kept | See "Earlier versions" below |
    | Text for the start page | The sentence about the topic |
 
-   Decide the following yourself and only name it: time zone of the system, store module `files`, or `git` if the directory is in a Git repository, the only render module,
+   Decide the following yourself and only name it: time zone of the system, the only render module,
    `urlStyle` `directory` if the backend supports it, and a default category "General" in the languages of the website. If there are several render modules, ask.
-3. **Show a summary** and ask whether it is right, unless the user has already given all the answers in the request.
+   Ask about the purpose and the consequences, never only about the name of a module or a setting. "Which store module, `files` or `git`?" is a question nobody can answer who does not
+   know NoCMS. You may add the name in brackets. Do the same in the summary and the report.
+3. **Show a summary** and ask whether it is right, unless the user has already given all the answers in the request. It always contains how earlier versions are kept.
 4. **Create** `data/authors/`, `data/pages/<language>/`, `data/media/`, `design/`, `reports/` and `www-public/`, and copy the templates:
    - `assets/site.json` → `data/site.json`
    - `assets/categories.json` → `data/categories.json`
@@ -43,6 +47,19 @@ the directory of an existing one.
 7. **Do the setup** of the store module and of the backend module.
 8. **Report** the settings, what you decided yourself, and what is still open before the website can go online, such as the domain or legal pages. Suggest a next
    step, such as the first article.
+
+### Earlier versions
+
+NoCMS remembers every change to texts, images, design and settings, so that the user can see what was changed and get an earlier version back. This is about the **content**, not about uploading the
+website and not about the notes on changes that visitors see. Say this in one sentence before asking.
+
+| Situation | Suggest | Explain |
+| --- | --- | --- |
+| The directory is in a Git repository | `git` | "Your folder is in a Git repository. I would keep earlier versions there, as commits." NoCMS commits only the files of the website and never pushes on its own. If the repository has a remote: everyone with access to it can also read drafts and earlier versions once they are pushed |
+| No Git repository | `files` | "I would keep copies in the folder `history/`." Nothing has to be installed, but the folder grows with every change |
+
+If the user leaves the choice to you or does not answer this point, use the suggestion and name it with its consequence in the report. If they choose `files` within a Git repository, follow them, and mention that
+Git then contains every earlier version twice. It can be changed later without losing the old history.
 
 ## Change settings
 

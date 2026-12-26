@@ -67,6 +67,6 @@ concerned, say that they cannot be restored, and ask for confirmation. Then use 
 
 ## Change the store module
 
-Explain that the new module starts with the current state and that the old history stays readable where it is, but is not converted.
+Say what this is about: where earlier versions of the content are kept, not where the website is or how it gets online. Explain that the new module starts with the current state and that the old history stays readable where it is, but is not converted.
 After confirmation, sync with the old module, change `store`, do the setup of the new one and record the change there. Never delete the old
 history unasked.
