@@ -218,6 +218,12 @@ is `./`. Replace links to `.md` files, `category:`, `tag:` and `author:` accordi
 separated by spaces. Images are at the top level of
 `www-public/`: `{{root}}media/image.svg`.
 
+**External links:** A link is external if it begins with `http://` or `https://` and its host is not the one of `baseUrl`, with or without
+`www.`. Unless `externalLinksNewTab` is `false`, every external link in the content gets `target="_blank"` and `noopener` as the last value of its `rel`,
+for example `<a href="https://example.org/" target="_blank" rel="sponsored noopener">`. This applies to the text, blocks, sources, author pages
+and customized fields of the type `url`. All other links, including `mailto:` and `tel:`, never get a `target`. Links written directly in the
+templates in `design/` are copied unchanged. When adding one there, write it according to the setting.
+
 **Images:** Sizes, `srcset` and `loading` are described in [IMAGES.md](IMAGES.md). The metadata and the rules for what is visible are described in
 [images.md](../../skills/create-page/references/images.md). Every image in the content is a `<figure>` with
 `<img src alt width height>`, all texts in the language of the page, and a `<figcaption>`. It contains, on

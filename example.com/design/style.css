@@ -22,6 +22,17 @@ body {
 a { color: var(--link); }
 a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 
+/* links that open in a new tab: a symbol, and a text for screen readers after the slash.
+   The first line is for browsers that do not know this text */
+a[target="_blank"]::after {
+  content: "\a0↗\fe0e";
+  content: "\a0↗\fe0e" / " (opens in a new tab)";
+}
+a[target="_blank"]:lang(de)::after {
+  content: "\a0↗\fe0e";
+  content: "\a0↗\fe0e" / " (öffnet in neuem Tab)";
+}
+
 header {
   display: flex;
   flex-wrap: wrap;
