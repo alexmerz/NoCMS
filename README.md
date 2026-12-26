@@ -6,7 +6,7 @@ NoCMS is a plugin for [Claude Code](https://claude.com/claude-code). Your conten
 should change, and Claude writes the source, generates the HTML pages, checks the result and records the change. You can read, copy and
 move all files without NoCMS.
 
-> **Status:** 0.1.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.1.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it can do
 
