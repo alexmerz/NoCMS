@@ -86,7 +86,7 @@ NoCMS sends no reminders. Claude names articles that are due for a recheck when 
 | `config/` | Your own fields and rules, the list of editors, and your own backend modules |
 | `history/` | Earlier states, if they are kept as files |
 | `reports/` | Check reports |
-| `deploy/` | What a backend module remembers, such as the uploaded files |
+| `deploy/` | What a backend module remembers, such as the uploaded files, if you choose no other place |
 | `www-public/` | The generated website. Never edit it by hand |
 
 Only `www-public/` belongs on the web server.

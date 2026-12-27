@@ -204,19 +204,41 @@ function Merge-Htaccess([string]$existing, [bool]$use) {
 
 # --- Memory ---------------------------------------------------------------------------------------
 
-$deployDir = Join-Path $siteDir 'deploy'
+# The user chooses the place. It must hold nothing else, and must never be uploaded or recorded with the content
+if (-not $settings.storage) { throw 'backendSettings needs "storage", the directory on this computer for records and backups. Ask the user for the place, "deploy" is only a suggestion.' }
+$deployDir = [string]$settings.storage
+if ($deployDir.StartsWith('~')) { $deployDir = $HOME + $deployDir.Substring(1) }
+if (-not [IO.Path]::IsPathRooted($deployDir)) { $deployDir = Join-Path $siteDir $deployDir }
+$deployDir = [IO.Path]::GetFullPath($deployDir).TrimEnd('\', '/')
+$separator = [IO.Path]::DirectorySeparatorChar
+if ("$siteDir$separator".StartsWith("$deployDir$separator", [StringComparison]::OrdinalIgnoreCase)) { throw 'backendSettings: "storage" must be a directory of its own, not the one of the website or one above it.' }
+foreach ($name in 'www-public', 'data', 'design', 'config', 'history', 'reports', '.git') {
+  if ("$deployDir$separator".StartsWith((Join-Path $siteDir $name) + $separator, [StringComparison]::OrdinalIgnoreCase)) { throw "backendSettings: `"storage`" must not be in $name/." }
+}
+if (Test-Path -LiteralPath $deployDir) {
+  $others = @(Get-ChildItem -LiteralPath $deployDir -Force | Where-Object { $_.Name -ne '.gitignore' -and $_.Name -ne 'sftp-backup' -and $_.Name -notmatch '\.json$' })
+  if ($others.Count) { throw 'backendSettings: the directory in "storage" contains other files. Choose an empty or a new one.' }
+}
 $memoryFile = Join-Path $deployDir 'sftp.json'
 $backupRoot = Join-Path $deployDir 'sftp-backup'
 $known = New-Map   # path -> hash of the files that belong to this website
 $ownDirs = New-Set # directories this module created
-$notes = @()
+$notes = @("Records and backups on this computer: $deployDir")
+$above = $deployDir
+while ($above -and -not (Test-Path -LiteralPath (Join-Path $above '.git'))) { $above = Split-Path $above -Parent }
+if ($above) {
+  $ignoreFile = Join-Path $deployDir '.gitignore'
+  if ((Test-Path -LiteralPath $ignoreFile) -and @(Get-Content -LiteralPath $ignoreFile) -cnotcontains '*') { $notes += 'WARNING: This directory is in a Git repository, and its .gitignore does not exclude everything. Backups could be committed.' }
+  else { $notes += 'This directory is in a Git repository. A .gitignore in it keeps records and backups out.' }
+}
+$foreignMemory = $false
 if (Test-Path -LiteralPath $memoryFile) {
   $memory = Read-Json $memoryFile
   if ($memory.host -eq $hostName -and $memory.path -ceq $remotePath) {
     foreach ($file in @($memory.files)) { if ($file) { $known[$file.path] = $file.hash } }
     foreach ($dir in @($memory.directories)) { if ($dir) { [void]$ownDirs.Add($dir) } }
-  } else { $notes += 'deploy/sftp.json belongs to another target. Files from earlier uploads are not known here and will not be removed.' }
-} else { $notes += 'First upload, or deploy/sftp.json is missing. Files from earlier uploads are not known and will not be removed.' }
+  } else { $foreignMemory = $true; $notes += 'sftp.json belongs to another target. Files from earlier uploads are not known here and will not be removed.' }
+} else { $notes += 'First upload, or sftp.json is missing. Files from earlier uploads are not known and will not be removed.' }
 
 # --- Wanted state ---------------------------------------------------------------------------------
 
@@ -413,6 +435,7 @@ function Invoke-Upload($plan) {
       foreach ($name in $after.Listing[$dir].Keys) { if ($name.StartsWith(".nocms-$token-")) { "LEFT OVER, a temporary file of this upload: $(Join-Remote $dir $name)" } }
     }
   }
+  if ($foreignMemory) { Move-Item -LiteralPath $memoryFile -Destination (Join-Path $deployDir ('sftp-until-' + [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'") + '.json')) }
   if (-not $Undo) { foreach ($item in $plan.Items) { if ($item.Kind -eq 'same') { $known[$item.Path] = $item.Hash } } }
   Write-Json $memoryFile ([pscustomobject]@{
       host = $hostName; path = $remotePath

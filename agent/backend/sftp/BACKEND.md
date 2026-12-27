@@ -37,14 +37,24 @@ Optional: an Apache server that reads `.htaccess`, see "Redirects of the server"
    | `user` | no | `USER`. Not needed if the SSH configuration names it |
    | `port` | no | Not needed for 22 or if the SSH configuration names it |
    | `identityFile` | no | Path of the private key on the computer, such as `~/.ssh/example`. Only the path, never the key |
+   | `storage` | yes | Directory on the computer for records and backups, see below. Relative to the website, or a full path such as `~/backups/example` |
    | `htaccess` | no | `true`: this module maintains redirects of the server. Default: `false` |
 
    If the website is in a repository others can read, recommend an alias in the SSH configuration. Then server, port and user name are not in the website.
-2. **Tool.** Choose one as described under "Tools".
-3. **Login.** The user creates the key and registers it with the hosting. A key with a passphrase is good: the user unlocks it outside of the chat, for example in an SSH agent.
+2. **Place for records and backups.** Always ask the user where they should be, and explain what is stored there: the list of uploaded files and a copy of every file that is replaced or deleted on
+   the server. Suggest `deploy` in the directory of the website, but never decide it yourself, and create nothing before the user has answered. Point out:
+
+   - in a Git repository, such as that of the website: this module excludes the directory with a `.gitignore`. Without it, the backups, which can contain files with access data from the
+     server, could be committed and pushed
+   - in a directory that is synchronized with a cloud or served by a web server: the backups would get there as well
+   - not in `www-public/`, because everything there is uploaded, nor in `data/`, `design/`, `config/`, `history/` or `reports/`. The directory must be empty or new, and only for this website
+
+   If the user wants another place later, move the whole directory there and change the setting.
+3. **Tool.** Choose one as described under "Tools".
+4. **Login.** The user creates the key and registers it with the hosting. A key with a passphrase is good: the user unlocks it outside of the chat, for example in an SSH agent.
    Never ask for the passphrase. At the first connection, the user compares the fingerprint of the server with the one the hosting names, and accepts it
    themselves. Never switch off this check.
-4. **Look around.** After the login, list the directory in `path`, without changing anything. Show the user what is there, and let them confirm that it is the right one. Guess
+5. **Look around.** After the login, list the directory in `path`, without changing anything. Show the user what is there, and let them confirm that it is the right one. Guess
    neither the directory nor its structure: every hosting names it differently.
 
 ## Tools
@@ -73,7 +83,7 @@ Agents and keys can be tied to a program, so test the login with the tool that i
 
 Changes nothing on the server.
 
-1. Read `deploy/sftp.json`. If it is missing or belongs to another `host` or `path`, no file on the server counts as one of this website.
+1. Read `sftp.json` in the directory of `storage`. If the setting is missing, ask for it first, see "Setup". If the file is missing or belongs to another `host` or `path`, no file on the server counts as one of this website.
 2. Compare the content of every file in `www-public/` with the one on the server. Sizes and times are not reliable enough. If something cannot be read, stop. Never treat it as missing.
 3. Sort every file into one group:
 
@@ -81,7 +91,7 @@ Changes nothing on the server.
    | --- | --- |
    | New | It does not exist on the server |
    | Overwrite | It exists with another content. Say whether it is not from this website, or was changed on the server since the last upload |
-   | Delete | It is in `deploy/sftp.json`, but no longer in `www-public/`. Say if it was changed on the server |
+   | Delete | It is in `sftp.json`, but no longer in `www-public/`. Say if it was changed on the server |
    | Unchanged | The content is the same |
 
    Directories this module created and that become empty belong to "Delete" as well. Never suggest deleting anything else. Other files on the server are left alone.
@@ -97,22 +107,22 @@ pages without the new start page.
 ### Upload
 
 1. Compare again. If anything differs from the plan the user has confirmed, stop and show a new plan.
-2. Download every file that is overwritten or deleted to `deploy/sftp-backup/<time>/`. Without this copy, do not touch the file.
+2. Download every file that is overwritten or deleted to `sftp-backup/<time>/` in the directory of `storage`. Without this copy, do not touch the file.
 3. Create missing directories. Upload each file under a temporary name into its directory and then rename it, so that visitors never get half a file. Images and CSS come first, pages last.
    A new file must not replace one that has appeared in the meantime.
 4. Delete the confirmed files last, one by one, and then the confirmed directories if they are really empty.
-5. Stop at the first error. Then find out what is really on the server, and record that in `deploy/sftp.json`. If a temporary file is left over, name it and ask before deleting it.
+5. Stop at the first error. Then find out what is really on the server, and record that in `sftp.json`. If a temporary file is left over, name it and ask before deleting it.
 6. Report what was done, what was not confirmed, and the name of the backup.
 
 ### What the module remembers
 
-`deploy/` contains a `.gitignore` with `*`, so that it does not get into a repository by accident. The files are the same with every tool, so the tool can be changed later. Hashes are SHA-256 of the content in
+Everything is in the directory the user has chosen in `storage`. It contains a `.gitignore` with `*`, so that it does not get into a repository by accident. The files are the same with every tool, so the tool can be changed later. Hashes are SHA-256 of the content in
 lower case, times look like `20261224T152600Z` (UTC).
 
-- `deploy/sftp.json`: `host`, `path`, `files` (a list with `path` and `hash` of every file of this website that is on the server) and `directories` (those the module created). Files
-  that were already on the server with the same content are included.
-- `deploy/sftp-backup/<time>/backup.json`: `host`, `path` and `files`, a list of every changed file with `path`, `before` (hash or `null`), `after` (hash or `null`),
-  `copy` (name of the copy next to it, `f` and six digits, or `null`) and `known` (hash in `deploy/sftp.json` before, or `null`).
+- `sftp.json`: `host`, `path`, `files` (a list with `path` and `hash` of every file of this website that is on the server) and `directories` (those the module created). Files
+  that were already on the server with the same content are included. If the target changes, the old file is kept as `sftp-until-<time>.json`.
+- `sftp-backup/<time>/backup.json`: `host`, `path` and `files`, a list of every changed file with `path`, `before` (hash or `null`), `after` (hash or `null`),
+  `copy` (name of the copy next to it, `f` and six digits, or `null`) and `known` (hash in `sftp.json` before, or `null`).
 
 Never delete backups unasked. If they need much space, name the oldest ones.
 
