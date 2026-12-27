@@ -27,6 +27,8 @@ rule wins in a conflict.
    | Content or a box that recurs in several pages | A reusable block, with the `blocks` skill |
    | A different look | `design/`, with the `render` skill |
    | Another hosting, or a backend module of their own | `backend` and `config/backend/`, with the `deploy` skill |
+   | Another way for redirects and removed addresses, such as an API of the provider | `routing` and `config/routing/`, with the `deploy` skill |
+   | Fewer or more notices about redirects that do not work | `routingNotices` in `data/site.json` |
 
    Do not add a field for something a base field already covers. If the request contradicts a fixed
    rule, say so and suggest another way.

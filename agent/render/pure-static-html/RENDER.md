@@ -1,7 +1,7 @@
 # Render module: pure-static-html
 
 Turns the content into plain HTML files, CSS, a sitemap and RSS feeds. What the server and its
-requirements are is described by the backend module. Only pages with `status: published` are generated.
+requirements are is described by the backend module, what happens to old addresses by the routing module. Only pages with `status: published` are generated.
 
 ## Setup for a new website
 
@@ -22,11 +22,11 @@ requirements are is described by the backend module. Only pages with `status: pu
 | `design/block.html` | All pages with blocks |
 | `data/block-categories.json` | Nothing |
 | `data/categories.json` or `data/tags.json` | The overview pages of the changed entry, its parents and children, all articles using them, their feeds and the sitemap |
-| `data/redirects.json` | The redirect pages |
+| `data/redirects.json`, or the routing module | The forwarding pages |
 | `data/site.json` or `design/page.html` | All pages, start page, sitemap and feeds |
 | `config/fields.json` | All pages with a changed field |
 | `config/rules.md` | Whatever the changed rule affects |
-| `design/redirect.html` | `www-public/index.html` and all redirect pages |
+| `design/redirect.html` | `www-public/index.html` and all forwarding pages |
 | `design/style.css` | Only `www-public/style.css` |
 
 When a page is removed or unpublished, remove its HTML file and generate everything again that the table
@@ -248,8 +248,8 @@ then be read out with all metadata.
 - `index.html`: from `design/redirect.html`, forwards to the default language. `{{language}}` is the
   default language, `{{target}}` the relative link to its start page, `{{canonical}}` its URL and
   `{{label}}` its `label`.
-- Redirects, only if the backend module has `redirects` set to `output`: for every entry in `data/redirects.json`, the same page at the file of the `from` address.
-  `{{target}}` and `{{canonical}}` lead to the `to` address and `{{label}}` is its title.
+- Forwarding pages, only if the routing module has `pages` set to `yes`: for every entry with `to` in `data/redirects.json`, whatever its `status` is, the same page at the file of the `from` address.
+  `{{target}}` and `{{canonical}}` lead to the `to` address and `{{label}}` is its title. Entries with the status 410 get no page. A file at their address is removed.
 - `<language>/feed.xml`: one RSS 2.0 feed per language with its 20 latest articles, newest first,
   even if there are none yet. Sort by `displayPublished`. Each entry has `title`,
   `link` (URL of the page), `<guid isPermaLink="false">` with the `id`, `description` with the

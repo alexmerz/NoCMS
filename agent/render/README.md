@@ -24,7 +24,8 @@ here.
 Rules for modules:
 
 - Read from `data/`, `design/` and `config/`, write only to `www-public/`.
-- Make no assumptions about the server. Read what it needs from the section "Requirements" of the backend module.
+- Make no assumptions about the server. Read what it needs from the section "Requirements" of the backend module, and from `pages` of the [routing module](../routing/README.md)
+  whether it wants forwarding pages for redirects.
 - Do not require changes to the format of pages, authors or media.
 - Describe how fields from `config/fields.json` are output.
 - Generate only pages with `status: published`.

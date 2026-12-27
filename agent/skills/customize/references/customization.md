@@ -1,7 +1,8 @@
 # Customizations
 
 These files are optional. Without them, only the rules of the plugin apply. `config/editors.json` and
-`config/backend/` are no customizations, see [editors.md](../../setup/references/editors.md) and [backend modules](../../../backend/README.md).
+the modules in `config/backend/` and `config/routing/` are no customizations, see [editors.md](../../setup/references/editors.md),
+[backend modules](../../../backend/README.md) and [routing modules](../../../routing/README.md).
 
 | File | Content |
 | --- | --- |

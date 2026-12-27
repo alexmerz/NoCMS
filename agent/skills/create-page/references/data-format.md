@@ -19,6 +19,9 @@ date alone.
 | `store` | Name of the store module, which keeps the history, e.g. `files` |
 | `backend` | Name of the backend module, which brings the website online, e.g. `manual`. From `config/backend/` or the plugin |
 | `backendSettings` | Optional: settings of the backend module. Never passwords or keys |
+| `routing` | Name of the routing module, which makes redirects and statuses such as 410 take effect, e.g. `pages`. From `config/routing/` or the plugin |
+| `routingSettings` | Optional: settings of the routing module. Never passwords or keys |
+| `routingNotices` | `always` or `once`: how often Claude says that a rule for an address does not take effect, see [routing modules](../../../routing/README.md). Default: `always`, also if the field is missing |
 | `urlStyle` | `directory` or `file`, see [addresses.md](addresses.md) |
 | `timeZone` | Time zone of the website as an IANA name, e.g. `Europe/Berlin` |
 | `showTime` | `true` or `false`: whether visible dates include the time. Default: `false` |

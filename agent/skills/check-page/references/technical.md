@@ -7,6 +7,8 @@ These checks apply to every website. The render module adds the checks for its o
 - [ ] `formatVersion` in `site.json` is not higher than 1, the version this plugin supports
 - [ ] `site.json` has all required fields and `render` names an existing render module,
       `store` an existing store module and `backend` an existing backend module (in `config/backend/` or the plugin) that supports the `urlStyle`
+- [ ] `routing` names an existing routing module (in `config/routing/` or the plugin), whose `delivery` fits `serverFiles` of the backend module. If `routing` is missing, report a note and refer to the `setup` skill
+- [ ] `routingNotices` is `always` or `once`, if present
 - [ ] `pluginVersion` is the version of the plugin. If not, report a note and refer to the `setup` skill
 - [ ] Every page is in the directory of a language listed in `site.json`
 - [ ] Every language has an `index.md` and all `strings` the render module needs
@@ -32,7 +34,8 @@ Pages existing in only one language are not an error.
 - [ ] Every entry in `sources` has a `title` and a `url` or `publisher`, only known fields and no duplicates. `accessed` is not in the future
 - [ ] Links in `sources` respond. Without network access, list them under "Not checked"
 - [ ] `config/editors.json`, if present, has only known fields, every `author` exists, and nothing from it is in the output
-- [ ] Every module in `config/backend/` states all requirements from `${CLAUDE_PLUGIN_ROOT}/backend/README.md`. If the plugin has a module with the same name, report a note and refer to the `setup` skill
+- [ ] Every module in `config/backend/` states all requirements from `${CLAUDE_PLUGIN_ROOT}/backend/README.md`, and every module in `config/routing/`
+      all capabilities from `${CLAUDE_PLUGIN_ROOT}/routing/README.md`. If the plugin has a module with the same name, report a note and refer to the `setup` skill
 - [ ] `site.json` and `config/` contain no passwords, keys or tokens
 - [ ] `recheck` is a point in time or a period like `P6M`. `recheckFrom` is present exactly with a period on content that was published before, and is not in
       the future
@@ -64,6 +67,8 @@ How they are formed is described in
       `tagPath` or `authorPath`
 - [ ] In `redirects.json`, no `from` is an address in use, every `to` is one, and there are no duplicates,
       chains or loops
+- [ ] Every `status` in it is 301, 302, 307, 308 or 410. Entries with 410 have no `to`, all others have one
+- [ ] With `routingNotices` `always` or missing: rules the routing module implements only partly or not at all are named in one note, with what happens instead. They are not errors
 
 ## Authors
 

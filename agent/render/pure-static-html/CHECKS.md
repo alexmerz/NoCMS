@@ -6,7 +6,8 @@
 - [ ] Every category and tag with published articles has an overview page listing exactly its articles, others
       have none
 - [ ] Every author and reviewer of published articles has a page listing exactly their articles, others have none
-- [ ] If the backend module has `redirects` set to `output`, every entry in `redirects.json` has a page forwarding to the right address
+- [ ] If the routing module has `pages` set to `yes`, every entry with `to` in `redirects.json` has a page forwarding to the right address, otherwise none has
+- [ ] There is no file at the address of an entry with the status 410
 - [ ] No unpublished page is in `www-public/`, the sitemap or a feed
 - [ ] No HTML file without a source, except the forwarding `index.html` and redirects
 - [ ] Title, metadata and text match the source

@@ -5,6 +5,25 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.4.0
+
+- New kind of module: routing modules decide how redirects take effect on the server, separately from the upload. `pages` creates forwarding pages as before, `htaccess` writes rules for Apache servers, `manual` helps the
+  user to enter them. A website can have its own in `config/routing/`, for example for the API of a provider.
+- `data/redirects.json` can store a `status`: temporary redirects, and 410 for content that was removed on purpose. When published content is removed, Claude asks for a replacement and otherwise stores a 410.
+- Rules are always stored, even if the server cannot implement them. Claude says what works and what does not. The new setting `routingNotices` decides whether this happens with every change (`always`) or only
+  once (`once`).
+- The rules for `.htaccess` moved from the backend module `sftp` to the routing module `htaccess`, so that other backend modules can use them as well. `sftp` can change a part of any file on the server.
+- Backend modules state `serverFiles` instead of `redirects`.
+
+**Websites:** add `routing`, and `routingNotices` with `always` unless the user wants `once`. Give the overview of what works. Which value `routing` gets:
+
+- `backendSettings` contains `htaccess`: remove this setting. If it was `true`, use `htaccess`, which keeps the rules on the server as they are. Otherwise use `pages`.
+- A backend module in `config/backend/` states `redirects` with the value `server`: leave `routing` out for now, and everything keeps working. Offer to move this part to a routing module of its own in
+  `config/routing/`. After that, set `routing`, replace `redirects` by `serverFiles` in the backend module.
+- Otherwise: `pages`, which is what the website did before. If a module in `config/backend/` states `redirects` with the value `output`, replace this line by `serverFiles`.
+
+Existing entries in `data/redirects.json` stay valid. For content that was removed earlier, there are no rules. Offer to add a 410 only if the user still knows the addresses, or the history contains them.
+
 ## 0.3.1
 
 - `sftp` forgets files that someone else has deleted on the server. A file of the user that later gets the same name is no longer suggested for deletion.

@@ -34,7 +34,7 @@ are no overview pages for empty categories and tags, for hashtags, or for `tagPa
 | `file` | `/en/about.html` | For servers that do not deliver an `index.html` in subdirectories |
 
 The start page of a language is always `/<language>/`. Do not change `urlStyle` of a published website
-without asking, because it changes every URL and needs redirects on the server. The backend module says which values the server supports.
+without asking, because it changes every URL and needs redirects. The backend module says which values the server supports.
 
 ## Unique addresses
 
@@ -56,22 +56,55 @@ In these cases:
 1. List all affected published addresses, old and new, and ask for confirmation. If the user has
    already asked for exactly this change and only one address is affected, do it and name the address.
 2. Add each one to `data/redirects.json`.
-3. Generate the affected pages with the `render` skill. How the redirects are delivered depends on the backend module.
+3. Generate the affected pages with the `render` skill.
+4. Report as described under "What takes effect".
 
-Content that was never published (no `firstPublished`) needs no redirect. If content is removed, do not
-redirect to a page about something else. Ask whether there is a suitable replacement.
+Content that was never published (no `firstPublished`) needs no rule.
 
-### `data/redirects.json`
+## Removing addresses
 
-A list of logical addresses, optional as long as there are no redirects:
+If published content is removed for good, visitors and search engines should learn what happened to its address. This applies to pages, articles, authors, and the overview pages of categories and tags.
+
+1. Ask whether there is a suitable replacement, together with the question whether to remove it. Never redirect to a page about something else, nor to the start page only to have a target.
+2. With a replacement, add a redirect. Without one, add a rule with the status 410. If the user does not want a rule, leave it out.
+3. Existing rules that lead to the removed address get the replacement as `to`, or the status 410 instead.
+
+No rule is added if content is only `unpublished`, or if an overview page is missing because it is empty at the moment. Both can come back.
+
+## `data/redirects.json`
+
+A list of rules for addresses that are no longer in use, optional as long as there are none. It says what visitors should get. How that is done is decided by the
+[routing module](../../../routing/README.md).
 
 ```json
 [
-  { "from": "en/web/old-name", "to": "en/web/new-name" }
+  { "from": "en/web/old-name", "to": "en/web/new-name" },
+  { "from": "en/summer-sale", "to": "en/offers", "status": 302 },
+  { "from": "en/web/removed", "status": 410 }
 ]
 ```
 
+| Field | Meaning |
+| --- | --- |
+| `from` | The old logical address. Applies to exactly this address, not to those below it |
+| `to` | The current logical address. Required for redirects, missing with 410 |
+| `status` | Optional, a number. Default: `301` |
+
+| `status` | Use it if |
+| --- | --- |
+| `301` | The content has moved for good |
+| `302` | The address leads somewhere else for a while. Only if the user says that it is temporary |
+| `307`, `308` | Like 302 and 301, but forms keep their data. Only if the user wants exactly this |
+| `410` | The content was removed on purpose and has no replacement |
+
+- **Always store the rule,** no matter whether the routing module can implement it. Never choose another status because of what the server can do.
 - `to` always points to the current address. If it changes again, update all entries pointing to it instead
   of building a chain.
-- Remove an entry when its `from` address is used by content again.
+- Remove an entry when its `from` address is used by published content again.
 - Otherwise keep the entries, because other websites may still link to the old address.
+
+## What takes effect
+
+Whenever a rule was added or changed, read the section "Capabilities" of the routing module, from `config/routing/<routing>/` in the website if it exists there, otherwise from
+`${CLAUDE_PLUGIN_ROOT}/routing/<routing>/`. `${CLAUDE_PLUGIN_ROOT}/routing/README.md`, "Tell the user what works", describes when the report contains a notice that a rule takes effect only partly or not at all.
+`routingNotices` in `data/site.json` decides this. Without a notice, still name the rule that was stored. It takes effect only after the next upload.

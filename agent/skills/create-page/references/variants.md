@@ -86,4 +86,4 @@ The source of truth matters only for this one step and is not stored. Afterwards
 ## Removing a variant
 
 Ask whether only this variant or all of them should be removed. If only one variant is left, remove both
-fields from it.
+fields from it. The addresses of published variants need rules, see "Removing addresses" in [addresses.md](addresses.md). A variant in another language is not a replacement, unless the user wants it.

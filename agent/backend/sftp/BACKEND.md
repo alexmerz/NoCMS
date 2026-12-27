@@ -12,10 +12,10 @@ This module describes what has to be achieved. It does not require a particular 
 
 | Name | Value |
 | --- | --- |
-| `redirects` | `output` |
 | `urlStyle` | `directory` if the server delivers `index.html` in directories, which almost all do. Otherwise `file` |
 | `errorPage` | `none` |
 | `images` | `output` |
+| `serverFiles` | `yes` |
 
 What the hosting must offer:
 
@@ -24,7 +24,7 @@ What the hosting must offer:
 - permission to read and write in the directory of the website
 - HTTPS for the domain
 
-Optional: an Apache server that reads `.htaccess`, see "Redirects of the server". If the hosting offers only FTP, this module does not fit. Say so instead of falling back to it.
+If the hosting offers only FTP, this module does not fit. Say so instead of falling back to it.
 
 ## Setup
 
@@ -38,7 +38,6 @@ Optional: an Apache server that reads `.htaccess`, see "Redirects of the server"
    | `port` | no | Not needed for 22 or if the SSH configuration names it |
    | `identityFile` | no | Path of the private key on the computer, such as `~/.ssh/example`. Only the path, never the key |
    | `storage` | yes | Directory on the computer for records and backups, see below. Relative to the website, or a full path such as `~/backups/example` |
-   | `htaccess` | no | `true`: this module maintains redirects of the server. Default: `false` |
 
    If the website is in a repository others can read, recommend an alias in the SSH configuration. Then server, port and user name are not in the website.
 2. **Place for records and backups.** Always ask the user where they should be, and explain what is stored there: the list of uploaded files and a copy of every file that is replaced or deleted on
@@ -126,7 +125,7 @@ Everything is in the directory the user has chosen in `storage`. It contains a `
 lower case, times look like `20261224T152600Z` (UTC).
 
 - `sftp.json`: `host`, `path`, `files` (a list with `path` and `hash` of every file of this website that is on the server) and `directories` (those the module created). Files
-  that were already on the server with the same content are included. If the target changes, the old file is kept as `sftp-until-<time>.json`.
+  that were already on the server with the same content are included. `parts` names the files in which only a part belongs to this website. If the target changes, the old file is kept as `sftp-until-<time>.json`.
 - `sftp-backup/<time>/backup.json`: `host`, `path` and `files`, a list of every changed file with `path`, `before` (hash or `null`), `after` (hash or `null`),
   `copy` (name of the copy next to it, `f` and six digits, or `null`) and `known` (hash in `sftp.json` before, or `null`).
 
@@ -144,35 +143,34 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/sftp.ps1 -Acti
 - `Plan` shows the groups and an id. `Upload` works only with this id, and only as long as nothing has changed. Alone, it uploads only new files.
 - Add `-Overwrite` only if the user has agreed to overwriting, and `-Delete` only if they have agreed to deleting.
 - `-Skip <file>,<file>` leaves out single files.
+- `-PartOf <file> -PartFrom <local file>` with both actions changes the part of a file on the server, such as `-PartOf .htaccess`. `-RemovePart` instead of `-PartFrom` removes it. Without `-PartOf`, the
+  part on the server stays as it is.
 - `-Undo <time>` with both actions uses the state before this upload instead of `www-public/`.
 - `sshConfig` in `backendSettings` names another SSH configuration file than the default one, if needed.
 
 It downloads the files of the website from the server for every comparison, which can take a while with many large images.
 
-## Redirects of the server
+## Change a part of a file
 
-Only with `htaccess: true`, and only if the server is an Apache that reads `.htaccess`. It answers with status 301, which search engines interpret most reliably. The generated redirect
-pages remain as well. Without it, the user sets up HTTPS redirects with the hosting.
+A routing module such as [htaccess](../../routing/htaccess/ROUTING.md) can ask for a part of a file on the server to be changed. It says which file, and what the part contains. This module knows nothing about
+the meaning, but the rules above apply in full:
 
-The module maintains only the part of `.htaccess` at the top level of `path` between the lines `# BEGIN NoCMS` and `# END NoCMS`, at the beginning of the file. Everything else in the file stays
-byte by byte as it is. The part contains:
-
-- a redirect from `http://` and from the variant with or without `www.` to `baseUrl`, only for these two host names, because other domains may use directories below. `/.well-known/` is left out, because
-  certificates are often renewed through it
-- a redirect for every entry in `data/redirects.json`, for exactly this address and not for those below
-
-If the file already exists, changing it is overwriting: show the new part, and ask. If `htaccess` is no longer `true`, suggest removing the part in the same way. Mistakes in this file can make the
-whole website unavailable, so verify right afterwards.
+- Only what is between the lines `# BEGIN NoCMS` and `# END NoCMS` changes. If the part does not exist yet, it is put at the beginning of the file. Everything else in the file stays byte by byte as it is.
+  If a mark is missing or there several times, stop.
+- If the file already exists, changing it is overwriting: show the new part, and ask. Before, a copy of the whole file goes into the backup.
+- It belongs to the same plan as the other files, and is uploaded after the new pages and before anything is deleted.
+- The file is not in the list of files of this website, even if the module created it, because the user may have added something. Therefore it is never suggested for deletion.
+- If the part is to be removed, remove it with its marks and leave the rest, even if nothing is left.
 
 ## Verify
 
 First make a new plan: everything that was confirmed must be unchanged now. Then, if the network is available:
 
-- [ ] `baseUrl` is delivered over HTTPS, and `http://` redirects there. Without `htaccess`, tell the user if it does not
+- [ ] `baseUrl` is delivered over HTTPS, and `http://` redirects there. If not, tell the user
 - [ ] The start page, one article, the CSS, one image, `robots.txt` and `sitemap.xml` are delivered with status 200 and match the local files. If not, `path` may be the wrong directory, or a cache delivers the old state
-- [ ] New and changed pages are delivered, deleted ones return the status 404
+- [ ] New and changed pages are delivered, deleted ones return the status 404, unless there is a rule for the address
 - [ ] An address that does not exist returns the status 404
-- [ ] Entries in `data/redirects.json` lead to the right address, without a loop
+- [ ] The checks of the routing module
 - [ ] `data/`, `config/`, `history/` and `deploy/` are not accessible, nor is the directory in `storage` if it is somewhere else
 
 If the website is broken, tell the user at once and suggest undoing. Do not undo without consent.
