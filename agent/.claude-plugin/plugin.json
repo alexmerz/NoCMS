@@ -1,7 +1,7 @@
 {
   "name": "nocms",
   "version": "0.3.1",
-  "description": "A CMS framework for small static websites: content model, workflows and exchangeable modules for output, history and hosting",
+  "description": "The CMS framework without a CMS, for small static websites: content model, workflows and exchangeable modules for output, history and hosting",
   "author": {
     "name": "Alexander Merz"
   },

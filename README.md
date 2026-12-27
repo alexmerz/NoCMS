@@ -1,11 +1,11 @@
 # NoCMS
 
-A CMS framework as a plugin for [Claude Code](https://claude.com/claude-code). You build and maintain your website by talking to Claude.
+**The CMS framework without a CMS.** Maintain a website by talking to Claude, without a CMS, a database or a build tool.
 
-NoCMS is a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
+NoCMS is a framework as a plugin for [Claude Code](https://claude.com/claude-code): a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
 you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with Claude.
 
-There is no server software, no database and no admin interface. Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
+Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
 > **Status:** 0.3.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
