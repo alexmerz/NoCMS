@@ -11,12 +11,13 @@ config/backend/<name>/
   NOTES.md       findings for the plugin
 ```
 
-1. **Clarify** with the user: which server or service, how files get there, what is already set up on the computer, and whether there is a harmless target for
+1. **Clarify** with the user: which server or service, how files get there, which tools are available on the computer, and whether there is a harmless target for
    trying it out, such as a test directory or a subdomain. Look up how the service works instead of guessing.
 2. **Name** the module after the technology, not after the website or the company: `sftp`, not `my-shop`. Do not use the name of a module of the plugin.
 3. **Write `BACKEND.md`** with all sections and values from [README.md](README.md). What differs between websites, such as host, path or user name, goes to
    `backendSettings` in `data/site.json`. The module describes every setting and uses the placeholder values `example.com`, `/path/to/website` and `USER`. Secrets are nowhere in the website.
-   If `Deploy` needs commands, write them down exactly. Use a script only if commands are not enough, and say on which systems it runs.
+   Describe what has to be achieved and what a tool must be able to do, not one particular tool. Which one is used is decided on the computer of each user. Commands are examples for a tool that is
+   available. A script is only one possible way as well: say what it needs and on which systems it was tested, and make sure that the module works without it.
    Name scripts relative to the directory of the module, such as `scripts/upload.ps1`, because this directory is a different one in the plugin.
 4. **Select it** as described under "Change the backend" in the `deploy` skill.
 5. **Try out** the complete cycle, if possible with the harmless target: set up, show what would change, deploy, verify, deploy again without changes, remove a page, undo. Every

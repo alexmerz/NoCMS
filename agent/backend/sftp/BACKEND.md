@@ -1,0 +1,170 @@
+# Backend module: sftp
+
+Brings the website to a web server over SFTP. It works with every hosting that offers SFTP, no matter which one.
+
+**Basic rule: without the explicit consent of the user, nothing on the server is overwritten and nothing is deleted.** Consent to overwriting is not consent to deleting,
+each needs its own. No answer means no. This applies to every file, also to those this module uploaded itself, to the first upload, to undoing, and to
+every tool.
+
+This module describes what has to be achieved. It does not require a particular program: which one is used is decided on the computer of the user, see "Tools".
+
+## Requirements
+
+| Name | Value |
+| --- | --- |
+| `redirects` | `output` |
+| `urlStyle` | `directory` if the server delivers `index.html` in directories, which almost all do. Otherwise `file` |
+| `errorPage` | `none` |
+| `images` | `output` |
+
+What the hosting must offer:
+
+- access over SFTP, not only FTP. Being able to run commands on the server is not needed
+- login without typing a password into the chat or a file, normally with an SSH key
+- permission to read and write in the directory of the website
+- HTTPS for the domain
+
+Optional: an Apache server that reads `.htaccess`, see "Redirects of the server". If the hosting offers only FTP, this module does not fit. Say so instead of falling back to it.
+
+## Setup
+
+1. **Settings.** Ask for the values and enter them in `backendSettings` in `data/site.json`:
+
+   | Name | Required | Meaning |
+   | --- | --- | --- |
+   | `host` | yes | Name of the server, such as `example.com`, or an alias from the SSH configuration of the user |
+   | `path` | yes | Directory on the server that belongs to `baseUrl`, such as `/path/to/website`. Never the top level of the server |
+   | `user` | no | `USER`. Not needed if the SSH configuration names it |
+   | `port` | no | Not needed for 22 or if the SSH configuration names it |
+   | `identityFile` | no | Path of the private key on the computer, such as `~/.ssh/example`. Only the path, never the key |
+   | `htaccess` | no | `true`: this module maintains redirects of the server. Default: `false` |
+
+   If the website is in a repository others can read, recommend an alias in the SSH configuration. Then server, port and user name are not in the website.
+2. **Tool.** Choose one as described under "Tools".
+3. **Login.** The user creates the key and registers it with the hosting. A key with a passphrase is good: the user unlocks it outside of the chat, for example in an SSH agent.
+   Never ask for the passphrase. At the first connection, the user compares the fingerprint of the server with the one the hosting names, and accepts it
+   themselves. Never switch off this check.
+4. **Look around.** After the login, list the directory in `path`, without changing anything. Show the user what is there, and let them confirm that it is the right one. Guess
+   neither the directory nor its structure: every hosting names it differently.
+
+## Tools
+
+Find out what is available on this computer, and suggest what fits best. Look for programs that are installed, such as a command line client of OpenSSH, WinSCP, lftp or rclone, and
+for languages with a library for SFTP. Install nothing unasked. If nothing fits, name one or two options and let the user decide.
+
+The tool, or a combination of tools, must be able to:
+
+- log in with the key or agent of the user without asking, and refuse an unknown or changed server
+- list a directory and tell files, directories and links apart
+- download, upload, rename and delete **single, named** files, and create directories
+- report every error, so that a missing file can be told apart from a failed request
+
+Do not use functions that synchronize or mirror whole directories, unless they are limited to exactly the confirmed files. Many of them overwrite or delete on their own.
+Agents and keys can be tied to a program, so test the login with the tool that is used later.
+
+| Available | Possible way |
+| --- | --- |
+| OpenSSH and PowerShell | The script [scripts/sftp.ps1](scripts/sftp.ps1), which already follows all rules below, see "With the script" |
+| Anything else | Carry out the steps under "Deploy" with it |
+
+## Deploy
+
+### Plan
+
+Changes nothing on the server.
+
+1. Read `deploy/sftp.json`. If it is missing or belongs to another `host` or `path`, no file on the server counts as one of this website.
+2. Compare the content of every file in `www-public/` with the one on the server. Sizes and times are not reliable enough. If something cannot be read, stop. Never treat it as missing.
+3. Sort every file into one group:
+
+   | Group | When |
+   | --- | --- |
+   | New | It does not exist on the server |
+   | Overwrite | It exists with another content. Say whether it is not from this website, or was changed on the server since the last upload |
+   | Delete | It is in `deploy/sftp.json`, but no longer in `www-public/`. Say if it was changed on the server |
+   | Unchanged | The content is the same |
+
+   Directories this module created and that become empty belong to "Delete" as well. Never suggest deleting anything else. Other files on the server are left alone.
+4. Stop if a link is in the way, a file is where a directory is needed or the other way round, or `www-public/` has no `index.html`.
+5. Show the target, the numbers and the names of the files. Name all files to overwrite and to delete. Long lists of new files can be summarized.
+
+### Ask
+
+Ask separately, as far as there is something in the group: upload the new files, overwrite these files, delete these files. The user can also exclude single files. Point out files
+that are not from this website or were changed on the server, because their content would be lost there. If only a part is confirmed, say what this means, for example new
+pages without the new start page.
+
+### Upload
+
+1. Compare again. If anything differs from the plan the user has confirmed, stop and show a new plan.
+2. Download every file that is overwritten or deleted to `deploy/sftp-backup/<time>/`. Without this copy, do not touch the file.
+3. Create missing directories. Upload each file under a temporary name into its directory and then rename it, so that visitors never get half a file. Images and CSS come first, pages last.
+   A new file must not replace one that has appeared in the meantime.
+4. Delete the confirmed files last, one by one, and then the confirmed directories if they are really empty.
+5. Stop at the first error. Then find out what is really on the server, and record that in `deploy/sftp.json`. If a temporary file is left over, name it and ask before deleting it.
+6. Report what was done, what was not confirmed, and the name of the backup.
+
+### What the module remembers
+
+`deploy/` contains a `.gitignore` with `*`, so that it does not get into a repository by accident. The files are the same with every tool, so the tool can be changed later. Hashes are SHA-256 of the content in
+lower case, times look like `20261224T152600Z` (UTC).
+
+- `deploy/sftp.json`: `host`, `path`, `files` (a list with `path` and `hash` of every file of this website that is on the server) and `directories` (those the module created). Files
+  that were already on the server with the same content are included.
+- `deploy/sftp-backup/<time>/backup.json`: `host`, `path` and `files`, a list of every changed file with `path`, `before` (hash or `null`), `after` (hash or `null`),
+  `copy` (name of the copy next to it, `f` and six digits, or `null`) and `known` (hash in `deploy/sftp.json` before, or `null`).
+
+Never delete backups unasked. If they need much space, name the oldest ones.
+
+### With the script
+
+[scripts/sftp.ps1](scripts/sftp.ps1) needs the program `sftp` of OpenSSH and PowerShell. It was tested with Windows PowerShell 5.1 on Windows. On other systems, PowerShell 7 would be needed, which is not tested.
+
+```sh
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/sftp.ps1 -Action Plan -Site <directory of the website>
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/sftp.ps1 -Action Upload -Site <directory of the website> -PlanId <id>
+```
+
+- `Plan` shows the groups and an id. `Upload` works only with this id, and only as long as nothing has changed. Alone, it uploads only new files.
+- Add `-Overwrite` only if the user has agreed to overwriting, and `-Delete` only if they have agreed to deleting.
+- `-Skip <file>,<file>` leaves out single files.
+- `-Undo <time>` with both actions uses the state before this upload instead of `www-public/`.
+- `sshConfig` in `backendSettings` names another SSH configuration file than the default one, if needed.
+
+It downloads the files of the website from the server for every comparison, which can take a while with many large images.
+
+## Redirects of the server
+
+Only with `htaccess: true`, and only if the server is an Apache that reads `.htaccess`. It answers with status 301, which search engines interpret most reliably. The generated redirect
+pages remain as well. Without it, the user sets up HTTPS redirects with the hosting.
+
+The module maintains only the part of `.htaccess` at the top level of `path` between the lines `# BEGIN NoCMS` and `# END NoCMS`, at the beginning of the file. Everything else in the file stays
+byte by byte as it is. The part contains:
+
+- a redirect from `http://` and from the variant with or without `www.` to `baseUrl`, only for these two host names, because other domains may use directories below. `/.well-known/` is left out, because
+  certificates are often renewed through it
+- a redirect for every entry in `data/redirects.json`, for exactly this address and not for those below
+
+If the file already exists, changing it is overwriting: show the new part, and ask. If `htaccess` is no longer `true`, suggest removing the part in the same way. Mistakes in this file can make the
+whole website unavailable, so verify right afterwards.
+
+## Verify
+
+First make a new plan: everything that was confirmed must be unchanged now. Then, if the network is available:
+
+- [ ] `baseUrl` is delivered over HTTPS, and `http://` redirects there. Without `htaccess`, tell the user if it does not
+- [ ] The start page, one article, the CSS, one image, `robots.txt` and `sitemap.xml` are delivered with status 200 and match the local files. If not, `path` may be the wrong directory, or a cache delivers the old state
+- [ ] New and changed pages are delivered, deleted ones return the status 404
+- [ ] An address that does not exist returns the status 404
+- [ ] Entries in `data/redirects.json` lead to the right address, without a loop
+- [ ] `data/`, `config/`, `history/` and `deploy/` are not accessible
+
+If the website is broken, tell the user at once and suggest undoing. Do not undo without consent.
+
+## Undo
+
+There are two ways. Explain the difference:
+
+- **The state on the server before an upload:** use its backup. Files that were overwritten or deleted come back, files that were new are deleted. Take the newest backup first. This is an upload like any
+  other, with plan, separate consent and a backup of its own. The sources in `data/` do not change, so the next upload would bring the changes back.
+- **An earlier state of the content:** restore it with the `history` skill, generate and deploy again.

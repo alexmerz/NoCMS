@@ -119,13 +119,13 @@ Content, output, storage and hosting do not depend on each other. A website sele
 | --- | --- | --- |
 | `render` | What the content is turned into | [`pure-static-html`](agent/render/pure-static-html/RENDER.md): plain HTML and CSS without JavaScript |
 | `store` | Where the history is kept | [`files`](agent/store/files/STORE.md): in ordinary files (default)<br>[`git`](agent/store/git/STORE.md): in a Git repository |
-| `backend` | How the website gets online | [`manual`](agent/backend/manual/BACKEND.md): you copy the files yourself |
+| `backend` | How the website gets online | [`manual`](agent/backend/manual/BACKEND.md): you copy the files yourself (default)<br>[`sftp`](agent/backend/sftp/BACKEND.md): uploads them to any hosting with SFTP |
 
 A module consists mainly of instructions in Markdown. How to write your own, for example for another output format, a database or a hosting
 service, is described for [render modules](agent/render/README.md), [store modules](agent/store/README.md) and
 [backend modules](agent/backend/README.md).
 
-A backend module can live in the website itself, in `config/backend/`. Say "Develop a backend module for SFTP", for example, to try one out without changing the plugin.
+A backend module can live in the website itself, in `config/backend/`. Say "Develop a backend module for WebDAV", for example, to try one out without changing the plugin.
 [DEVELOP.md](agent/backend/DEVELOP.md) describes this and how a proven module becomes part of the plugin.
 
 ## Details

@@ -18,7 +18,7 @@ modules of both places and ask which one to use.
 2. **Check first.** The output must match the sources, and `check-page` must find no errors. Otherwise name them and ask.
 3. **Show what will change** on the server: new, changed and removed files and the target. Ask for confirmation, unless the user has already
    agreed to exactly this.
-4. **Deploy** as the module describes. Only the contents of `www-public/` leave the computer, never `data/`, `config/`, `history/` or `deploy/`.
+4. **Deploy** as the module describes. It says what has to be achieved. Check which tools are available on this computer and suitable, and install nothing unasked. Only the contents of `www-public/` leave the computer, never `data/`, `config/`, `history/` or `deploy/`.
 5. **Verify** as the module describes.
 6. **Report** what is online now, what could not be checked and what the user has to do.
 
