@@ -51,7 +51,10 @@ Optional: an Apache server that reads `.htaccess`, see "Redirects of the server"
 
    If the user wants another place later, move the whole directory there and change the setting.
 3. **Tool.** Choose one as described under "Tools".
-4. **Login.** The user creates the key and registers it with the hosting. A key with a passphrase is good: the user unlocks it outside of the chat, for example in an SSH agent.
+4. **Login.** Find out what is already there: the system, the chosen tool, existing keys and agents (names only, never the content of a private key), and what the hosting offers for registering
+   a key. Then explain only the steps that are still missing, for exactly this environment and in words the user understands. Look up how the hosting does it instead of guessing. There is no fixed way:
+   if one does not work here, look for another that fulfills the rules.
+   The user creates the key and registers it with the hosting. A key with a passphrase is good: the user unlocks it outside of the chat, for example in an SSH agent.
    Never ask for the passphrase. At the first connection, the user compares the fingerprint of the server with the one the hosting names, and accepts it
    themselves. Never switch off this check.
 5. **Look around.** After the login, list the directory in `path`, without changing anything. Show the user what is there, and let them confirm that it is the right one. Guess

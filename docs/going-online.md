@@ -20,43 +20,11 @@ website working?" and Claude checks the addresses, HTTPS, the redirects and the 
 ### What you need
 
 - A hosting with SFTP. FTP alone is not enough, because it is a different, usually unencrypted, protocol.
-- Host name, user name and the directory of your domain. The hosting names them, often under "SSH" or "SFTP".
-- An SSH key. Claude never asks for passwords, and you should never write one into the chat.
-- A program for SFTP. Windows 10 and 11, macOS and most Linux systems already have OpenSSH. Claude looks for what is available and suggests something suitable.
+- The access data your hosting has given you, and the directory of your domain.
+- A login that works without typing a password into the chat, normally with an SSH key. Claude never asks for passwords, and you should never write one there.
 
-### Prepare the login
-
-You do this once, in a terminal and not in the chat:
-
-1. Create a key, if you have none yet:
-
-   ```sh
-   ssh-keygen -t ed25519
-   ```
-
-2. Register the **public** key, the file ending in `.pub`, with your hosting. The other file stays on your computer.
-3. If the key has a passphrase, add it to the SSH agent, so that Claude can use it without knowing the passphrase:
-
-   ```sh
-   ssh-add
-   ```
-
-   On Windows, the service "OpenSSH Authentication Agent" has to be running for this. It is switched off by default.
-4. Log in once. Compare the fingerprint that is shown with the one your hosting names, and accept it only if they are the same:
-
-   ```sh
-   sftp USER@example.com
-   ```
-
-If your website is in a repository that others can read, use an alias, so that server and user name stay out of it. Add it to the file `.ssh/config` in your user directory:
-
-```text
-Host my-website
-  HostName example.com
-  User USER
-```
-
-Then `my-website` is the name of the server for Claude, and `sftp my-website` has to work in the terminal.
+You do not have to know how this works, or which program to use. Say "Help me prepare the login for SFTP." Claude looks at your computer, asks about your hosting, and explains the steps that fit both. You
+take the steps that involve secrets yourself, outside of the chat, and you confirm that it is the right server.
 
 ### Set it up
 
@@ -94,8 +62,8 @@ pages whose address has changed. This is off by default. Say: "Maintain the redi
 
 | Problem | Often the reason |
 | --- | --- |
-| The login is refused | The public key is not registered, or the key with a passphrase is not in the agent. Try `sftp` in the terminal first |
-| The server is unknown or has changed | Log in once in the terminal and compare the fingerprint. If a known server suddenly has another one, ask your hosting first |
+| The login is refused | The hosting does not know your key yet, or the key is locked. Ask Claude to find the reason with you |
+| The server is unknown or has changed | Its fingerprint has to be compared with the one your hosting names. If a known server suddenly has another one, ask your hosting before you accept it |
 | Everything is uploaded, but the website looks as before | The directory does not belong to the domain, or a cache still delivers the old state |
 | "sftp.json is missing" although you have uploaded before | You are working on another computer or have moved the directory. Claude then treats no file on the server as its own, and deletes nothing |
 

@@ -71,6 +71,7 @@ reachable for the service. If the service may be missing in some plans, the modu
 
 - Describe above all **what** has to be achieved: the result, its limits, and what a tool must be able to do. Do not require a particular program on the computer of the user. When running, find out
   which tools are available there and which of them make sense, suggest one, and install nothing unasked. A module can name examples and bring a script as one possible way. Its rules apply to every tool.
+  The same applies to what the user has to do, such as preparing a login: explain it when it is needed, for their real environment, instead of prescribing one way in the module or in the documentation.
 - What the server or service must offer is different: a module may require it, and states it under "Requirements".
 - When running, write nothing to `data/`, `design/` or `config/`. Files needed only by the server, such as its configuration, are created by the module
   during `Deploy`.

@@ -10,6 +10,7 @@ versions can no longer read it, `formatVersion` goes up as well, and "Websites" 
 - `sftp` forgets files that someone else has deleted on the server. A file of the user that later gets the same name is no longer suggested for deletion.
 - Every backend module suggests a directory of its own for records and backups, such as `deploy/sftp`, so that several modules do not get in each other's way.
 - After an upload, `sftp` checks that the place the user has chosen for records and backups cannot be reached online.
+- Claude explains how to prepare the login for `sftp` step by step, for the computer and the hosting of the user.
 - New guides in the repository on going online, languages and settings, and a longer README.
 
 **Websites:** nothing to do. A place that is already set in `storage` stays as it is.
