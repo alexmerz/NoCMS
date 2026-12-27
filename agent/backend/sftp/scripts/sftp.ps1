@@ -3,6 +3,8 @@
 #   -Action Plan     changes nothing on the server, shows what an upload would do and prints a plan id
 #   -Action Upload   does what the plan with this id says. Overwrites only with -Overwrite, deletes only with -Delete
 #   -Undo <backup>   for both actions: the target is the state before that upload instead of www-public/
+#   -PartOf <file>   for both actions: changes the part between the marks of NoCMS in this file on the server as well, to the
+#                    content of the local file -PartFrom, or removes it with -RemovePart
 param(
   [Parameter(Mandatory = $true)][ValidateSet('Plan', 'Upload')][string]$Action,
   [Parameter(Mandatory = $true)][string]$Site,
@@ -10,12 +12,15 @@ param(
   [switch]$Overwrite,
   [switch]$Delete,
   [string[]]$Skip,
-  [string]$Undo
+  [string]$Undo,
+  [string]$PartOf,
+  [string]$PartFrom,
+  [switch]$RemovePart
 )
 $ErrorActionPreference = 'Stop'
 trap { "ERROR: $($_.Exception.Message)"; exit 1 }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$bytewise = [System.Text.Encoding]::GetEncoding(28591) # keeps every byte of a .htaccess of the user
+$bytewise = [System.Text.Encoding]::GetEncoding(28591) # keeps every byte of a file of the user
 $ordinal = [StringComparer]::Ordinal # names on the server can differ only in case
 $namePattern = '^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$'
 
@@ -155,51 +160,31 @@ function Get-RemoteState($paths, $directories) {
   return [pscustomobject]@{ Root = $root; Listing = $listing; Files = $files }
 }
 
-# --- .htaccess ------------------------------------------------------------------------------------
+# --- Part of a file on the server ------------------------------------------------------------------
 
-function Get-HtaccessBlock {
-  $base = [Uri]$config.baseUrl
-  $url = $config.baseUrl.TrimEnd('/')
-  $prefix = $base.AbsolutePath.TrimEnd('/')
-  $bare = $base.Host -replace '^www\.', ''
-  $lines = @('# BEGIN NoCMS', '# Written by NoCMS. Changes between these lines are lost.')
-  if ($base.Scheme -eq 'https' -and $base.IsDefaultPort) {
-    $lines += @(
-      '<IfModule mod_rewrite.c>', 'RewriteEngine On',
-      "RewriteCond %{HTTP_HOST} ^(www\.)?$([regex]::Escape($bare))`$ [NC]",
-      'RewriteCond %{HTTPS} !=on', 'RewriteCond %{HTTP:X-Forwarded-Proto} !=https',
-      'RewriteCond %{REQUEST_URI} !^/\.well-known/',
-      "RewriteRule ^ https://$($base.Host)%{REQUEST_URI} [R=301,L]")
-    $other = if ($base.Host -eq $bare) { "www.$bare" } else { $bare }
-    $lines += @(
-      "RewriteCond %{HTTP_HOST} ^$([regex]::Escape($other))`$ [NC]",
-      'RewriteCond %{REQUEST_URI} !^/\.well-known/',
-      "RewriteRule ^ https://$($base.Host)%{REQUEST_URI} [R=301,L]", '</IfModule>')
+$partMarks = '# BEGIN NoCMS', '# END NoCMS'
+$newPart = $null # lines of the new part, or empty to remove it
+if ($PartOf) {
+  if ($Undo) { throw '-PartOf does not go together with -Undo.' }
+  if ($PartOf -notmatch $namePattern -or $PartOf -match '(^|/)\.\.?(/|$)') { throw '-PartOf must be the path of a file below "path".' }
+  if ([bool]$PartFrom -eq [bool]$RemovePart) { throw '-PartOf needs either -PartFrom or -RemovePart.' }
+  if ($PartFrom) {
+    $newPart = [IO.File]::ReadAllText((Get-Item -LiteralPath $PartFrom).FullName, $bytewise) -replace "`r`n", "`n"
+    if ($newPart -match '(?m)^# (BEGIN|END) NoCMS') { throw 'The file in -PartFrom must not contain the marks of NoCMS.' }
+    if (-not $newPart.Trim()) { throw 'The file in -PartFrom is empty. Use -RemovePart to remove the part.' }
   }
-  $redirects = Join-Path $siteDir 'data/redirects.json'
-  if (Test-Path -LiteralPath $redirects) {
-    $lines += '<IfModule mod_alias.c>'
-    foreach ($entry in (Read-Json $redirects | ForEach-Object { $_ })) {
-      if ($entry.from -notmatch $namePattern -or $entry.to -notmatch $namePattern) { throw "data/redirects.json: address not supported: $($entry.from)" }
-      $from = [regex]::Escape("$prefix/$($entry.from)")
-      $asFile = $config.urlStyle -eq 'file'
-      $source = if ($asFile -and $entry.from.Contains('/')) { "^$from\.html`$" } else { "^$from(/|/index\.html)?`$" }
-      $target = if ($asFile -and $entry.to.Contains('/')) { "$url/$($entry.to).html" } else { "$url/$($entry.to)/" }
-      $lines += "RedirectMatch 301 `"$source`" `"$target`""
-    }
-    $lines += '</IfModule>'
-  }
-  return $lines + '# END NoCMS'
-}
+} elseif ($PartFrom -or $RemovePart) { throw '-PartFrom and -RemovePart need -PartOf.' }
+
+function Test-Part([string]$file) { return [IO.File]::ReadAllText($file, $bytewise) -match '(?m)^# BEGIN NoCMS\r?$' }
 
 # Changes only the part between the two marks and keeps everything else in the file
-function Merge-Htaccess([string]$existing, [bool]$use) {
+function Merge-Part([string]$existing, [string]$part) {
   $newline = if ($existing.Contains("`r`n")) { "`r`n" } else { "`n" }
   $starts = [regex]::Matches($existing, '(?m)^# BEGIN NoCMS\r?$').Count
   $rest = [regex]::Replace($existing, '(?ms)^# BEGIN NoCMS\r?\n.*?^# END NoCMS(\r?\n|\z)', '')
-  if ($starts -gt 1 -or $rest -match '(?m)^# (BEGIN|END) NoCMS') { throw 'The marks of NoCMS in .htaccess on the server are damaged. Repair them by hand.' }
-  if (-not $use) { return $rest }
-  return ((Get-HtaccessBlock) -join $newline) + $newline + $rest
+  if ($starts -gt 1 -or $rest -match '(?m)^# (BEGIN|END) NoCMS') { throw "The marks of NoCMS in $PartOf on the server are damaged. Repair them by hand." }
+  if (-not $part) { return $rest }
+  return ((@($partMarks[0]) + $part.TrimEnd("`n").Split("`n") + $partMarks[1]) -join $newline) + $newline + $rest
 }
 
 # --- Memory ---------------------------------------------------------------------------------------
@@ -223,6 +208,7 @@ $memoryFile = Join-Path $deployDir 'sftp.json'
 $backupRoot = Join-Path $deployDir 'sftp-backup'
 $known = New-Map   # path -> hash of the files that belong to this website
 $ownDirs = New-Set # directories this module created
+$partFiles = New-Set # files on the server with a part of NoCMS. They are not files of this website, because the rest can be from the user
 $notes = @("Records and backups on this computer: $deployDir")
 $above = $deployDir
 while ($above -and -not (Test-Path -LiteralPath (Join-Path $above '.git'))) { $above = Split-Path $above -Parent }
@@ -237,6 +223,9 @@ if (Test-Path -LiteralPath $memoryFile) {
   if ($memory.host -eq $hostName -and $memory.path -ceq $remotePath) {
     foreach ($file in @($memory.files)) { if ($file) { $known[$file.path] = $file.hash } }
     foreach ($dir in @($memory.directories)) { if ($dir) { [void]$ownDirs.Add($dir) } }
+    foreach ($path in @($memory.parts)) { if ($path) { [void]$partFiles.Add($path) } }
+    # up to 0.3.1, a .htaccess with a part was in the list of the files
+    if ($null -eq $memory.parts -and $known.Remove('.htaccess')) { [void]$partFiles.Add('.htaccess') }
   } else { $foreignMemory = $true; $notes += 'sftp.json belongs to another target. Files from earlier uploads are not known here and will not be removed.' }
 } else { $notes += 'First upload, or sftp.json is missing. Files from earlier uploads are not known and will not be removed.' }
 
@@ -269,13 +258,13 @@ function Get-Wanted {
       if ($item.PSIsContainer -or $item.Name -in '.DS_Store', 'Thumbs.db', 'desktop.ini') { continue }
       $path = $item.FullName.Substring($source.Length + 1).Replace('\', '/')
       if ($path -notmatch $namePattern -or $path -match '(^|/)\.\.?(/|$)') { throw "File name not supported, use letters, digits, '.', '-' and '_': $path" }
-      if ($path -eq '.htaccess') { throw 'www-public/ contains a .htaccess. This file is managed on the server, see BACKEND.md.' }
+      if ($path -eq $PartOf -or $partFiles.Contains($path)) { throw "www-public/ contains $path, but on the server only a part of this file belongs to NoCMS, see BACKEND.md." }
       if ($spelling.ContainsKey($path.ToLowerInvariant())) { throw "Two files differ only in case: $path" }
       $spelling[$path.ToLowerInvariant()] = $true
       $files[$path] = $item.FullName
     }
     if (-not $files.ContainsKey('index.html')) { throw 'www-public/ has no index.html. Generate the website first.' }
-    foreach ($path in $known.Keys) { if (-not $files.ContainsKey($path) -and $path -cne '.htaccess') { $removable[$path] = $known[$path] } }
+    foreach ($path in $known.Keys) { if (-not $files.ContainsKey($path)) { $removable[$path] = $known[$path] } }
   }
   return [pscustomobject]@{ Files = $files; Removable = $removable; Backup = $backup }
 }
@@ -298,16 +287,22 @@ function Get-Plan($wanted) {
   $paths = New-Set
   foreach ($path in $wanted.Files.Keys) { [void]$paths.Add($path) }
   foreach ($path in $wanted.Removable.Keys) { [void]$paths.Add($path) }
-  if (-not $Undo) { [void]$paths.Add('.htaccess') }
+  if ($PartOf) { [void]$paths.Add($PartOf) }
+  foreach ($path in $partFiles) { [void]$paths.Add($path) }
   $state = Get-RemoteState (Get-Sorted $paths) $ownDirs
-  if (-not $Undo) {
+  if ($PartOf) {
     $existing = ''
-    if ($state.Files.ContainsKey('.htaccess')) { $existing = [IO.File]::ReadAllText($state.Files['.htaccess'].Local, $bytewise) }
-    $merged = Merge-Htaccess $existing ($settings.htaccess -eq $true)
-    if ($settings.htaccess -eq $true -or $merged -cne $existing) {
+    if ($state.Files.ContainsKey($PartOf)) { $existing = [IO.File]::ReadAllText($state.Files[$PartOf].Local, $bytewise) }
+    $merged = Merge-Part $existing $newPart
+    if ($newPart -or $merged -cne $existing) {
       $local = Join-Path $work (New-WorkName)
       [IO.File]::WriteAllText($local, $merged, $bytewise)
-      $wanted.Files['.htaccess'] = $local
+      $wanted.Files[$PartOf] = $local
+    }
+  }
+  if (-not $Undo) {
+    foreach ($path in $partFiles) {
+      if ($path -cne $PartOf -and $state.Files.ContainsKey($path) -and (Test-Part $state.Files[$path].Local)) { $script:notes += "The part of NoCMS in $path on the server is not in this plan and stays as it is." }
     }
   }
   $items = New-Object System.Collections.ArrayList
@@ -318,7 +313,7 @@ function Get-Plan($wanted) {
     $note = ''
     if ($kind -eq 'overwrite') {
       if (-not $known.ContainsKey($path)) { $note = 'NOT FROM THIS WEBSITE' } elseif ($known[$path] -ne $remote) { $note = 'CHANGED ON THE SERVER SINCE THE LAST UPLOAD' }
-      if ($path -ceq '.htaccess' -and -not $Undo) { $note = 'only the part between the marks of NoCMS changes, the rest stays' }
+      if ($PartOf -and $path -ceq $PartOf) { $note = 'only the part between the marks of NoCMS changes, the rest stays' }
     }
     [void]$items.Add([pscustomobject]@{ Kind = $kind; Path = $path; Hash = $hash; Remote = $remote; Local = $wanted.Files[$path]; Note = $note })
   }
@@ -359,14 +354,14 @@ function Invoke-Upload($plan) {
   $do = @($plan.Items | Where-Object {
       -not $skipped.Contains($_.Path) -and ($_.Kind -eq 'new' -or ($_.Kind -eq 'overwrite' -and $Overwrite) -or ($_.Kind -eq 'delete' -and $Delete)) })
   $left = @($plan.Items | Where-Object { $_.Kind -ne 'same' -and $do -notcontains $_ })
-  # pages last, so that they never refer to files that are not there yet
-  $write = @($do | Where-Object { $_.Kind -ne 'delete' } | Sort-Object { $_.Path -match '\.(html|xml|txt)$' }, { $_.Path })
+  # pages after the files they refer to, and the part of a file last, because its rules can lead to new pages
+  $write = @($do | Where-Object { $_.Kind -ne 'delete' } | Sort-Object { if ($PartOf -and $_.Path -ceq $PartOf) { 2 } elseif ($_.Path -match '\.(html|xml|txt)$') { 1 } else { 0 } }, { $_.Path })
   $remove = @($do | Where-Object { $_.Kind -eq 'delete' })
   $removeDirs = @()
   if ($Delete) { $removeDirs = Get-RemovableDirectories $plan.State @($remove | ForEach-Object { $_.Path }) @($plan.Wanted.Files.Keys) }
 
   # someone else deleted these files on the server. If remembered, a later file of the user with the same name would count as one of this website
-  foreach ($path in $plan.Missing) { [void]$known.Remove($path) }
+  foreach ($path in $plan.Missing) { [void]$known.Remove($path); [void]$partFiles.Remove($path) }
 
   [void][IO.Directory]::CreateDirectory($deployDir)
   $ignore = Join-Path $deployDir '.gitignore'
@@ -433,6 +428,9 @@ function Invoke-Upload($plan) {
         continue
       }
       # after undoing, a file belongs to the website only if it did before
+      if ($PartOf -and $item.Path -ceq $PartOf) { if ($newPart) { [void]$partFiles.Add($PartOf) } else { [void]$partFiles.Remove($PartOf) }; continue }
+      if ($Undo -and $now -and (Test-Part $item.Local)) { [void]$known.Remove($item.Path); [void]$partFiles.Add($item.Path); continue }
+      if ($partFiles.Contains($item.Path)) { if (-not $now) { [void]$partFiles.Remove($item.Path) }; continue }
       if (-not $now -or ($Undo -and -not $before[$item.Path])) { [void]$known.Remove($item.Path) } else { $known[$item.Path] = $now }
     }
     foreach ($dir in $after.Listing.Keys) {
@@ -440,11 +438,12 @@ function Invoke-Upload($plan) {
     }
   }
   if ($foreignMemory) { Move-Item -LiteralPath $memoryFile -Destination (Join-Path $deployDir ('sftp-until-' + [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'") + '.json')) }
-  if (-not $Undo) { foreach ($item in $plan.Items) { if ($item.Kind -eq 'same') { $known[$item.Path] = $item.Hash } } }
+  if (-not $Undo) { foreach ($item in $plan.Items) { if ($item.Kind -ne 'same') { continue }; if ($PartOf -and $item.Path -ceq $PartOf) { [void]$partFiles.Add($PartOf) } else { $known[$item.Path] = $item.Hash } } }
   Write-Json $memoryFile ([pscustomobject]@{
       host = $hostName; path = $remotePath
       files = @(Get-Sorted $known.Keys | ForEach-Object { $_ } | ForEach-Object { [pscustomobject]@{ path = $_; hash = $known[$_] } })
       directories = @(Get-Sorted $ownDirs | ForEach-Object { $_ })
+      parts = @(Get-Sorted $partFiles | ForEach-Object { $_ })
     })
   if ($stamp) { "Backup: $stamp" }
   if ($failure) { throw "The upload is incomplete. Show a new plan.`n$failure" }

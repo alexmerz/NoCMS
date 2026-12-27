@@ -5,13 +5,13 @@ description: Generates a NoCMS website from its sources into www-public/, comple
 
 # Generate the website
 
-Three things are kept apart:
+These things are kept apart:
 
 | Task | Skill | Described by |
 | --- | --- | --- |
 | Content | `create-page`, `blocks` | Data format |
 | Turning content into files | this one | Render module, `render` in `data/site.json` |
-| Bringing the files to visitors | `deploy` | Backend module, `backend` in `data/site.json` |
+| Bringing the files to visitors | `deploy` | Backend module, `backend`, and routing module, `routing` in `data/site.json` |
 
 ## Modules
 
@@ -20,7 +20,10 @@ such module, list the directories in `${CLAUDE_PLUGIN_ROOT}/render/` and ask whi
 
 Read only the section "Requirements" in the `BACKEND.md` of the backend module, from `config/backend/<backend>/` in the website if it exists there, otherwise
 from `${CLAUDE_PLUGIN_ROOT}/backend/<backend>/`. It says what the output must look like for this
-backend, for example who takes care of redirects and of the sizes of images. If `backend` is missing, use `manual`. If there is no such module, ask.
+backend, for example who takes care of the sizes of images. If `backend` is missing, use `manual`. If there is no such module, ask.
+
+If there is a `data/redirects.json`, look up `pages` in the section "Capabilities" in the `ROUTING.md` of the routing module, from `config/routing/<routing>/` or `${CLAUDE_PLUGIN_ROOT}/routing/<routing>/`
+in the same way. It says whether forwarding pages are needed. If `routing` is missing, see `${CLAUDE_PLUGIN_ROOT}/routing/README.md`.
 
 If the website has a `config/` directory, its files take precedence over the defaults, see
 `${CLAUDE_PLUGIN_ROOT}/skills/customize/references/customization.md`.

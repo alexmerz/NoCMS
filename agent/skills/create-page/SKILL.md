@@ -123,8 +123,9 @@ Use the `blocks` skill to create, change or remove blocks.
 
 ## Remove a page
 
-If the page has language variants, see [references/variants.md](references/variants.md). First name the pages linking to it and ask for confirmation. Then remove the source, the
-navigation entry, the links and redirects to it, and update the output with the `render` skill. If the page
+If the page has language variants, see [references/variants.md](references/variants.md). First name the pages linking to it and ask for confirmation, and for published content also
+whether there is a replacement, see "Removing addresses" in [references/addresses.md](references/addresses.md). Then remove the source, the
+navigation entry and the links to it, store the rule for its address, and update the output with the `render` skill. If the page
 should only disappear for a while, set `status: unpublished` instead of removing the source.
 
 ## Add a language

@@ -15,6 +15,8 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 | `defaultCategory` | Category for articles without one | "General" | "New articles belong to 'News' by default." |
 | `store` | Where earlier versions are kept | Git repository, if there is one, otherwise files | "Keep the history in Git." |
 | `backend` | How the website gets online, see [going-online.md](going-online.md) | You copy the files | "Upload the website with SFTP from now on." |
+| `routing` | How redirects and removed addresses take effect, see [redirects.md](redirects.md) | Forwarding pages | "My provider offers redirects. Can we use them?" |
+| `routingNotices` | How often Claude says that a redirect does not fully work on your server | With every change | "Do not remind me about the redirects each time." |
 
 `imageInfo` and `changeInfo` are defaults. Single images and articles can differ, for example: "Show the description of this image."
 

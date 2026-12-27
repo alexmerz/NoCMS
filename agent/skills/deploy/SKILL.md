@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Brings the generated files of a NoCMS website to its web server or hosting service and checks the live website. Use it when the user wants to put the website online, upload or deploy it, choose or change the hosting, develop a backend module of their own for a server or service, or check whether the live website works, including HTTPS, redirects and the error page. It does not generate pages (render).
+description: Brings the generated files of a NoCMS website to its web server or hosting service and checks the live website. Use it when the user wants to put the website online, upload or deploy it, choose or change the hosting, develop a backend module of their own for a server or service, or check whether the live website works, including HTTPS, redirects, removed addresses and the error page. Also use it to choose how redirects and statuses such as 410 take effect on the server. It does not generate pages (render).
 ---
 
 # Put the website online
@@ -9,6 +9,9 @@ description: Brings the generated files of a NoCMS website to its web server or 
 `config/backend/<backend>/` in the website if it exists there, otherwise from `${CLAUDE_PLUGIN_ROOT}/backend/<backend>/`. If `backend` is missing or there is no such module, list the
 modules of both places and ask which one to use.
 
+`routing` names the routing module, which makes the rules in `data/redirects.json` take effect. Read `${CLAUDE_PLUGIN_ROOT}/routing/README.md` and the `ROUTING.md` of the module, from
+`config/routing/<routing>/` or `${CLAUDE_PLUGIN_ROOT}/routing/<routing>/` in the same way.
+
 `status: published` only means that content is part of the output. It becomes public with this skill, or when the user copies the files.
 
 ## Steps
@@ -16,19 +19,36 @@ modules of both places and ask which one to use.
 1. **Only on request.** Deploy only if the user asks for it in this task. Wishes like "publish the article" set the status. Then ask whether it should
    go online now, if the backend module can do that.
 2. **Check first.** The output must match the sources, and `check-page` must find no errors. Otherwise name them and ask.
-3. **Show what will change** on the server: new, changed and removed files and the target. Ask for confirmation, unless the user has already
+3. **Show what will change** on the server: new, changed and removed files, new, changed and removed rules for addresses, and the target. Ask for confirmation, unless the user has already
    agreed to exactly this.
 4. **Deploy** as the module describes. It says what has to be achieved. Check which tools are available on this computer and suitable, and install nothing unasked. Only the contents of `www-public/` leave the computer, never `data/`, `config/`, `history/` or `deploy/`.
-5. **Verify** as the module describes.
-6. **Report** what is online now, what could not be checked and what the user has to do.
+   Exceptions are the rules the routing module puts on the server or enters at a service. The order is always: new and changed files, then the rules, and last the deletion of old files. If the rules are not part of the
+   same upload, delete in a step of its own afterwards.
+5. **Verify** as both modules describe.
+6. **Report** what is online now, what could not be checked and what the user has to do. A rule that should work but does not is an error. For rules the module cannot implement, see "Tell the user what works" in the README of the
+   routing modules.
 
 ## Change the backend
 
-1. Read the section "Requirements" of both modules and explain what differs, for example redirects, `urlStyle`, or who creates the sizes of images.
+1. Read the section "Requirements" of both modules and explain what differs, for example `urlStyle`, `serverFiles`, or who creates the sizes of images.
 2. After confirmation, sync with the store module as described in the `create-page` skill, do the setup of the new module and change `backend`.
 3. Generate the whole website with the `render` skill if any requirement differs. Files the new backend does not need, such as image sizes, are removed from
    `www-public/`.
-4. Check, record with the store module and report. This does not put anything online.
+4. Check whether the routing module still fits, for example because it needs `serverFiles`. If not, suggest another one, see below.
+5. Check, record with the store module and report, with the overview of the rules that take effect now. This does not put anything online.
+
+## Change how redirects take effect
+
+The user does not have to know the modules. Ask what their server or provider offers, or find it out, and explain the difference in what visitors and search engines notice.
+
+1. Read the "Capabilities" of both modules and explain what changes. Every rule stays stored, whatever the new module can do.
+2. After confirmation, sync with the store module, do the setup of the new module and change `routing` and `routingSettings`. If the
+   module can read rules that already exist on the server, offer it.
+3. If `pages` differs, generate with the `render` skill.
+4. Check, record and report, with the overview.
+5. The rules of the old module stay online until the next upload. Then apply the new ones first, verify them, and offer to remove the old ones as described under "Remove" of the old module.
+
+If no module fits, for example because the provider offers an API, the user can have one of their own in `config/routing/<name>/`, see "A module of your own" in the README of the routing modules.
 
 ## Develop a backend
 

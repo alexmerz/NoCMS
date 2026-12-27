@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.3.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.4.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -17,7 +17,7 @@ writes the source, generates the pages, checks the result and records the change
 | A data format for articles, pages, authors, categories, blocks, images and languages | Your content, and [your own fields](agent/skills/customize/references/customization.md) |
 | Workflows for writing, translating, generating, checking, undoing and uploading | Your own rules, for example for tone or required images |
 | Bare HTML templates and a little CSS as a starting point, so that everything can be seen and read | The layout and design. There are no themes to choose from |
-| One or two [modules](#modules) each for output, history and hosting | Modules for other output formats, stores or hosting services |
+| A few [modules](#modules) each for output, history, hosting and redirects | Modules for other output formats, stores or hosting services |
 
 ## What it can do
 
@@ -30,6 +30,7 @@ writes the source, generates the pages, checks the result and records the change
 - **Images** in several sizes, created automatically
 - **History:** every change can be traced and undone. You decide which changes visitors see
 - **Rechecks:** a date or a period after which an article should be looked at again
+- **Redirects and removed pages:** when an address changes or disappears, Claude remembers what visitors should get instead, and says what your server can do with it
 - **Upload over SFTP**, with a plan beforehand, separate consent for overwriting and deleting, and a backup of everything that is replaced
 - **Checks** of links, metadata, accessibility and content
 - **Editors:** the history shows who asked for a change
@@ -84,6 +85,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | Guide | Answers |
 | --- | --- |
 | [Bring the website online](docs/going-online.md) | How do I upload the website with SFTP, what does Claude ask before, and how do I undo an upload? |
+| [Redirects and removed pages](docs/redirects.md) | What happens to old addresses, and what can my server do? |
 | [Several languages](docs/languages.md) | How do I add a translation, and what does "synchronized" mean? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |
 
@@ -111,7 +113,7 @@ NoCMS sends no reminders. Claude names articles that are due for a recheck when 
 | --- | --- |
 | `data/` | All content: pages, blocks, authors, categories, tags, images and the settings in `site.json` |
 | `design/` | HTML templates and CSS |
-| `config/` | Your own fields and rules, the list of editors, and your own backend modules |
+| `config/` | Your own fields and rules, the list of editors, and your own backend and routing modules |
 | `history/` | Earlier states, if they are kept as files |
 | `reports/` | Check reports |
 | `deploy/` | What a backend module remembers, such as the uploaded files, if you choose no other place |
@@ -141,19 +143,20 @@ An update does not change your websites. Start a new chat and say "Bring the web
 
 ## Modules
 
-Content, output, storage and hosting do not depend on each other. A website selects its modules in `data/site.json`:
+Content, output, storage, hosting and redirects do not depend on each other. A website selects its modules in `data/site.json`:
 
 | Setting | Decides | Available |
 | --- | --- | --- |
 | `render` | What the content is turned into | [`pure-static-html`](agent/render/pure-static-html/RENDER.md): plain HTML and CSS without JavaScript |
 | `store` | Where the history is kept | [`files`](agent/store/files/STORE.md): in ordinary files (default)<br>[`git`](agent/store/git/STORE.md): in a Git repository |
 | `backend` | How the website gets online | [`manual`](agent/backend/manual/BACKEND.md): you copy the files yourself (default)<br>[`sftp`](agent/backend/sftp/BACKEND.md): uploads them to any hosting with SFTP |
+| `routing` | How redirects and removed addresses take effect | [`pages`](agent/routing/pages/ROUTING.md): forwarding pages, on any server (default)<br>[`htaccess`](agent/routing/htaccess/ROUTING.md): rules for Apache servers<br>[`manual`](agent/routing/manual/ROUTING.md): you enter them at your provider |
 
 A module consists mainly of instructions in Markdown. How to write your own, for example for another output format, a database or a hosting
-service, is described for [render modules](agent/render/README.md), [store modules](agent/store/README.md) and
-[backend modules](agent/backend/README.md).
+service, is described for [render modules](agent/render/README.md), [store modules](agent/store/README.md),
+[backend modules](agent/backend/README.md) and [routing modules](agent/routing/README.md).
 
-A backend module can live in the website itself, in `config/backend/`. Say "Develop a backend module for WebDAV", for example, to try one out without changing the plugin.
+Backend and routing modules can live in the website itself, in `config/backend/` and `config/routing/`. Say "Develop a backend module for WebDAV", for example, to try one out without changing the plugin.
 [DEVELOP.md](agent/backend/DEVELOP.md) describes this and how a proven module becomes part of the plugin.
 
 ## Details
@@ -174,7 +177,7 @@ A backend module can live in the website itself, in `config/backend/`. Say "Deve
 
 | Directory | Contents |
 | --- | --- |
-| `agent/` | The plugin: `skills/`, `render/`, `store/` and `backend/` |
+| `agent/` | The plugin: `skills/`, `render/`, `store/`, `backend/` and `routing/` |
 | `docs/` | The guides for users |
 | `.claude-plugin/` | The marketplace entry for the installation |
 | `example.com/` | The example website. Its history and check reports are only in the repository, not in the release archives |

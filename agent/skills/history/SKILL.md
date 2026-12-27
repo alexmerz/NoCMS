@@ -52,7 +52,7 @@ Restoring never goes back in the history. The old state becomes a new change, so
    If an existing entry describes something that is gone now, keep it and suggest a new one that says so.
 
 A **removed page or article** gets its old id back. It is `unpublished` until the user wants it published. If its address is in use
-now, or redirected, ask what should apply.
+now, or redirected, ask what should apply. A rule with the status 410 for it is removed when it is published again.
 
 For a **reusable block**, the same applies as for an article. Name the pages using it, because they all change, and generate them again.
 

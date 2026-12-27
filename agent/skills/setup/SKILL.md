@@ -28,6 +28,7 @@ the directory of an existing one.
    | Editors, if several people work on the website | Leave out if there is only the user |
    | How the website gets to the web server | The user copies the finished files themselves |
    | How earlier versions of the content are kept | See "Earlier versions" below |
+   | What happens to old addresses, and how often Claude should say that something does not work | See "Old addresses" below |
    | Text for the start page | The sentence about the topic |
 
    Decide the following yourself and only name it: time zone of the system, the only render module,
@@ -44,7 +45,7 @@ the directory of an existing one.
    Replace all placeholders in capital letters. Enter the version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` as `pluginVersion`. Follow the setup in the `RENDER.md` of the render module.
 5. **Create the start page** `data/pages/<language>/index.md` in every language. It is `published`, because a website needs one.
 6. **Generate** with the `render` skill and check with `check-page`.
-7. **Do the setup** of the store module and of the backend module.
+7. **Do the setup** of the store module, the backend module and the routing module.
 8. **Report** the settings, what you decided yourself, and what is still open before the website can go online, such as the domain or legal pages. Suggest a next
    step, such as the first article.
 
@@ -61,9 +62,22 @@ website and not about the notes on changes that visitors see. Say this in one se
 If the user leaves the choice to you or does not answer this point, use the suggestion and name it with its consequence in the report. If they choose `files` within a Git repository, follow them, and mention that
 Git then contains every earlier version twice. It can be changed later without losing the old history.
 
+### Old addresses
+
+When a page moves or disappears later, its old address should lead to the new one, or say that the content is gone. NoCMS always remembers what should happen. What the server really does depends on the hosting. Ask
+two things in plain words, the first one only if the hosting is known:
+
+- **How it is done.** Suggest `pages`, which works everywhere: "Visitors who use an old address are forwarded by a small page." If the user knows that their hosting can do more, for example because it is an Apache server or
+  offers redirects as a setting or through an API, name what would be better with it and use the `deploy` skill.
+  If the domain already has a website on an Apache server, its `.htaccess` can contain redirects that should not get lost. Offer to read it, as described in
+  `${CLAUDE_PLUGIN_ROOT}/routing/htaccess/ROUTING.md`, after the pages it leads to have been created.
+- **How often Claude should mention limits** (`routingNotices`). Give the overview from `${CLAUDE_PLUGIN_ROOT}/routing/README.md` first, in two or three sentences. Then: "Should I also remind you each time a change is
+  affected by this, or is this one time enough?" Suggest each time (`always`), and use it if the user does not answer.
+
 ## Change settings
 
-Sync with the store module before and record afterwards, as described in the `create-page` skill. Generate the whole website with the `render` skill unless only editors changed.
+Sync with the store module before and record afterwards, as described in the `create-page` skill. Generate the whole website with the `render` skill unless only editors or
+`routingNotices` changed.
 
 | Change | Also necessary |
 | --- | --- |
@@ -73,6 +87,8 @@ Sync with the store module before and record afterwards, as described in the `cr
 | Render module | Use the `render` skill |
 | Store module | Use the `history` skill |
 | Backend module | Use the `deploy` skill |
+| How redirects and removed addresses take effect | Use the `deploy` skill |
+| How often limits of redirects are mentioned | Nothing. Only change `routingNotices` |
 | Editors | [references/editors.md](references/editors.md) |
 
 **Domain:** `baseUrl` is part of every page, the sitemap and the feeds.
@@ -81,7 +97,7 @@ Sync with the store module before and record afterwards, as described in the `cr
    refers to something else.
 2. Generate the whole website and make sure that the old address is no longer in the output.
 3. If the website was already online at the old address, say that the old domain has to redirect every address to the same path on the new one, with the status 301, and should stay
-   registered. This is the job of the backend or the hosting. Search engines should be told about the move, for Google in the Search Console.
+   registered. This is the job of the hosting of the old domain, not of `data/redirects.json`. Search engines should be told about the move, for Google in the Search Console.
 
 ## After an update of the plugin
 
@@ -92,8 +108,8 @@ An update never changes the website by itself. `pluginVersion` in `data/site.jso
    - `strings` of every language with those the render module needs. Translate missing ones.
    - `data/site.json` with `assets/site.json`: missing settings get the value that keeps the previous behavior, unless the changelog names another one.
    - `design/` with the templates of the render module: missing files, placeholders, and CSS rules for classes the module outputs.
-   - `config/backend/` with the modules of the plugin. If a name is in both, the local one hides the one of the plugin. Compare them, including the names of the settings. Suggest
-     removing the local one and adjusting `backendSettings`, and name what only the local one can do. Keep it if the user wants to continue developing it.
+   - `config/backend/` and `config/routing/` with the modules of the plugin. If a name is in both, the local one hides the one of the plugin. Compare them, including the names of the settings. Suggest
+     removing the local one and adjusting `backendSettings` or `routingSettings`, and name what only the local one can do. Keep it if the user wants to continue developing it.
 3. Show what you would add and why. **Never overwrite `design/`:** add only what is missing, and keep everything the user has changed. If it is unclear whether something was removed on purpose, ask.
 4. After confirmation, change it, set `pluginVersion`, generate the whole website, check and record.
 

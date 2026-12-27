@@ -18,6 +18,7 @@ config/backend/<name>/
    `backendSettings` in `data/site.json`. The module describes every setting and uses the placeholder values `example.com`, `/path/to/website` and `USER`. Secrets are nowhere in the website.
    Describe what has to be achieved and what a tool must be able to do, not one particular tool. Which one is used is decided on the computer of each user. Commands are examples for a tool that is
    available. A script is only one possible way as well: say what it needs and on which systems it was tested, and make sure that the module works without it.
+   Redirects and statuses do not belong here. If the service offers a way of its own for them, it becomes a [routing module](../routing/README.md).
    Name scripts relative to the directory of the module, such as `scripts/upload.ps1`, because this directory is a different one in the plugin.
 4. **Select it** as described under "Change the backend" in the `deploy` skill.
 5. **Try out** the complete cycle, if possible with the harmless target: set up, show what would change, deploy, verify, deploy again without changes, remove a page, undo. Every

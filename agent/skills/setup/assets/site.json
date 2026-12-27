@@ -6,6 +6,8 @@
   "render": "pure-static-html",
   "store": "files",
   "backend": "manual",
+  "routing": "pages",
+  "routingNotices": "always",
   "urlStyle": "directory",
   "timeZone": "TIME ZONE",
   "showTime": false,

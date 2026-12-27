@@ -53,10 +53,9 @@ Claude explains the difference between two ways:
 - **"Undo the last upload"** restores the files on the server from the backup. Your content on the computer stays as it is, so the next upload would bring the changes back.
 - **"Restore the article as it was yesterday"** changes the content. Then it has to be uploaded again.
 
-### Redirects on Apache servers
+### Redirects
 
-If your hosting uses Apache, as most shared hostings do, Claude can maintain a part of the `.htaccess`: a redirect to HTTPS and to the address with or without `www.`, and redirects for
-pages whose address has changed. This is off by default. Say: "Maintain the redirects on the server." Everything else in the file stays as it is.
+What happens to old addresses when a page moves or is removed is a separate choice, see [Redirects and removed pages](redirects.md).
 
 ### If it does not work
 

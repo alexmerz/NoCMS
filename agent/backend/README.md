@@ -39,10 +39,13 @@ Every module states these values:
 
 | Name | Values |
 | --- | --- |
-| `redirects` | `output`: the render module creates them as files. `server`: the backend creates them from `data/redirects.json`, and the render module leaves them out |
 | `urlStyle` | Which values of `urlStyle` the server supports |
 | `errorPage` | Path of a file the server delivers for unknown addresses, or `none` |
 | `images` | Who creates the smaller versions of images, see below |
+| `serverFiles` | Whether a part of a file that is not in the output, such as a configuration of the server, can be changed on the server. `yes`: the module does it. `user`: the user does it. `no`: not possible, also if the value is missing |
+
+Redirects and statuses such as 410 are not the job of a backend module, but of the [routing modules](../routing/README.md), because the same server can offer several ways for them. Up to 0.3.1, backend
+modules stated `redirects`. In a module of a website, the value `server` applies as long as `routing` is missing in `data/site.json`.
 
 ### Images
 
