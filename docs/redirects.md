@@ -25,6 +25,9 @@ You do not have to decide this alone. Say: "What can my hosting do with redirect
 
 `htaccess` changes only its own part of the file `.htaccess`. Everything else in it stays as it is. If you like, it also leads visitors to HTTPS and to the address with or without `www.`.
 
+If there already is a `.htaccess`, for example from an earlier website, Claude offers to read it. You see which redirects can be taken over, which ones have to stay in the file because NoCMS cannot store them, and
+what may no longer be needed. Nothing is taken over without your consent, and the old lines stay until you delete them. You can also ask for it later: "Which redirects are in my `.htaccess`?"
+
 If your provider offers something else, such as an API, say "Develop a routing module for my provider". The module then belongs to your website. How this works is described in
 [routing modules](../agent/routing/README.md).
 

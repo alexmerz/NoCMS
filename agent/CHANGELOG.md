@@ -13,11 +13,13 @@ versions can no longer read it, `formatVersion` goes up as well, and "Websites" 
 - Rules are always stored, even if the server cannot implement them. Claude says what works and what does not. The new setting `routingNotices` decides whether this happens with every change (`always`) or only
   once (`once`).
 - The rules for `.htaccess` moved from the backend module `sftp` to the routing module `htaccess`, so that other backend modules can use them as well. `sftp` can change a part of any file on the server.
+- During the setup of `htaccess`, Claude offers to read an existing `.htaccess` and to take over the redirects that fit. The file itself stays as it is.
 - Backend modules state `serverFiles` instead of `redirects`.
 
 **Websites:** add `routing`, and `routingNotices` with `always` unless the user wants `once`. Give the overview of what works. Which value `routing` gets:
 
-- `backendSettings` contains `htaccess`: remove this setting. If it was `true`, use `htaccess`, which keeps the rules on the server as they are. Otherwise use `pages`.
+- `backendSettings` contains `htaccess`: remove this setting. If it was `true`, use `htaccess`, which keeps the rules on the server as they are. Offer to read what is in the
+  `.htaccess` outside of the part of NoCMS. Otherwise use `pages`.
 - A backend module in `config/backend/` states `redirects` with the value `server`: leave `routing` out for now, and everything keeps working. Offer to move this part to a routing module of its own in
   `config/routing/`. After that, set `routing`, replace `redirects` by `serverFiles` in the backend module.
 - Otherwise: `pages`, which is what the website did before. If a module in `config/backend/` states `redirects` with the value `output`, replace this line by `serverFiles`.

@@ -42,7 +42,8 @@ modules of both places and ask which one to use.
 The user does not have to know the modules. Ask what their server or provider offers, or find it out, and explain the difference in what visitors and search engines notice.
 
 1. Read the "Capabilities" of both modules and explain what changes. Every rule stays stored, whatever the new module can do.
-2. After confirmation, sync with the store module, do the setup of the new module and change `routing` and `routingSettings`.
+2. After confirmation, sync with the store module, do the setup of the new module and change `routing` and `routingSettings`. If the
+   module can read rules that already exist on the server, offer it.
 3. If `pages` differs, generate with the `render` skill.
 4. Check, record and report, with the overview.
 5. The rules of the old module stay online until the next upload. Then apply the new ones first, verify them, and offer to remove the old ones as described under "Remove" of the old module.

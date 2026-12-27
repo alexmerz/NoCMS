@@ -69,6 +69,8 @@ two things in plain words, the first one only if the hosting is known:
 
 - **How it is done.** Suggest `pages`, which works everywhere: "Visitors who use an old address are forwarded by a small page." If the user knows that their hosting can do more, for example because it is an Apache server or
   offers redirects as a setting or through an API, name what would be better with it and use the `deploy` skill.
+  If the domain already has a website on an Apache server, its `.htaccess` can contain redirects that should not get lost. Offer to read it, as described in
+  `${CLAUDE_PLUGIN_ROOT}/routing/htaccess/ROUTING.md`, after the pages it leads to have been created.
 - **How often Claude should mention limits** (`routingNotices`). Give the overview from `${CLAUDE_PLUGIN_ROOT}/routing/README.md` first, in two or three sentences. Then: "Should I also remind you each time a change is
   affected by this, or is this one time enough?" Suggest each time (`always`), and use it if the user does not answer.
 
