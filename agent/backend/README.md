@@ -21,6 +21,7 @@ before running them for the first time or after a change, and do not run anythin
 | Module | Meaning |
 | --- | --- |
 | [manual](manual/BACKEND.md) | Default. The user copies the files to any web server |
+| [sftp](sftp/BACKEND.md) | Uploads the files to any hosting with SFTP |
 
 ## Sections of a `BACKEND.md`
 
@@ -68,9 +69,14 @@ reachable for the service. If the service may be missing in some plans, the modu
 
 ## Rules for modules
 
+- Describe above all **what** has to be achieved: the result, its limits, and what a tool must be able to do. Do not require a particular program on the computer of the user. When running, find out
+  which tools are available there and which of them make sense, suggest one, and install nothing unasked. A module can name examples and bring a script as one possible way. Its rules apply to every tool.
+- What the server or service must offer is different: a module may require it, and states it under "Requirements".
 - When running, write nothing to `data/`, `design/` or `config/`. Files needed only by the server, such as its configuration, are created by the module
   during `Deploy`.
-- What the module has to remember, such as the list of files it has uploaded, is in `deploy/<module>.json` in the directory of the website. It contains no secrets, is never uploaded and is not recorded by
+- If a module keeps files on the computer of the user, such as records or backups, it always asks for the place during the setup. `deploy/` in the directory of the website is only the suggestion. It stores the answer in its
+  settings, and points out if the files could get into a Git repository or online there.
+- What the module has to remember, such as the list of files it has uploaded, is in `<module>.json` at this place. It contains no secrets, is never uploaded and is not recorded by
   the store module. If it is lost, nothing on the server may be overwritten or deleted without asking.
 - Never delete files on the server that did not come from this website, and never without confirmation.
 - Store no passwords, keys or tokens. Name the place where the user keeps them, such as an SSH configuration.
