@@ -5,6 +5,15 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.3.1
+
+- `sftp` forgets files that someone else has deleted on the server. A file of the user that later gets the same name is no longer suggested for deletion.
+- Every backend module suggests a directory of its own for records and backups, such as `deploy/sftp`, so that several modules do not get in each other's way.
+- After an upload, `sftp` checks that the place the user has chosen for records and backups cannot be reached online.
+- New guides in the repository on going online, languages and settings, and a longer README.
+
+**Websites:** nothing to do. A place that is already set in `storage` stays as it is.
+
 ## 0.3.0
 
 - New backend module `sftp`: uploads the website to any hosting with SFTP. It shows beforehand what is new, would be overwritten or deleted, and overwrites and deletes only with separate consent. During the

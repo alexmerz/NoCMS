@@ -42,7 +42,7 @@ Optional: an Apache server that reads `.htaccess`, see "Redirects of the server"
 
    If the website is in a repository others can read, recommend an alias in the SSH configuration. Then server, port and user name are not in the website.
 2. **Place for records and backups.** Always ask the user where they should be, and explain what is stored there: the list of uploaded files and a copy of every file that is replaced or deleted on
-   the server. Suggest `deploy` in the directory of the website, but never decide it yourself, and create nothing before the user has answered. Point out:
+   the server. Suggest `deploy/sftp` in the directory of the website, but never decide it yourself, and create nothing before the user has answered. Point out:
 
    - in a Git repository, such as that of the website: this module excludes the directory with a `.gitignore`. Without it, the backups, which can contain files with access data from the
      server, could be committed and pushed
@@ -93,6 +93,9 @@ Changes nothing on the server.
    | Overwrite | It exists with another content. Say whether it is not from this website, or was changed on the server since the last upload |
    | Delete | It is in `sftp.json`, but no longer in `www-public/`. Say if it was changed on the server |
    | Unchanged | The content is the same |
+
+   A file that is in `sftp.json` but no longer on the server was deleted there by someone else. The next upload takes it out of the list, unless it puts the file there again. Otherwise a file
+   the user later creates under the same name would count as one of this website.
 
    Directories this module created and that become empty belong to "Delete" as well. Never suggest deleting anything else. Other files on the server are left alone.
 4. Stop if a link is in the way, a file is where a directory is needed or the other way round, or `www-public/` has no `index.html`.
@@ -167,7 +170,7 @@ First make a new plan: everything that was confirmed must be unchanged now. Then
 - [ ] New and changed pages are delivered, deleted ones return the status 404
 - [ ] An address that does not exist returns the status 404
 - [ ] Entries in `data/redirects.json` lead to the right address, without a loop
-- [ ] `data/`, `config/`, `history/` and `deploy/` are not accessible
+- [ ] `data/`, `config/`, `history/` and `deploy/` are not accessible, nor is the directory in `storage` if it is somewhere else
 
 If the website is broken, tell the user at once and suggest undoing. Do not undo without consent.
 

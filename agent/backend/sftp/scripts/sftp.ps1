@@ -205,7 +205,7 @@ function Merge-Htaccess([string]$existing, [bool]$use) {
 # --- Memory ---------------------------------------------------------------------------------------
 
 # The user chooses the place. It must hold nothing else, and must never be uploaded or recorded with the content
-if (-not $settings.storage) { throw 'backendSettings needs "storage", the directory on this computer for records and backups. Ask the user for the place, "deploy" is only a suggestion.' }
+if (-not $settings.storage) { throw 'backendSettings needs "storage", the directory on this computer for records and backups. Ask the user for the place, "deploy/sftp" is only a suggestion.' }
 $deployDir = [string]$settings.storage
 if ($deployDir.StartsWith('~')) { $deployDir = $HOME + $deployDir.Substring(1) }
 if (-not [IO.Path]::IsPathRooted($deployDir)) { $deployDir = Join-Path $siteDir $deployDir }
@@ -328,11 +328,12 @@ function Get-Plan($wanted) {
     $note = if ($remote -ne $wanted.Removable[$path]) { 'CHANGED ON THE SERVER SINCE THE LAST UPLOAD' } else { '' }
     [void]$items.Add([pscustomobject]@{ Kind = 'delete'; Path = $path; Hash = $null; Remote = $remote; Local = $null; Note = $note })
   }
+  $missing = @($paths | Where-Object { -not $state.Files.ContainsKey($_) })
   $directories = Get-RemovableDirectories $state @($items | Where-Object { $_.Kind -eq 'delete' } | ForEach-Object { $_.Path }) @($wanted.Files.Keys)
   $text = @($hostName, [string]$settings.port, [string]$settings.user, $remotePath, $state.Root, $Undo) + @($items | ForEach-Object { "$($_.Kind)|$($_.Path)|$($_.Hash)|$($_.Remote)" }) + @($directories)
   $sha = [System.Security.Cryptography.SHA256]::Create()
   $id = ([BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($text -join "`n"))) -replace '-', '').Substring(0, 16).ToLower()
-  return [pscustomobject]@{ Id = $id; Items = $items; Directories = $directories; State = $state; Wanted = $wanted }
+  return [pscustomobject]@{ Id = $id; Items = $items; Directories = $directories; Missing = $missing; State = $state; Wanted = $wanted }
 }
 
 function Show-Plan($plan) {
@@ -363,6 +364,9 @@ function Invoke-Upload($plan) {
   $remove = @($do | Where-Object { $_.Kind -eq 'delete' })
   $removeDirs = @()
   if ($Delete) { $removeDirs = Get-RemovableDirectories $plan.State @($remove | ForEach-Object { $_.Path }) @($plan.Wanted.Files.Keys) }
+
+  # someone else deleted these files on the server. If remembered, a later file of the user with the same name would count as one of this website
+  foreach ($path in $plan.Missing) { [void]$known.Remove($path) }
 
   [void][IO.Directory]::CreateDirectory($deployDir)
   $ignore = Join-Path $deployDir '.gitignore'
