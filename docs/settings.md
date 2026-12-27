@@ -33,5 +33,5 @@ Updates of the plugin never overwrite them. See [customization.md](../agent/skil
 
 ## Design
 
-The templates and the CSS are in `design/`. Describe what should look different: "Make the header smaller." "Show a small symbol after links that open in a new tab, with a text for screen readers."
+NoCMS brings no finished layout, only bare templates and a little CSS as a starting point. Both are in `design/` and belong to you. Describe what should look different: "Make the header smaller." "Show a small symbol after links that open in a new tab, with a text for screen readers."
 The [example website](../example.com) has such a symbol.

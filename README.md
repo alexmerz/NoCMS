@@ -1,12 +1,23 @@
 # NoCMS
 
-Maintain a website by talking to Claude, without a CMS, a database or a build tool.
+A CMS framework as a plugin for [Claude Code](https://claude.com/claude-code). You build and maintain your website by talking to Claude.
 
-NoCMS is a plugin for [Claude Code](https://claude.com/claude-code). Your content is stored as plain Markdown and JSON files. You say what
-should change, and Claude writes the source, generates the HTML pages, checks the result and records the change. You can read, copy and
-move all files without NoCMS.
+NoCMS is a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
+you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with Claude.
+
+There is no server software, no database and no admin interface. Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
+writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
 > **Status:** 0.3.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+
+## What it brings, and what you add
+
+| NoCMS brings | You add, with the help of Claude |
+| --- | --- |
+| A data format for articles, pages, authors, categories, blocks, images and languages | Your content, and [your own fields](agent/skills/customize/references/customization.md) |
+| Workflows for writing, translating, generating, checking, undoing and uploading | Your own rules, for example for tone or required images |
+| Bare HTML templates and a little CSS as a starting point, so that everything can be seen and read | The layout and design. There are no themes to choose from |
+| One or two [modules](#modules) each for output, history and hosting | Modules for other output formats, stores or hosting services |
 
 ## What it can do
 
@@ -27,6 +38,8 @@ move all files without NoCMS.
 Claude does not invent facts, sources, credentials or legal texts. If something is missing, it asks.
 
 ### When it does not fit
+
+If you want a finished system with themes, an editor in the browser and plugins to click together, a classic CMS is the better choice.
 
 NoCMS is meant for small websites. When the layout changes, every page is generated again. With a few dozen pages that is no
 problem. With hundreds, a classic static site generator is the better choice. There is also no search, no forms, no comments and no
