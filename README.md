@@ -1,12 +1,23 @@
 # NoCMS
 
-Maintain a website by talking to Claude, without a CMS, a database or a build tool.
+**The CMS framework without a CMS.** Maintain a website by talking to Claude, without a CMS, a database or a build tool.
 
-NoCMS is a plugin for [Claude Code](https://claude.com/claude-code). Your content is stored as plain Markdown and JSON files. You say what
-should change, and Claude writes the source, generates the HTML pages, checks the result and records the change. You can read, copy and
-move all files without NoCMS.
+NoCMS is a framework as a plugin for [Claude Code](https://claude.com/claude-code): a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
+you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with Claude.
 
-> **Status:** 0.2.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
+writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
+
+> **Status:** 0.3.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+
+## What it brings, and what you add
+
+| NoCMS brings | You add, with the help of Claude |
+| --- | --- |
+| A data format for articles, pages, authors, categories, blocks, images and languages | Your content, and [your own fields](agent/skills/customize/references/customization.md) |
+| Workflows for writing, translating, generating, checking, undoing and uploading | Your own rules, for example for tone or required images |
+| Bare HTML templates and a little CSS as a starting point, so that everything can be seen and read | The layout and design. There are no themes to choose from |
+| One or two [modules](#modules) each for output, history and hosting | Modules for other output formats, stores or hosting services |
 
 ## What it can do
 
@@ -19,6 +30,7 @@ move all files without NoCMS.
 - **Images** in several sizes, created automatically
 - **History:** every change can be traced and undone. You decide which changes visitors see
 - **Rechecks:** a date or a period after which an article should be looked at again
+- **Upload over SFTP**, with a plan beforehand, separate consent for overwriting and deleting, and a backup of everything that is replaced
 - **Checks** of links, metadata, accessibility and content
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
@@ -27,29 +39,37 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 
 ### When it does not fit
 
+If you want a finished system with themes, an editor in the browser and plugins to click together, a classic CMS is the better choice.
+
 NoCMS is meant for small websites. When the layout changes, every page is generated again. With a few dozen pages that is no
-problem. With hundreds, a classic static site generator is the better choice. There is also no search, no forms and no comments, no
-paginated overviews, and no automatic upload yet.
+problem. With hundreds, a classic static site generator is the better choice. There is also no search, no forms, no comments and no
+paginated overviews. Nothing goes online on its own: every upload needs your consent.
 
 ## Installation
 
-You need Claude Code. Enter there:
+You need Claude Code. Run these commands in a terminal:
 
-```text
-/plugin marketplace add alexmerz/NoCMS
-/plugin install nocms@nocms
+```sh
+claude plugin marketplace add alexmerz/NoCMS
+claude plugin install nocms@nocms
 ```
+
+Then start a new chat, because the plugin is only loaded at the beginning.
+
+- **In Claude Code in the terminal**, you can enter `/plugin marketplace add alexmerz/NoCMS` and `/plugin install nocms@nocms` instead. The desktop app does not accept `/plugin` with a text after it.
+- **In the cloud**, for example in a project on claude.ai, plugins from your computer are not available. Add NoCMS at [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
 
 ## First steps
 
 1. Create an empty directory for your website and start Claude Code in it.
-2. Say: "Set up a new website with NoCMS." Claude asks for the name, domain, languages, publisher, author and editors.
+2. Say: "Set up a new website with NoCMS." Claude asks for the name, domain, languages, publisher, author and editors, and how
+   earlier versions of your content should be kept.
 3. Continue in your own language, for example:
    - "Add a page about our opening hours."
    - "Write an article about baking bread and publish it."
    - "The links should be dark green."
    - "Check the website."
-4. Copy the contents of `www-public/` to your web server.
+4. Copy the contents of `www-public/` to your web server, or let Claude upload them with SFTP, see [Bring the website online](docs/going-online.md).
 
 To view the website on your own computer, use a small local web server, because links lead to directories. With Python, for example:
 
@@ -58,6 +78,14 @@ python -m http.server 8000 --directory www-public
 ```
 
 A complete example in English and German is in [example.com](example.com). Its people and contents are fictional.
+
+## Guides
+
+| Guide | Answers |
+| --- | --- |
+| [Bring the website online](docs/going-online.md) | How do I upload the website with SFTP, what does Claude ask before, and how do I undo an upload? |
+| [Several languages](docs/languages.md) | How do I add a translation, and what does "synchronized" mean? |
+| [Settings](docs/settings.md) | What can I change, and what do I say for it? |
 
 ## Skills
 
@@ -73,7 +101,7 @@ Just describe your task. Claude chooses the right skill, but you can also call i
 | `/nocms:recheck` | Keep content current | "Show me this article again in 6 months." |
 | `/nocms:history` | Show, compare and restore earlier states | "What has changed since October?" |
 | `/nocms:customize` | Own fields and rules | "Every article needs a reading time." |
-| `/nocms:deploy` | Put the website online and check it there | "Is the live website working?" |
+| `/nocms:deploy` | Put the website online and check it there | "Bring the website online." |
 
 NoCMS sends no reminders. Claude names articles that are due for a recheck when you ask or have the website checked.
 
@@ -101,14 +129,14 @@ By default, the plugin is installed for all directories. With `--scope local`, i
 claude plugin install nocms@nocms --scope local
 ```
 
-Update it with these commands. For a local installation, add `--scope local` to the second one:
+Update it with these commands. For a local installation, run them in the directory of the website and add `--scope local` to the second one:
 
 ```sh
 claude plugin marketplace update nocms
 claude plugin update nocms@nocms
 ```
 
-An update does not change your websites. Then say "Bring the website up to date" to add what the new version needs, without losing your design. What is new is in the
+An update does not change your websites. Start a new chat and say "Bring the website up to date" to add what the new version needs, without losing your design. What is new is in the
 [changelog](agent/CHANGELOG.md).
 
 ## Modules
@@ -147,6 +175,7 @@ A backend module can live in the website itself, in `config/backend/`. Say "Deve
 | Directory | Contents |
 | --- | --- |
 | `agent/` | The plugin: `skills/`, `render/`, `store/` and `backend/` |
+| `docs/` | The guides for users |
 | `.claude-plugin/` | The marketplace entry for the installation |
 | `example.com/` | The example website. Its history and check reports are only in the repository, not in the release archives |
 
