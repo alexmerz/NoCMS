@@ -7,11 +7,13 @@ add anything that is not in the source.
 
 | Page | Objects in this order |
 | --- | --- |
-| Start page of a language | Publisher |
+| Start page of a language | Publisher, `WebPage` if there is an image |
 | Article | `Article`, `BreadcrumbList` |
 | Author page | `ProfilePage`, `BreadcrumbList` |
-| Overview page | `BreadcrumbList` |
-| Other page | none, the placeholder is empty |
+| Overview page | `CollectionPage` if there is an image, `BreadcrumbList` |
+| Other page | `WebPage` if there is an image, otherwise none, and the placeholder is empty |
+
+The image is the `leadImage` of the page, otherwise `defaultImage` from `data/site.json`. Without both, there is none.
 
 ## BreadcrumbList
 
@@ -37,7 +39,7 @@ Used in articles for every author and reviewer:
 
 - `@type`: `Article`
 - `headline`: `title`, `description`: `abstract`, `inLanguage`: language of the page
-- `image`: list with the URL of the lead image
+- `image`: list with the URL of the lead image, otherwise of the `defaultImage`
 - `datePublished`: `displayPublished`, `dateModified`: `date` of the newest entry in `changes`
 - `citation`: list with one entry per source: `@type` `CreativeWork`, `name`, `url`, and if present `author` (`@type` `Person`, `name`; one per name) and `publisher`
   (`@type` `Organization`, `name`)
@@ -46,9 +48,16 @@ Used in articles for every author and reviewer:
 - `mainEntityOfPage`: `@type` `WebPage`, `@id` with the canonical URL, and after a review `reviewedBy` (list of
   author references) and `lastReviewed` (`reviewedAt`)
 
+## WebPage and CollectionPage
+
+- `@type`: `WebPage`, for overview pages `CollectionPage`
+- `name`: `title`, `description`: like `{{seo_description}}`, `url`: the canonical URL, `inLanguage`
+- `primaryImageOfPage`: `@type` `ImageObject`, `url` of the image
+
 ## ProfilePage
 
 - `@type`: `ProfilePage`, `url`: URL of the page, `inLanguage`
+- `primaryImageOfPage` with the `defaultImage`, only if the author has no `image`. It is never the `image` of the author
 - `mainEntity`: author reference plus
   - `description`: `summary`, `image`: URL of the image
   - `sameAs`: list of the URLs from `profiles`

@@ -11,6 +11,7 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 | `timeZone` | Time zone of all dates | That of your computer | "The website is in the time zone of Lisbon." |
 | `showTime` | Whether dates show the time | No | "Show the time with the dates." |
 | `imageInfo` | Which details of images are visible | Description and credit | "Do not show image descriptions." |
+| `defaultImage` | One image, such as a logo, as the preview when somebody shares a page without an image of its own | None | "Use our logo as the preview for all pages." |
 | `changeInfo` | What visitors see of changes: nothing, the date, the number or a list | Date | "Show a list of the changes under articles." |
 | `externalLinksNewTab` | Whether links to other websites open in a new tab | Yes | "Open external links in the same tab." |
 | `authorPages` | Whether authors have pages of their own | Yes | "I do not want author pages." |

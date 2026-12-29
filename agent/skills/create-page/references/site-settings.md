@@ -22,6 +22,7 @@ Part of the [data format](data-format.md).
 | `timeZone` | Time zone of the website as an IANA name, e.g. `Europe/Berlin` |
 | `showTime` | `true` or `false`: whether visible dates include the time. Default: `false` |
 | `imageInfo` | Which metadata of images is visible by default, see [images.md](images.md) |
+| `defaultImage` | Optional: file name from `data/media/`. Preview in social networks and image in the structured data for all pages without an image of their own, see [images.md](images.md) |
 | `changeInfo` | What visitors see of `changes` by default: `none`, `date`, `count` or `list`, see [public-changes.md](public-changes.md). Default: `date` |
 | `externalLinksNewTab` | `true` or `false`: whether links to other websites open in a new tab. Default: `true`, also if the field is missing |
 | `authorPages` | `true` or `false`: whether authors have pages of their own, see [authors.md](authors.md). Default: `true`, also if the field is missing |

@@ -1,0 +1,9 @@
+{
+  "time": "2026-12-29T18:17:00+01:00",
+  "kind": "change",
+  "reason": "Version 0.12.0 of the plugin",
+  "content": [],
+  "files": {
+    "data/site.json": "changed"
+  }
+}

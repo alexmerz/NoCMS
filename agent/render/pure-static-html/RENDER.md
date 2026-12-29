@@ -122,6 +122,8 @@ normal pages, it is empty.
   (`date` of the newest entry in `changes`)
 - with a lead image, or for authors with an `image`, `og:image` (full URL), `og:image:width`, `og:image:height` and `og:image:alt`, and
   for articles and pages `<meta name="twitter:card" content="summary_large_image">`
+- without such an image, the same five lines for `defaultImage` from `data/site.json`, if it is set. This includes overview pages, but not forwarding pages and
+  the error page. The default image is not shown on the page
 
 **Content of pages and articles:** In this order:
 

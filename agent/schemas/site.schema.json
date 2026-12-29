@@ -116,6 +116,9 @@
     "imageInfo": {
       "$ref": "common.schema.json#/$defs/show"
     },
+    "defaultImage": {
+      "$ref": "common.schema.json#/$defs/mediaFile"
+    },
     "changeInfo": {
       "enum": [
         "none",

@@ -102,7 +102,7 @@ output such as feeds always contains the full value.
 The lead image is used by search engines and social networks and is shown with the article. It must be
 at least 1200 × 800 pixels and a JPEG, PNG or WebP file, because social networks do not show SVG. The
 website may display it smaller. Never enlarge a smaller image to reach the size. Ask for a larger
-one instead.
+one instead. For pages without one, `defaultImage` in `data/site.json` can name an image for the whole website, see [images.md](images.md).
 
 ### Text
 

@@ -29,7 +29,7 @@ Several domains: the items apply to the directory of each domain, with its addre
 - [ ] `output-lang`: `<html lang>` matches the language
 - [ ] `output-canonical`: `canonical` is the value from the source, otherwise the URL of the page
 - [ ] `output-robots`: The `robots` meta tag matches `robotsIndex` and `robotsFollow`
-- [ ] `output-og-image`: With a lead image, `og:image` is a full URL and the file exists in `www-public/media/`
+- [ ] `output-og-image`: With a lead image, `og:image` is a full URL and the file exists in `www-public/media/`. Pages without an image of their own name the `defaultImage`, if it is set
 - [ ] `output-images`: The sizes of the images follow [IMAGES.md](IMAGES.md) and the value of `images` in the backend module. With `output`, every file in
       `srcset` exists and has the given width, and no delivered image is wider than 1600 pixels. With `url`, the addresses match `imageUrl` and the original is in
       `www-public/media/`. Only the first image in the content has no `loading="lazy"`

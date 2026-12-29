@@ -45,10 +45,10 @@ Pages existing in only one language are not an error.
 - [ ] `external-links-setting`: `externalLinksNewTab`, if present, is `true` or `false`
 - [ ] `author-pages-setting`: `authorPages`, if present, is `true` or `false`
 - [ ] `lead-image`: The lead image is a JPEG, PNG or WebP file of at least 1200 × 800 pixels. Read the size from the
-      file, not only from its description. Articles without a lead image are a note
+      file, not only from its description. Articles without a lead image are a note, unless there is a `defaultImage`. The same conditions apply to `defaultImage` in `site.json`
 - [ ] `duplicate-titles`: No duplicate titles, `seoTitle` or `seoDescription` within a language
 - [ ] `image-metadata`: Every image has a metadata file with `alt`, `credit`, `license`, `width` and `height`. `alt` and, if
-      present, `title` and `description` have a text in every language in which the image is used
+      present, `title` and `description` have a text in every language in which the image is used. The `defaultImage` is used in all of them
 - [ ] `image-info`: `imageInfo`, `leadImageShow` and `{show=…}` contain only allowed values, see
       [images.md](../../create-page/references/images.md)
 
