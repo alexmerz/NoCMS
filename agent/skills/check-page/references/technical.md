@@ -101,6 +101,11 @@ The rules are described in [block-format.md](../../blocks/references/block-forma
 
 A block used nowhere, or missing in a language of the website, is not an error.
 
+## Design
+
+- [ ] Header, navigation, footer and the width of the page are the same on all pages, including the start page, pages with a `template` and the error page. Only the marking
+      of the current page and the links of the page itself differ, such as those to other languages. Look at the CSS too: a class on `<body>` or a rule for one template can change the frame. Exceptions the user wants are in `config/rules.md`
+
 ## Customizations
 
 Only if the website has a `config/` directory.

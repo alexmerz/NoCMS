@@ -52,7 +52,7 @@ primary language, generated a second time for this place: the same content, meta
 everywhere: in links, `canonical`, `og:url`, `hreflang` including `x-default`, breadcrumbs, structured data, sitemap and feed. With `copy` and `redirect`, it is `<baseUrl>/<language>/`, as for the other languages.
 It is in the sitemap once, with its URL.
 
-All pages are based on `design/page.html`, those with a `template` on `design/templates/<template>.html`, for which the same applies. Copy everything outside the placeholders unchanged:
+All pages are based on `design/page.html`, those with a `template` on `design/templates/<template>.html`, for which the same applies. They repeat its header, navigation, footer and page width, see "One frame for all pages" in the `render` skill. Copy everything outside the placeholders unchanged:
 
 | Placeholder | Content |
 | --- | --- |

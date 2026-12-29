@@ -42,6 +42,11 @@ When another skill calls this one, it takes care of recording and reporting. Gen
 2. Change the files in `design/`, never the templates of the plugin. Keep the accessibility described in the checklists of `check-page`.
 3. Generate everything the scope table names, check, record with the store module and report.
 
+**One frame for all pages.** This applies to every render module. Header, navigation, footer and the width of the page are the same on every page, including the start page, pages with
+a `template` of their own and the error page. The frame exists once and the templates share it. Where a module needs a complete file per template, keep these parts identical.
+A layout of its own concerns only the content within the frame: it may use the full width, or be narrower so that long texts stay readable. Deviate only if the user wants it for
+certain pages. Point out that the pages then differ, and suggest noting it in `config/rules.md`, so that it is not reported as an error.
+
 ## Change the render module
 
 1. Explain what changes for visitors and for the user, such as programs the new module needs. Addresses stay the same as far as `urlStyle` allows it. Ask for confirmation.
