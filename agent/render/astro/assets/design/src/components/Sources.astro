@@ -1,0 +1,20 @@
+---
+// Sources and, if the website shows them, the list of changes
+const { page } = Astro.props;
+---
+{page.sources.length > 0 && (
+  <section class="sources">
+    <h2>{page.strings.sources}</h2>
+    <ol>
+      {page.sources.map((s) => <li>{s.link ? <a {...s.link}>{s.title}</a> : s.title}{s.details && <Fragment set:html={`, ${s.details}`} />}</li>)}
+    </ol>
+  </section>
+)}
+{page.changes && (
+  <section class="changes" id="changes">
+    <h2>{page.strings.changes}</h2>
+    <ul>
+      {page.changes.map((c) => <li><Fragment set:html={c.date} />{c.version && `, ${c.version}`}: {c.correction && <><strong>{c.correction}:</strong>{' '}</>}{c.note}</li>)}
+    </ul>
+  </section>
+)}

@@ -44,6 +44,7 @@
 - [ ] The structured data is valid JSON, follows [STRUCTURED-DATA.md](STRUCTURED-DATA.md) and matches the source
 - [ ] Every author in the byline links to their page and is in the structured data
 - [ ] The list of sources matches `sources`. `searchIntent` and `recheckNote` are not in the output
+- [ ] If the backend module names an `errorPage`, the file exists, has `noindex`, and none of its links is relative
 - [ ] No placeholder `{{…}}` is left
 
 ## Blocks

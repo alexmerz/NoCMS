@@ -13,7 +13,7 @@ This module describes what has to be achieved. It does not require a particular 
 | Name | Value |
 | --- | --- |
 | `urlStyle` | `directory` if the server delivers `index.html` in directories, which almost all do. Otherwise `file` |
-| `errorPage` | `none` |
+| `errorPage` | `errorPage` in `backendSettings`, such as `404.html`, if the user knows which file the hosting delivers for unknown addresses. Otherwise `none` |
 | `images` | `output` |
 | `serverFiles` | `yes` |
 

@@ -30,7 +30,7 @@ A block has the same fields as an article, with the same meaning as in the
 | `changeInfo` | no | `none`, `date` or `count`. Default: `none`, regardless of the website |
 
 Not allowed are `slug`, `canonical`, `seoTitle`, `seoDescription`, `robotsIndex`, `robotsFollow`, `primaryCategory`,
-`categories`, `tags`, `hashtags`, `searchIntent` and `variantGroup`. A block is not listed anywhere: not in overviews, feeds, the sitemap or on
+`categories`, `tags`, `hashtags`, `searchIntent`, `template` and `variantGroup`. A block is not listed anywhere: not in overviews, feeds, the sitemap or on
 author pages.
 
 The text follows the same rules as in pages. Links and images are relative to the file of the block. Use `title` with

@@ -9,7 +9,7 @@ its paths to every command, so that other work in the repository is left alone.
 
 - If the website is in a repository, use it. Otherwise ask whether to create one with `git init`.
 - If name or email address are not configured, ask the user to set them. Do not invent them.
-- Commit `data/`, `design/` and `config/`, as far as they are not committed yet, as `start`.
+- Commit `data/`, `design/` and `config/`, as far as they are not committed yet, as `start`. Never commit `node_modules/`. If the render module creates one, it has to be ignored.
 - If the repository has a remote, tell the user that everything pushed there, including unpublished content and all
   earlier states, can be read by everyone with access.
 
@@ -72,4 +72,5 @@ is needed for a remote to the user. If access data was published, it must be cha
 ## Checks
 
 - [ ] The website is in a repository, and `data/`, `design/` and `config/` are not ignored
+- [ ] No `node_modules/` is tracked
 - [ ] There are no uncommitted changes in them. Otherwise report a note

@@ -1,0 +1,15 @@
+---
+// Metadata for search engines and social networks. Belongs into the <head> of every layout
+const { page } = Astro.props;
+const json = (data) => JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c');
+---
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page.seoTitle}</title>
+<meta name="description" content={page.description}>
+<meta name="robots" content={page.robots}>
+{page.canonical && <link rel="canonical" href={page.canonical}>}
+{page.alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href}>)}
+{page.social.map((meta) => <meta {...meta}>)}
+{page.structuredData.map((data) => <script is:inline type="application/ld+json" set:html={json(data)} />)}
+<link rel="alternate" type="application/rss+xml" title={page.siteName} href={page.feedUrl}>

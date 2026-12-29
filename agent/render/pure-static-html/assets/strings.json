@@ -27,5 +27,7 @@
   "reviewedArticles": "Reviewed articles",
   "sources": "Sources",
   "accessed": "accessed {date}",
-  "overview": "All articles on {name}"
+  "overview": "All articles on {name}",
+  "notFound": "Page not found",
+  "notFoundText": "There is nothing at this address, or no longer."
 }

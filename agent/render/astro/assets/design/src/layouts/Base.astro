@@ -1,0 +1,23 @@
+---
+import Head from '../../nocms/components/Head.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import '../styles/style.css';
+const { page } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={page.lang}>
+<head>
+  <Head page={page} />
+</head>
+<body>
+  <a class="skip" href="#content">{page.strings.skip}</a>
+  <Header page={page} />
+  <Breadcrumb page={page} />
+  <main id="content">
+    <slot />
+  </main>
+  <Footer page={page} />
+</body>
+</html>

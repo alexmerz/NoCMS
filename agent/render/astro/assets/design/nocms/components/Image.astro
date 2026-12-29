@@ -1,0 +1,8 @@
+---
+// An image with its metadata. With "plain", no <figure>, for portraits and images of the design
+const { image, plain = false } = Astro.props;
+const { src, srcset, sizes, alt, width, height, loading } = image;
+const Caption = plain ? Fragment : 'figcaption';
+const Frame = plain ? Fragment : 'figure';
+---
+<Frame><img {src} {srcset} {sizes} alt={alt} {width} {height} {loading}>{plain && image.details.length > 0 && ' '}{image.details.length > 0 && <Caption>{image.details.map((d, i) => <>{i > 0 && ' '}<span class:list={[`image-${d.kind}`, d.hidden && 'visually-hidden']}>{d.text}</span></>)}</Caption>}</Frame>

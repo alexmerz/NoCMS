@@ -5,6 +5,17 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.6.0
+
+- New render module `astro`: a program generates the pages instead of Claude, with the same content, addresses and metadata as `pure-static-html`. The layout consists of components in `design/`, with JavaScript only where the
+  user wants it. It needs Node.js and some packages. Claude checks what is missing and says what to do. During the setup, Claude asks which way fits.
+- Pages and articles can name a `template`, a layout of their own in `design/`, for example for a product page. Works with both render modules.
+- Both render modules can create a page for unknown addresses, if the hosting delivers one.
+- The history leaves out `node_modules/`.
+
+**Websites:** translate the new texts `notFound` and `notFoundText` into the `strings` of every language. Everything else stays as it is, also the render module. Mention that a page for unknown addresses is possible: if the
+user knows which file the hosting delivers for them, often `404.html`, enter it as `errorPage` in `backendSettings`. A backend module in `config/backend/` states it itself. To change to Astro, say "Switch the website to Astro".
+
 ## 0.5.0
 
 - The top level `/` of a website always has content: the start page of the primary language, instead of a page that only forwards. The same page stays at `/<language>/`. The canonical URL is `/`.

@@ -1,0 +1,28 @@
+---
+import Content from '../../nocms/components/Content.astro';
+import Image from '../../nocms/components/Image.astro';
+import Intro from '../components/Intro.astro';
+import Sources from '../components/Sources.astro';
+import Base from '../layouts/Base.astro';
+const { page } = Astro.props;
+---
+<Base page={page}>
+  <Intro page={page} />
+  <Content page={page} />
+  <dl class="terms">
+    {page.terms.map((group) => (
+      <div><dt>{group.label}</dt><dd>{group.items.map((item, i) => <>{i > 0 && ', '}{item.href ? <a href={item.href}>{item.label}</a> : item.label}</>)}</dd></div>
+    ))}
+  </dl>
+  <section class="authors">
+    <h2>{page.strings.writtenBy}</h2>
+    {page.authors.map((author) => (
+      <div class="author">
+        {author.image && <Image image={author.image} plain />}
+        <p class="author-name"><a href={author.href}>{author.name}</a>{author.jobTitle && `, ${author.jobTitle}`}</p>
+        <p>{author.summary}</p>
+      </div>
+    ))}
+  </section>
+  <Sources page={page} />
+</Base>

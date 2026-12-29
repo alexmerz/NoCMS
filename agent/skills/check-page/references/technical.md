@@ -108,6 +108,7 @@ Only if the website has a `config/` directory.
 - [ ] Values match the `type` and the allowed `values`
 - [ ] Every name under `custom` is defined in `fields.json` and applies to this type of page
 - [ ] Custom placeholders in `design/` refer to defined fields
+- [ ] Every `template` of a page exists in `design/`
 - [ ] Every rule in `rules.md` is followed. Report violations with the rule. If a rule cannot be checked,
       list it under "Not checked"
 - [ ] No rule contradicts a fixed rule

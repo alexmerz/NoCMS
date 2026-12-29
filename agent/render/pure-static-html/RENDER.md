@@ -20,6 +20,7 @@ requirements are is described by the backend module, what happens to old address
 | An image | Its sizes and all pages using it. For images in `design/page.html`, all pages |
 | A block, or its template in `design/blocks/` | All pages using it, also through other blocks |
 | `design/block.html` | All pages with blocks |
+| A template in `design/templates/` | All pages with this `template` |
 | `data/block-categories.json` | Nothing |
 | `data/categories.json` or `data/tags.json` | The overview pages of the changed entry, its parents and children, all articles using them, their feeds and the sitemap |
 | `data/redirects.json`, or the routing module | The forwarding pages |
@@ -49,7 +50,7 @@ primary language, generated a second time for this place: the same content, meta
 everywhere: in links, `canonical`, `og:url`, `hreflang` including `x-default`, breadcrumbs, structured data, sitemap and feed. With `copy` and `redirect`, it is `<baseUrl>/<language>/`, as for the other languages.
 It is in the sitemap once, with its URL.
 
-All pages are based on `design/page.html`. Copy everything outside the placeholders unchanged:
+All pages are based on `design/page.html`, those with a `template` on `design/templates/<template>.html`, for which the same applies. Copy everything outside the placeholders unchanged:
 
 | Placeholder | Content |
 | --- | --- |
@@ -268,6 +269,9 @@ then be read out with all metadata.
 - `style.css`: copy of `design/style.css`.
 - `media/`: the images in use in the sizes described in [IMAGES.md](IMAGES.md), without the `.json` files.
 - `robots.txt`: allows everything and names the address of the sitemap.
+- The error page, only if `errorPage` of the backend module names a file: from `design/page.html` in the primary language, with `<h1>` and the text `notFound`, `<p class="abstract">` with `notFoundText`, and a link to
+  the start page with the text `home`. The server delivers it at any address, so all links, images and files on it begin with the path of `baseUrl`, normally `/`, instead of being relative. `{{robots}}` is `noindex, follow`, `{{seo_description}}` is `notFoundText`.
+  `{{canonical}}` with its line, `{{alternates}}`, `{{social}}`, `{{structured_data}}` and `{{breadcrumb}}` are left out. It is not in the sitemap.
 
 If `www-public/` contains files that no longer have a source, name them and remove them only after
 confirmation.

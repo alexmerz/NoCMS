@@ -1,0 +1,22 @@
+---
+import Image from '../../nocms/components/Image.astro';
+import ArticleList from '../components/ArticleList.astro';
+import Base from '../layouts/Base.astro';
+const { page } = Astro.props;
+const { strings, profile } = page;
+---
+<Base page={page}>
+  <h1>{page.title}</h1>
+  {(profile.jobTitle || profile.affiliation) && (
+    <p class="meta">{profile.jobTitle}{profile.jobTitle && profile.affiliation && ', '}{profile.affiliation && (profile.affiliation.link ? <a {...profile.affiliation.link}>{profile.affiliation.name}</a> : profile.affiliation.name)}</p>
+  )}
+  <p class="abstract">{page.abstract}</p>
+  {page.leadImage && <Image image={page.leadImage} />}
+  {profile.bio?.map((text) => <p>{text}</p>)}
+  {profile.expertise && <><h2>{strings.expertise}</h2><ul>{profile.expertise.map((e) => <li>{e.href ? <a href={e.href}>{e.label}</a> : e.label}</li>)}</ul></>}
+  {profile.experience && <><h2>{strings.experience}</h2><p>{profile.experience}</p></>}
+  {profile.credentials && <><h2>{strings.credentials}</h2><ul>{profile.credentials.map((c) => <li>{c.link ? <a {...c.link}>{c.name}</a> : c.name}{c.details && `, ${c.details}`}</li>)}</ul></>}
+  {profile.profiles && <><h2>{strings.profiles}</h2><ul>{profile.profiles.map((p) => <li><a {...p.link}>{p.label}</a></li>)}</ul></>}
+  {page.articles.length > 0 && <><h2>{strings.articles}</h2><ArticleList articles={page.articles} heading="h3" /></>}
+  {page.reviewed.length > 0 && <><h2>{strings.reviewedArticles}</h2><ArticleList articles={page.reviewed} heading="h3" /></>}
+</Base>

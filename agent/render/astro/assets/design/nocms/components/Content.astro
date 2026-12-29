@@ -1,0 +1,13 @@
+---
+// The text of a page or block, with its images and blocks. A block uses src/blocks/<name>.astro, otherwise src/blocks/default.astro
+import Image from './Image.astro';
+const blocks = import.meta.glob('/src/blocks/*.astro', { eager: true });
+const { page, parts = page.parts } = Astro.props;
+const blockFor = (name) => (blocks[`/src/blocks/${name}.astro`] ?? blocks['/src/blocks/default.astro']).default;
+---
+{parts.map((part) => {
+  if (part.type === 'html') return <Fragment set:html={part.html} />;
+  if (part.type === 'image') return <Image image={part.image} />;
+  const Block = blockFor(part.name);
+  return <Block block={part} page={page} />;
+})}

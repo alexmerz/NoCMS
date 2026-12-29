@@ -30,7 +30,7 @@ If the website has a `config/` directory, its files take precedence over the def
 
 ## Generate
 
-1. Determine the scope with the table in `RENDER.md`. Generate only what it names, or everything if the user wants it.
+1. If the module has a section "What it needs", make sure that everything is there. Determine the scope with the table in `RENDER.md`. Generate only what it names, or everything if the user wants it.
 2. Generate from the sources, never by editing the output. Only content with `status: published` is generated.
 3. Check with the `check-page` skill, limited to what was generated.
 
@@ -44,5 +44,9 @@ When another skill calls this one, it takes care of recording and reporting. Gen
 
 ## Change the render module
 
-Explain what changes for visitors. Addresses stay the same as far as `urlStyle` allows it. After confirmation, do the setup of the new module, change
-`render` and generate everything.
+1. Explain what changes for visitors and for the user, such as programs the new module needs. Addresses stay the same as far as `urlStyle` allows it. Ask for confirmation.
+2. Sync with the store module, so that the present design is recorded and can be restored.
+3. Do the setup of the new module next to the present templates in `design/`. Transfer the present look: CSS, header, footer, own templates, templates of blocks, customized fields. Name what cannot be transferred.
+4. Change `render`, generate everything into a temporary directory outside `www-public/` if the module can do that, and compare titles, addresses, metadata and texts with the present output. Explain every difference.
+5. Generate into `www-public/` and check. After consent, remove the templates of the old module from `design/`, and files in `www-public/` nothing refers to any more.
+6. Record with the store module and report.

@@ -46,7 +46,7 @@ there is none.
 
 ## Setup
 
-Create `history/` and a first change of the kind `start` with all files from `data/`, `design/` and `config/`, all
+Create `history/` and a first change of the kind `start` with all files from `data/`, `design/` and `config/` without `node_modules/`, all
 `added`. If the website already has a `history/`, continue it and do not start again.
 
 If `history/` would be delivered by the web server because the whole directory of the website is public, tell the user.
@@ -54,7 +54,7 @@ Only `www-public/` should be.
 
 ## Sync
 
-Compare the files in `data/`, `design/` and `config/` with their recorded state, byte by byte, with a short script.
+Compare the files in `data/`, `design/` and `config/`, without `node_modules/`, with their recorded state, byte by byte, with a short script.
 If no script can run, compare at least all files the task will change. Record differences as `external`, before
 changing anything.
 

@@ -1,0 +1,18 @@
+---
+const { page } = Astro.props;
+---
+<header>
+  <p class="site-name"><a href={page.homeUrl}>{page.siteName}</a></p>
+  <nav aria-label={page.strings.navigation}>
+    <ul>
+      {page.navigation.map((entry) => <li><a href={entry.href} aria-current={entry.current ? 'page' : undefined}>{entry.label}</a></li>)}
+    </ul>
+  </nav>
+  {page.languages.length > 0 && (
+    <nav class="languages" aria-label={page.strings.languages}>
+      <ul>
+        {page.languages.map((l) => <li><a href={l.href} lang={l.code} hreflang={l.code} aria-current={l.current ? 'true' : undefined}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+  )}
+</header>

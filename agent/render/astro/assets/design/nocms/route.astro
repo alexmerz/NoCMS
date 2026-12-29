@@ -1,0 +1,11 @@
+---
+// Every page of the website. Which template it uses: "template" of the page, otherwise its kind
+const templates = import.meta.glob('/src/templates/*.astro', { eager: true });
+
+export function getStaticPaths() {
+  return globalThis.nocms.pages.map((page) => ({ params: { path: page.file.replace(/(^|\/)index\.html$/, '') || undefined }, props: { page } }));
+}
+const { page } = Astro.props;
+const Template = templates[`/src/templates/${page.template ?? page.kind}.astro`].default;
+---
+<Template page={page} />

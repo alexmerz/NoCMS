@@ -2,7 +2,7 @@
   "name": "Example.com",
   "baseUrl": "https://example.com",
   "formatVersion": 1,
-  "pluginVersion": "0.5.0",
+  "pluginVersion": "0.6.0",
   "render": "pure-static-html",
   "store": "files",
   "backend": "manual",
@@ -63,7 +63,9 @@
         "reviewedArticles": "Reviewed articles",
         "sources": "Sources",
         "accessed": "accessed {date}",
-        "overview": "All articles on {name}"
+        "overview": "All articles on {name}",
+        "notFound": "Page not found",
+        "notFoundText": "There is nothing at this address, or no longer."
       }
     },
     "de": {
@@ -106,7 +108,9 @@
         "reviewedArticles": "Geprüfte Artikel",
         "sources": "Quellen",
         "accessed": "abgerufen am {date}",
-        "overview": "Alle Artikel zum Thema „{name}“"
+        "overview": "Alle Artikel zum Thema „{name}“",
+        "notFound": "Seite nicht gefunden",
+        "notFoundText": "Unter dieser Adresse gibt es nichts oder nichts mehr."
       }
     }
   }

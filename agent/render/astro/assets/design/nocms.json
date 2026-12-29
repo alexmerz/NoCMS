@@ -1,0 +1,7 @@
+{
+  "errorPage": null,
+  "forwardingPages": true,
+  "images": { "mode": "output" },
+  "imageSizes": { "content": "(min-width: 44rem) 41.5rem, calc(100vw - 2.5rem)", "portrait": "5rem" },
+  "templateImages": []
+}
