@@ -182,13 +182,14 @@ Backend and routing modules can live in the website itself, in `config/backend/`
 | Editors | [editors.md](agent/skills/setup/references/editors.md) |
 | Internal links | [internal-links.md](agent/skills/create-page/references/internal-links.md) |
 | Reusable blocks | [block-format.md](agent/skills/blocks/references/block-format.md) |
+| All files with their formats, and JSON Schemas for them | [schemas](agent/schemas/README.md) |
 | Own fields and rules | [customization.md](agent/skills/customize/references/customization.md) |
 
 ## This repository
 
 | Directory | Contents |
 | --- | --- |
-| `agent/` | The plugin: `skills/`, `render/`, `store/`, `backend/` and `routing/` |
+| `agent/` | The plugin: `skills/`, `render/`, `store/`, `backend/`, `routing/` and `schemas/` |
 | `docs/` | The guides for users |
 | `tools/` | Helpers for developing the plugin |
 | `.claude-plugin/` | The marketplace entry for the installation |
@@ -201,6 +202,9 @@ Claude reads the instructions again in every chat, so they should stay short: wh
 
 The `check-page` skill has a program for everything that can be decided without judgement. The checklists stay the only place that says what is checked: the program reads them and leaves open what it cannot do.
 After every change to the checklists, the data format or the program, run `python tools/test-check.py`. It builds mistakes into the example website, at least one for every item, and the program has to find them.
+
+The data formats also exist as [JSON Schemas](agent/schemas/README.md). After every change to a format, run `node tools/test-schemas.mjs`. It compares them with the descriptions, the examples and the example website. With the directory of a
+website, it checks that one as well.
 
 ## License
 

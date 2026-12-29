@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Editors: config/editors.json",
+  "description": "Described in agent/skills/setup/references/editors.md",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/slug"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "author": {
+        "$ref": "common.schema.json#/$defs/slug"
+      },
+      "responsibility": {
+        "type": "string",
+        "minLength": 1
+      },
+      "active": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  }
+}

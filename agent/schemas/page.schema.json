@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Metadata of a page or an article: data/pages/<language>/<path>.md",
+  "description": "Described in agent/skills/create-page/references/data-format.md",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/contentId"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "abstract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authors": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "reviewedBy": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "reviewedAt": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "sources": {
+      "$ref": "common.schema.json#/$defs/sources"
+    },
+    "recheck": {
+      "$ref": "common.schema.json#/$defs/recheck"
+    },
+    "recheckFrom": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "recheckNote": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "published",
+        "unpublished"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lastModified": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "changes": {
+      "$ref": "common.schema.json#/$defs/changes"
+    },
+    "firstPublished": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "displayPublished": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "leadImage": {
+      "$ref": "common.schema.json#/$defs/mediaFile"
+    },
+    "leadImageShow": {
+      "$ref": "common.schema.json#/$defs/show"
+    },
+    "synchronized": {
+      "type": "boolean"
+    },
+    "custom": {
+      "type": "object"
+    },
+    "type": {
+      "enum": [
+        "article",
+        "page"
+      ]
+    },
+    "slug": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "searchIntent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changeInfo": {
+      "enum": [
+        "none",
+        "date",
+        "count",
+        "list"
+      ]
+    },
+    "seoTitle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seoDescription": {
+      "type": "string",
+      "minLength": 1
+    },
+    "canonical": {
+      "$ref": "common.schema.json#/$defs/url"
+    },
+    "robotsIndex": {
+      "enum": [
+        "index",
+        "noindex"
+      ]
+    },
+    "robotsFollow": {
+      "enum": [
+        "follow",
+        "nofollow"
+      ]
+    },
+    "primaryCategory": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "categories": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "hashtags": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "number"
+        ],
+        "pattern": "^[^#\\s]+$"
+      },
+      "uniqueItems": true
+    },
+    "variantGroup": {
+      "type": [
+        "string",
+        "number"
+      ]
+    },
+    "blocksDeclined": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "template": {
+      "$ref": "common.schema.json#/$defs/slug"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "title",
+    "status",
+    "lastModified"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "reviewedBy": [
+      "reviewedAt"
+    ],
+    "reviewedAt": [
+      "reviewedBy"
+    ],
+    "recheckFrom": [
+      "recheck"
+    ],
+    "variantGroup": [
+      "synchronized"
+    ],
+    "synchronized": [
+      "variantGroup"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "article"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "slug",
+          "abstract",
+          "authors",
+          "version",
+          "primaryCategory"
+        ]
+      },
+      "else": {
+        "required": [
+          "seoDescription"
+        ],
+        "properties": {
+          "slug": false,
+          "reviewedBy": false,
+          "reviewedAt": false,
+          "searchIntent": false,
+          "primaryCategory": false,
+          "categories": false,
+          "tags": false,
+          "hashtags": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "published"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "firstPublished",
+          "displayPublished"
+        ]
+      }
+    }
+  ]
+}

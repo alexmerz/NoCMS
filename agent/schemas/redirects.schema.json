@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rules for old addresses: data/redirects.json",
+  "description": "Described in agent/skills/create-page/references/addresses.md",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "$ref": "common.schema.json#/$defs/address"
+      },
+      "to": {
+        "$ref": "common.schema.json#/$defs/address"
+      },
+      "status": {
+        "enum": [
+          301,
+          302,
+          307,
+          308,
+          410
+        ]
+      }
+    },
+    "required": [
+      "from"
+    ],
+    "additionalProperties": false,
+    "if": {
+      "properties": {
+        "status": {
+          "const": 410
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "then": {
+      "properties": {
+        "to": false
+      }
+    },
+    "else": {
+      "required": [
+        "to"
+      ]
+    }
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Metadata of a block: data/blocks/<language>/<name>.md",
+  "description": "Described in agent/skills/blocks/references/block-format.md",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/contentId"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "abstract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authors": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "reviewedBy": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "reviewedAt": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "sources": {
+      "$ref": "common.schema.json#/$defs/sources"
+    },
+    "recheck": {
+      "$ref": "common.schema.json#/$defs/recheck"
+    },
+    "recheckFrom": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "recheckNote": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "published",
+        "unpublished"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lastModified": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "changes": {
+      "$ref": "common.schema.json#/$defs/changes"
+    },
+    "firstPublished": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "displayPublished": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "leadImage": {
+      "$ref": "common.schema.json#/$defs/mediaFile"
+    },
+    "leadImageShow": {
+      "$ref": "common.schema.json#/$defs/show"
+    },
+    "synchronized": {
+      "type": "boolean"
+    },
+    "custom": {
+      "type": "object"
+    },
+    "type": {
+      "const": "block"
+    },
+    "mode": {
+      "enum": [
+        "fixed",
+        "fields",
+        "generated"
+      ]
+    },
+    "blockCategories": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "useWhen": {
+      "type": "string",
+      "minLength": 1
+    },
+    "use": {
+      "enum": [
+        "always",
+        "suggest",
+        "manual"
+      ]
+    },
+    "perLanguage": {
+      "type": "boolean"
+    },
+    "placement": {
+      "enum": [
+        "start",
+        "end",
+        "free"
+      ]
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "text",
+              "number",
+              "date",
+              "datetime",
+              "url"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "show": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "title",
+          "abstract",
+          "byline"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "changeInfo": {
+      "enum": [
+        "none",
+        "date",
+        "count"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "mode",
+    "title",
+    "useWhen",
+    "status",
+    "lastModified"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "reviewedBy": [
+      "reviewedAt"
+    ],
+    "reviewedAt": [
+      "reviewedBy"
+    ],
+    "recheckFrom": [
+      "recheck"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "fields"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "fields"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "published"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "firstPublished",
+          "displayPublished"
+        ]
+      }
+    }
+  ]
+}

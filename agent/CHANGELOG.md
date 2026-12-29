@@ -16,6 +16,7 @@ versions can no longer read it, `formatVersion` goes up as well, and "Websites" 
 - Header, navigation, footer and the width of the page are now expressly the same on all pages, with every render module. Templates of their own only change the content in between, unless the user wants something else. The check
   looks at it.
 - The files Astro creates in `design/.astro/` are ignored by Git.
+- JSON Schemas for all data formats in `agent/schemas/`, for editors, programs and other agents. Modules have theirs in their own directory. A test keeps them in line with the descriptions.
 - Every check of an article includes its quality as Google describes it: own contribution, experience, completeness, trust. The result is an assessment with at most three suggestions. It never prevents publishing.
 - A routing module can state that a kind of rule depends on a setting. The check program then mentions affected rules if the setting is missing.
 

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "routingSettings of the module firebase",
+  "description": "Described in agent/routing/firebase/ROUTING.md",
+  "type": "object",
+  "properties": {
+    "gone": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "region": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        }
+      },
+      "required": [
+        "service",
+        "region"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

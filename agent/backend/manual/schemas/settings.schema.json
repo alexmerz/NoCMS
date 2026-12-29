@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "backendSettings of the module manual",
+  "description": "Described in agent/backend/manual/BACKEND.md",
+  "type": "object",
+  "properties": {
+    "errorPage": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\\\).+$"
+    }
+  },
+  "additionalProperties": false
+}
