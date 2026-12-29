@@ -26,6 +26,7 @@ rule wins in a conflict.
    | Another place for the history, such as Git | `store`, with the `history` skill |
    | Content or a box that recurs in several pages | A reusable block, with the `blocks` skill |
    | A layout of its own for some pages, such as products | `config/layouts.json` and `design/`, with the `render` skill |
+   | Another order in the overview of a category or tag, or an overview without dates | `overviews` in `config/layouts.json`, with the `render` skill |
    | A different look | `design/`, with the `render` skill |
    | Another hosting, or a backend module of their own | `backend` and `config/backend/`, with the `deploy` skill |
    | Another way for redirects and removed addresses, such as an API of the provider | `routing` and `config/routing/`, with the `deploy` skill |

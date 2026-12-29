@@ -5,6 +5,14 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.11.0
+
+- The overview pages of categories and tags can be changed: `overviews` in `config/layouts.json` says which ones show no dates or no abstracts, and in which order the articles are: by date, by title, as in the main navigation, or in an order the
+  user names. The user decides, and if several entries contradict each other, Claude asks. Both render modules follow it, and the check program checks it.
+
+**Websites:** nothing changes without `overviews`. With Astro, `design/nocms/` is replaced as usual. Before using `overviews`, take over the conditions for `article.date` and `article.abstract` from `design/src/components/ArticleList.astro`. If a
+template of the website already sorts an overview or hides dates in it, offer to replace this with `overviews`.
+
 ## 0.10.0
 
 - Every render module marks what it generates with the comment `Made with Text-Centipede NoCMS`: pages, sitemap, feeds and `robots.txt`. Visitors do not see it. The check notes files without it.

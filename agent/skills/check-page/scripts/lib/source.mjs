@@ -119,6 +119,7 @@ export function checkSource(site, { report, note, left }) {
     }
     for (const p of pages) if (p.layout.problem) (p.live ? report : note)('layout-choice', p.where, `${p.layout.problem}. Ask the user which layout is meant`);
   }
+  for (const o of site.overviews) if (o.layout?.problem) report('layout-choice', LAYOUTS, `overview of the ${o.kind} "${o.id}" (${o.l}): ${o.layout.problem}. Ask the user which one is meant`);
   const ids = new Map();
   const blocks = Object.values(site.blocks);
   const format = zone && new Intl.DateTimeFormat('en', { timeZone: config.timeZone, timeZoneName: 'longOffset' });

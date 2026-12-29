@@ -31,10 +31,15 @@ Criteria can be combined, and can have exceptions. You can also name a standard 
 
 **Claude does not guess.** If several layouts fit a page, or none does, it asks you and does not generate the page until this is clear. "Which page has which layout?" shows you the present state with the reasons.
 
+## Overviews
+
+The overview of a category or tag lists its articles with title, date and summary, newest first. You can change this for each category or tag: "The overview of my products should show no dates and follow the main navigation." Possible are the
+order by date, by title, as in the navigation, or one you name, and you can leave out the date or the summary.
+
 ## Good to know
 
 - A layout changes only what is visible. Search engines still get authors and dates of articles as data. If a page should show neither, it is usually better as a page than as an article. Claude points this out.
-- Overview pages and author pages have no layouts of this kind. Their templates can be changed as a whole.
+- Author pages have no layouts of this kind. Their template can be changed as a whole.
 - With many layouts or pages, [Astro](astro.md) is the better choice.
 
 How it is stored is described in [layouts.md](../agent/skills/render/references/layouts.md).

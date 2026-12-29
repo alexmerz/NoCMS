@@ -4,7 +4,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'yaml';
 import { Images } from './images.mjs';
-import { STANDARD, layoutOf, layoutProblems } from './layouts.mjs';
+import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
 import { esc, render } from './markdown.mjs';
 
 const DETAILS = ['title', 'description', 'credit'];
@@ -216,10 +216,11 @@ export async function loadSite(root) {
   const byName = Object.fromEntries(sources.map((s) => [s.name, s]));
 
   // Layouts. Without config/layouts.json, "template" of a page names a template directly
-  const layouts = await json('config/layouts.json', null);
-  if (layouts) {
-    const known = (criterion, v) => ({ type: ['article', 'page'], language: languages, tag: Object.keys(tags), author: Object.keys(authors), category: Object.keys(categories), primaryCategory: Object.keys(categories) }[criterion] ?? fieldTypes.page?.[criterion.slice(7)]?.values ?? [v]).includes(v);
-    for (const text of layoutProblems(layouts, fieldTypes.page ?? {}, known)) problem(`config/layouts.json: ${text}`);
+  const layoutFile = await json('config/layouts.json', null);
+  const layouts = layoutFile?.layouts ? layoutFile : null;
+  if (layoutFile) {
+    const known = (criterion, v) => ({ type: ['article', 'page'], language: languages, tag: Object.keys(tags), author: Object.keys(authors), category: Object.keys(categories), primaryCategory: Object.keys(categories), article: sources.filter((s) => s.article).flatMap((s) => [s.id, s.variantGroup]) }[criterion] ?? fieldTypes.page?.[criterion.slice(7)]?.values ?? [v]).includes(v);
+    for (const text of layoutProblems(layoutFile, fieldTypes.page ?? {}, known)) problem(`config/layouts.json: ${text}`);
     stop();
   }
   for (const s of pages) {
@@ -404,7 +405,11 @@ export async function loadSite(root) {
     }
     return page;
   };
-  const summary = (page, items) => sorted(items).map((s) => ({ title: s.title, href: linkTo(page, s.address), date: time(page.l, s.displayPublished), abstract: s.abstract, source: s }));
+  const summary = (page, items, { elements, order } = { order: 'date' }) => {
+    const shows = (element) => !elements || elements.includes(element);
+    const navigation = (config.languages[page.l].navigation ?? []).map((entry) => entry.page && byName[`${page.l}/${entry.page}`]?.address);
+    return arrange(sorted(items), order, navigation, page.l).map((s) => ({ title: s.title, href: linkTo(page, s.address), date: shows('published') ? time(page.l, s.displayPublished) : undefined, abstract: shows('abstract') ? s.abstract : undefined, source: s }));
+  };
   const changed = (s) => s.changes?.[0]?.date ?? s.displayPublished;
   const result = [];
 
@@ -539,7 +544,9 @@ export async function loadSite(root) {
     });
     page.social = social('website', title, page.description, page.canonical);
     page.subcategories = kind === 'category' ? overviews.filter((o) => o.l === l && o.kind === 'category' && o.entry.path.at(-2) === id).map((o) => ({ label: o.entry.label[l], href: linkTo(page, o.address) })) : [];
-    page.articles = summary(page, items);
+    const own = overviewOf(layoutFile, { kind, id, language: l }, (c) => categories[c].path);
+    if (own.problem) { problem(`config/layouts.json: it is not clear what the overview of the ${kind} "${id}" (${l}) shows, ${own.problem}`); continue; }
+    page.articles = summary(page, items, own);
     page.structuredData.push(page.crumbData);
     result.push(page);
   }

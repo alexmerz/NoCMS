@@ -8,7 +8,7 @@ possible, and gives advice. The user decides.
 - **Only on request.** A layout exists because the user wanted it. Never create one unasked, not even if a page seems to need it. Suggest it in one sentence instead.
 - **Never guess which layout a page gets.** If the criteria fit no layout or several, or the user's description can be understood in more than one way, stop and ask. Name the pages concerned and the possible answers.
 - **One frame.** Header, navigation, language selection, breadcrumb, footer and page width are not part of a layout, see "One frame for all pages" in the [render skill](../SKILL.md).
-- **Layouts are for articles and pages.** Overview pages, author pages, forwarding pages and the error page have templates of their own in the render module.
+- **Layouts are for articles and pages.** Overview pages of categories and tags have choices of their own, see "Overviews". Author pages, forwarding pages and the error page only have the templates of the render module.
 - **Metadata stays.** A layout changes only what is visible. Title, description, addresses and data for search engines come from the page.
 
 ## Create a layout
@@ -65,7 +65,7 @@ really articles: products are usually of the type `page`. Changing the type chan
 
 ## `config/layouts.json`
 
-The file exists only if the user has created a layout. It does not depend on the render module.
+The file exists only if the user has created a layout or changed an overview. It does not depend on the render module.
 
 ```json
 {
@@ -85,8 +85,9 @@ The file exists only if the user has created a layout. It does not depend on the
 | Property | Required | Meaning |
 | --- | --- | --- |
 | `default` | no | Layout of all pages no rule fits: a name from `layouts`, or `standard`. Without it, every page needs a rule that fits |
-| `layouts` | yes | The layouts of the user. The key is the name: lower-case letters, digits and hyphens. It is also the name of the template |
+| `layouts` | unless there are `overviews` | The layouts of the user. The key is the name: lower-case letters, digits and hyphens. It is also the name of the template |
 | `rules` | no | Which pages get which layout |
+| `overviews` | no | What overview pages show, and in which order, see "Overviews" |
 
 `standard` is the normal layout of the render module, with all elements. This name and `page`, `article`, `category`, `tag`, `author`, `redirect` cannot be used for own layouts.
 
@@ -128,6 +129,29 @@ The values are ids, not labels. A list of values means one of them. Only article
 
 **A type of page as a field:** if pages differ by what they are, and no category expresses it, suggest a field such as `pageType` in `config/fields.json`, with the allowed `values` `blog` and `product`, see
 [customization.md](../../customize/references/customization.md). It is `required` if there is no `default`. Then fill it in on the existing pages together with the user.
+
+## Overviews
+
+Without an entry, the overview page of a category or tag lists every article with its title, publication date and abstract, newest first. That suits a blog. For products, guides in several parts or documentation, a fixed order without dates often helps
+visitors more. As with layouts: only on request, recommend it in one sentence, and confirm it before writing.
+
+```json
+"overviews": [
+  { "when": { "category": "products" }, "elements": ["title", "abstract"], "order": "navigation" }
+]
+```
+
+| Property | Required | Meaning |
+| --- | --- | --- |
+| `when` | yes | Criteria the overview has to meet, all of them: `category`, `tag`, `language`. As above, a category includes those below it |
+| `not` | no | Exceptions, with the same criteria |
+| `elements` | no | What is shown of every article: `title` (always there), `published`, `abstract`. Default: all of them |
+| `order` | no | `date`: newest first, the default. `title`: by title. `navigation`: as in the main navigation of the language. Or a list with the `id` of articles, or their `variantGroup`, which applies to all languages |
+
+An entry has `elements`, `order` or both. With `navigation` or a list, articles not named there come last, newest first. If entries with different results fit the same overview, **it is not generated**: ask the user and add an exception. If the
+articles show no date, suggest to leave it out in their overview too. The order of the feeds does not change. The heading, the description and the links to subcategories stay, and so do the lists on author pages.
+
+If a new article is not in the list or the navigation, say that it comes last, and ask whether that is right.
 
 ## New and changed pages
 

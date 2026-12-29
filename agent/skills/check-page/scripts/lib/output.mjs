@@ -49,7 +49,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const title = o.entry.label?.[o.l];
     const description = o.entry.description?.[o.l] ?? config.languages[o.l].strings?.overview?.replace('{name}', title);
     expected.set(site.fileOf(o.address), {
-      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.items, title, seoTitle: `${title} – ${config.name}`, description, canonical: site.urlOf(o.address), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
+      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.items, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: site.urlOf(o.address), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
       variants: Object.fromEntries(site.overviews.filter((x) => x.kind === o.kind && x.id === o.id).map((x) => [x.l, x.address])), data: ['BreadcrumbList'],
       trail: [home(o.l), ...(o.kind === 'category' ? o.entry.path.slice(0, -1).map((c) => crumb(o.l, c)) : []), { name: title, url: site.urlOf(o.address) }],
     });
@@ -276,6 +276,18 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
       const linked = new Set(doc.all((e) => e.tag === 'a' && e.attrs.href && doc.inside(e, main)).map((e) => absolute(e.attrs.href)));
       for (const p of page.items) if (!linked.has(site.urlOf(p.address))) report(id, where, `the article "${p.title}" is missing`);
       for (const p of site.livePages) if (p.article && linked.has(site.urlOf(p.address)) && !page.items.includes(p)) report(id, where, `the article "${p.title}" does not belong here`);
+      if (page.layout?.elements && page.layout.reason !== 'normal') { // an entry in "overviews" of config/layouts.json
+        const own = new Map(page.items.map((p) => [site.urlOf(p.address), p]));
+        const order = [...new Set(doc.all((e) => e.tag === 'a' && e.attrs.href && doc.inside(e, main)).map((e) => absolute(e.attrs.href)).filter((href) => own.has(href)))].map((href) => own.get(href));
+        if (order.length === page.items.length && order.some((p, i) => p !== page.items[i])) report('output-layout', where, `the articles must be in this order: ${page.items.map((p) => `"${p.title}"`).join(', ')}`);
+        const times = doc.all((e) => e.tag === 'time' && doc.inside(e, main)).map((e) => e.attrs.datetime);
+        const { elements } = page.layout;
+        const wrong = (element, visible) => { const shown = page.items.filter(visible); if (elements.includes(element) ? shown.length < page.items.length : shown.length) report('output-layout', where, `the overview ${elements.includes(element) ? 'has' : 'does not have'} the element "${element}", but it is ${elements.includes(element) ? 'missing' : 'visible'}`); };
+        const count = (list, value) => list.filter((v) => v === value).length;
+        const dates = page.items.map((p) => p.displayPublished);
+        wrong('published', (p) => (elements.includes('published') ? count(times, p.displayPublished) >= count(dates, p.displayPublished) : times.includes(p.displayPublished)));
+        wrong('abstract', (p) => p.abstract && text.includes(letters(p.abstract)));
+      }
     }
 
     // dates

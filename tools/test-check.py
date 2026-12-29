@@ -182,7 +182,8 @@ DOMAIN_CASES = [  # with two()
     ('output-gone', many(rules({'from': 'de/alt', 'status': 410}), copy(DART, D + 'de/alt/index.html'))), ('output-forwarding', rules({'from': 'de/alt', 'to': 'en/about'})), ('store-public', write(D + 'history/x', 'x')),
 ]
 LAY = 'config/layouts.json'
-LAYOUTS = {'default': 'standard', 'layouts': {'guide': {'purpose': 'Explains something step by step', 'elements': ['title', 'byline', 'updated', 'abstract', 'leadImage', 'text', 'categories', 'tags', 'hashtags', 'sources', 'changes', 'custom.readingTime']}},
+WEB = {'when': {'category': 'web'}, 'elements': ['title', 'published', 'abstract'], 'order': 'title'}
+LAYOUTS = {'overviews': [WEB], 'default': 'standard', 'layouts': {'guide': {'purpose': 'Explains something step by step', 'elements': ['title', 'byline', 'updated', 'abstract', 'leadImage', 'text', 'categories', 'tags', 'hashtags', 'sources', 'changes', 'custom.readingTime']}},
            'rules': [{'layout': 'guide', 'when': {'primaryCategory': 'web', 'language': 'en'}}]}
 
 
@@ -198,6 +199,7 @@ def guide(site):  # the article ART gets a layout of its own, without the boxes 
 def elements(*names): return key(LAY, 'layouts/guide/elements', list(names))
 ALL = LAYOUTS['layouts']['guide']['elements']
 SECOND = {'layout': 'standard', 'when': {'type': 'article'}}
+def overview(**changes): return key(LAY, 'overviews', [{**WEB, **changes}])
 LAYOUT_CASES = [
     ('layouts', elements(*ALL, 'price')), ('layouts', elements('title', 'byline')), ('layouts', elements(*ALL, 'published')), ('layouts', key(LAY, 'default', 'normal')), ('layouts', key(LAY, 'layouts/article', {'purpose': 'x', 'elements': ['title', 'text']})),
     ('layouts', key(LAY, 'rules/0/when/colour', 'red')), ('layouts', key(LAY, 'rules/0/when/primaryCategory', 'wob')), ('layouts', key(LAY, 'rules/0/when', {})), ('layouts', key(LAY, 'rules/0/layout', 'gide')), ('layouts', key(LAY, 'rules/0/when/language', 'de-de')),
@@ -206,6 +208,10 @@ LAYOUT_CASES = [
     ('templates', remove('design/templates/guide.html')),
     ('output-layout', elements(*[e for e in ALL if e != 'abstract'])), ('output-layout', elements(*[e for e in ALL if e != 'leadImage'])), ('output-layout', elements(*[e for e in ALL if e != 'byline'])), ('output-layout', elements(*ALL, 'authors')),
     ('output-byline', sub(ART, 'Jane Doe', 'Jane Roe')),
+    ('layouts', overview(order='random')), ('layouts', overview(order=['20261224-99'])), ('layouts', overview(order=[])), ('layouts', overview(elements=['abstract'])), ('layouts', overview(elements=['title', 'byline'])), ('layouts', overview(when={'category': 'wob'})),
+    ('layouts', overview(when={'type': 'article'})), ('layouts', key(LAY, 'overviews', [{'when': {'tag': 'html'}}])), ('layouts', write(LAY, {'default': 'standard', 'overviews': [WEB]})),
+    ('layout-choice', key(LAY, 'overviews', [WEB, {**WEB, 'when': {'language': 'en'}, 'order': 'date'}])),
+    ('output-layout', overview(elements=['title', 'abstract'])), ('output-layout', overview(elements=['title', 'published'])), ('output-layout', overview(order=['20261224-6'])), ('output-layout', sub(W + 'de/web/index.html', '<time', '<span')),
 ]
 ASTRO_CASES = [('astro-core', body('design/nocms/site.mjs', '// x')), ('astro-pages', write('design/src/pages/x.astro', 'x')), ('astro-settings', key('design/nocms.json', 'forwardingPages', False)), ('astro-settings', key('design/nocms.json', 'errorPage', '404.html')), ('astro-settings', key('design/nocms.json', 'images', {'mode': 'url'}))]
 WITHOUT = {'online-sources', 'online-links', 'online-profiles', 'own-modules', 'own-rules', 'own-rules-fixed'}

@@ -81,13 +81,109 @@
         ],
         "additionalProperties": false
       }
+    },
+    "overviews": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "when": {
+            "$ref": "#/$defs/overviewCriteria"
+          },
+          "not": {
+            "$ref": "#/$defs/overviewCriteria"
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "title",
+                "published",
+                "abstract"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "order": {
+            "anyOf": [
+              {
+                "enum": [
+                  "date",
+                  "title",
+                  "navigation"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            ]
+          }
+        },
+        "required": [
+          "when"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "elements"
+            ]
+          },
+          {
+            "required": [
+              "order"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      }
     }
   },
-  "required": [
-    "layouts"
+  "anyOf": [
+    {
+      "required": [
+        "layouts"
+      ]
+    },
+    {
+      "required": [
+        "overviews"
+      ]
+    }
   ],
+  "dependentRequired": {
+    "default": [
+      "layouts"
+    ],
+    "rules": [
+      "layouts"
+    ]
+  },
   "additionalProperties": false,
   "$defs": {
+    "overviewCriteria": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/criteria/properties/category"
+        },
+        "tag": {
+          "$ref": "#/$defs/criteria/properties/tag"
+        },
+        "language": {
+          "$ref": "#/$defs/criteria/properties/language"
+        }
+      },
+      "additionalProperties": false
+    },
     "criteria": {
       "type": "object",
       "minProperties": 1,
