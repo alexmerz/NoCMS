@@ -1,13 +1,14 @@
 # Several languages
 
-Every language has its own directory, for example `/en/` and `/de/`. The start address leads to the default language. Visitors can switch between the languages, and search
+Every language has its own directory, for example `/en/` and `/de/`. One language is the primary one: its start page is also what
+visitors see at your domain itself. Visitors can switch between the languages, and search
 engines learn which pages belong together.
 
 ## Add a language
 
 For example, if your website is in German so far:
 
-> Add English as a second language. Translate all pages and articles, including navigation, categories, tags, author profiles, image descriptions and blocks. German stays the default
+> Add English as a second language. Translate all pages and articles, including navigation, categories, tags, author profiles, image descriptions and blocks. German stays the primary
 > language. Keep both versions synchronized. Create the English versions as drafts first, so that I can check them.
 
 When you are satisfied:
@@ -22,6 +23,17 @@ The existing addresses do not change. The new pages get addresses of their own i
 - **With many articles**, start with the start page and two articles. If you like the style, let the rest follow.
 
 You do not have to translate everything. A page can exist in only one language.
+
+## The primary language
+
+Your domain itself, such as `https://example.com/`, always shows content: the start page in the primary language. The same page is also at `/de/`, for example. Search engines are told that the address without a language
+is the main one.
+
+| You want | Say |
+| --- | --- |
+| Another primary language | "Make English the primary language." |
+| The address with the language as the main one | "The canonical URL of the start page should be /de/." |
+| No content at the domain itself, only a redirect to `/de/` | "The domain should only redirect to /de/." Not recommended, so Claude asks again |
 
 ## Synchronized or independent
 

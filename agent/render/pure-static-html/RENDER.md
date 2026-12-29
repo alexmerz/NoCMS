@@ -13,7 +13,7 @@ requirements are is described by the backend module, what happens to old address
 
 | Changed | Generate again |
 | --- | --- |
-| A page | This page and the sitemap |
+| A page | This page and the sitemap. For the start page of the primary language, also `www-public/index.html` |
 | An article | The article, the overview pages of all its categories (with their parents) and tags, the pages of its authors and reviewers, before and after the change, the pages linking to it if its title or address changed, the feed of the language and the sitemap |
 | An author | Their page in all languages, all articles they wrote or reviewed, and the sitemap |
 | Variants added, removed, published, unpublished or with a new address | In addition, all variants of the group |
@@ -23,10 +23,10 @@ requirements are is described by the backend module, what happens to old address
 | `data/block-categories.json` | Nothing |
 | `data/categories.json` or `data/tags.json` | The overview pages of the changed entry, its parents and children, all articles using them, their feeds and the sitemap |
 | `data/redirects.json`, or the routing module | The forwarding pages |
-| `data/site.json` or `design/page.html` | All pages, start page, sitemap and feeds |
+| `data/site.json` or `design/page.html` | All pages, `www-public/index.html`, sitemap and feeds |
 | `config/fields.json` | All pages with a changed field |
 | `config/rules.md` | Whatever the changed rule affects |
-| `design/redirect.html` | `www-public/index.html` and all forwarding pages |
+| `design/redirect.html` | All forwarding pages, with `rootPage` `redirect` also `www-public/index.html` |
 | `design/style.css` | Only `www-public/style.css` |
 
 When a page is removed or unpublished, remove its HTML file and generate everything again that the table
@@ -40,9 +40,14 @@ into a file and a URL:
 
 | Logical address | `urlStyle` | File in `www-public/` | URL |
 | --- | --- | --- | --- |
-| `en` | both | `en/index.html` | `<baseUrl>/en/` |
+| `en` | both | `en/index.html`, for the primary language also `index.html` | `<baseUrl>/en/`, for the primary language `<baseUrl>/` |
 | `en/about` | `directory` | `en/about/index.html` | `<baseUrl>/en/about/` |
 | `en/about` | `file` | `en/about.html` | `<baseUrl>/en/about.html` |
+
+**The top level:** `rootPage` in `data/site.json` decides about `www-public/index.html`, see [addresses.md](../../skills/create-page/references/addresses.md). With `primary` and `copy`, it is the start page of the
+primary language, generated a second time for this place: the same content, metadata and canonical, only the relative links differ. The start page is the current page on both. With `primary`, its URL is `<baseUrl>/`
+everywhere: in links, `canonical`, `og:url`, `hreflang` including `x-default`, breadcrumbs, structured data, sitemap and feed. With `copy` and `redirect`, it is `<baseUrl>/<language>/`, as for the other languages.
+It is in the sitemap once, with its URL.
 
 All pages are based on `design/page.html`. Copy everything outside the placeholders unchanged:
 
@@ -58,8 +63,8 @@ All pages are based on `design/page.html`. Copy everything outside the placehold
 | `{{canonical}}` | `canonical`. If it is missing, the URL of the page |
 | `{{alternates}}` | Links to the language variants for search engines, see Language selection |
 | `{{structured_data}}` | Data for search engines, see [STRUCTURED-DATA.md](STRUCTURED-DATA.md) |
-| `{{root}}` | Relative path from the file to the top level of `www-public/`: `../`, `../../` … |
-| `{{home}}` | Relative path from the file to the directory of the language: empty, `../` … |
+| `{{root}}` | Relative path from the file to the top level of `www-public/`: `../`, `../../` …, empty at the top level |
+| `{{home}}` | Relative path from the file to the directory of the language: empty, `../` …, `en/` at the top level |
 | `{{home_url}}` | Link to the start page of the language, see Links |
 | `{{breadcrumb}}` | See below |
 | `{{navigation}}` | One `<li><a href="…">…</a></li>` per entry of this language, with `aria-current="page"` on the current page |
@@ -82,7 +87,7 @@ author pages accordingly.
 
 **Alternates:** If at least two variants of a `variantGroup` are published, `{{alternates}}` contains one
 `<link rel="alternate" hreflang="…" href="…">` per line for each of them, including the page itself, with
-the full URL. Add `hreflang="x-default"` with the variant in the default language, if there is one. It
+the full URL. Add `hreflang="x-default"` with the variant in the primary language, if there is one. It
 makes no difference whether the variants are synchronized. Leave out variants with `robotsIndex: noindex` or a
 `canonical` of their own, and leave the placeholder empty on these pages and if fewer than two remain.
 
@@ -245,8 +250,8 @@ then be read out with all metadata.
 
 ## Other files
 
-- `index.html`: from `design/redirect.html`, forwards to the default language. `{{language}}` is the
-  default language, `{{target}}` the relative link to its start page, `{{canonical}}` its URL and
+- `index.html`, only with `rootPage` `redirect`: from `design/redirect.html`, forwards to the primary language. `{{language}}` is the
+  primary language, `{{target}}` the relative link to its start page, `{{canonical}}` its URL and
   `{{label}}` its `label`.
 - Forwarding pages, only if the routing module has `pages` set to `yes`: for every entry with `to` in `data/redirects.json`, whatever its `status` is, the same page at the file of the `from` address.
   `{{target}}` and `{{canonical}}` lead to the `to` address and `{{label}}` is its title. Entries with the status 410 get no page. A file at their address is removed.

@@ -5,6 +5,16 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.5.0
+
+- The top level `/` of a website always has content: the start page of the primary language, instead of a page that only forwards. The same page stays at `/<language>/`. The canonical URL is `/`.
+- The new setting `rootPage` allows exceptions: `copy` keeps `/<language>/` as the canonical URL, `redirect` only forwards as before and needs the explicit consent of the user.
+- With several languages, the user decides which one is the primary language. Claude always asks.
+
+**Websites:** add `rootPage` with `primary`. With several languages, ask whether `defaultLanguage` really is the primary language. Then generate the whole website. The start page of this language stays available at its
+old address, but its canonical URL changes from `/<language>/` to `/`, also in links, the sitemap and `hreflang`. Tell the user before. If they want to keep the old canonical URL, use `copy`. That the website only forwarded so far
+is no consent to `redirect`. With the routing module `htaccess`, redirects to this start page change as well. `design/redirect.html` is still needed for forwarding pages.
+
 ## 0.4.0
 
 - New kind of module: routing modules decide how redirects take effect on the server, separately from the upload. `pages` creates forwarding pages as before, `htaccess` writes rules for Apache servers, `manual` helps the

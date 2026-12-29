@@ -17,6 +17,7 @@ $url = $config.baseUrl.TrimEnd('/')
 $prefix = $base.AbsolutePath.TrimEnd('/')
 if ($url -notmatch '^https?://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._-]+)*$') { throw 'data/site.json: this baseUrl is not supported.' }
 $asFile = $config.urlStyle -eq 'file'
+$atRoot = if (-not $config.rootPage -or $config.rootPage -eq 'primary') { $config.defaultLanguage } # start page whose URL is /
 $lines = @('# Written by NoCMS. Changes between these lines are lost.')
 
 if ($config.routingSettings.mainAddress -ne $false -and $base.Scheme -eq 'https' -and $base.IsDefaultPort) {
@@ -47,7 +48,7 @@ if (Test-Path -LiteralPath $redirects) {
         "RedirectMatch 410 `"$source`""
       } else {
         if ($entry.to -notmatch $namePattern) { throw "data/redirects.json: address not supported: $($entry.to) for $($entry.from)" }
-        $target = if ($asFile -and $entry.to.Contains('/')) { "$url/$($entry.to).html" } else { "$url/$($entry.to)/" }
+        $target = if ($atRoot -and $entry.to -ceq $atRoot) { "$url/" } elseif ($asFile -and $entry.to.Contains('/')) { "$url/$($entry.to).html" } else { "$url/$($entry.to)/" }
         "RedirectMatch $status `"$source`" `"$target`""
       }
     })

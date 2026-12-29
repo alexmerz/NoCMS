@@ -72,6 +72,7 @@ Everything else in the file stays byte by byte as it is.
      names, because other domains may use directories below. `/.well-known/` is left out, because certificates are often renewed through it
    - a rule for every entry in `data/redirects.json` with its status, for exactly this address in the form `urlStyle` prescribes, and not for those below. With `directory`, it also applies without the slash at
      the end and with `index.html`
+   - as the target of a redirect the URL of the page, for the start page of the primary language the one `rootPage` prescribes
    - conditions so that a missing Apache module does not make the website unavailable
 2. **Show** the part, or what differs from the one on the server, and ask. If the file already exists, changing it is overwriting. If rules outside of the part concern the same addresses, name them.
 3. **Hand it to the backend module** together with the upload: after the new pages, before old files are deleted.

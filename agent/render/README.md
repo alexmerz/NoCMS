@@ -29,5 +29,7 @@ Rules for modules:
 - Do not require changes to the format of pages, authors or media.
 - Describe how fields from `config/fields.json` are output.
 - Generate only pages with `status: published`.
+- The top level `/` has the content of the start page in the primary language, as described under "The top level" in [addresses.md](../skills/create-page/references/addresses.md). It only forwards if `rootPage`
+  is `redirect`.
 
 To add a module, create its directory with these files and add it to the table above.

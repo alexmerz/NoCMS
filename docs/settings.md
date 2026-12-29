@@ -6,6 +6,7 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 | --- | --- | --- | --- |
 | `name`, `baseUrl`, `publisher` | Name, domain and who is responsible | – | "The website moves to a new domain." |
 | `languages`, `defaultLanguage` | Languages, their navigation and fixed texts | – | "Add 'Contact' to the navigation." |
+| `rootPage` | What visitors see at the domain itself, see [languages.md](languages.md) | The start page in the primary language | "The canonical URL of the start page should be /de/." |
 | `timeZone` | Time zone of all dates | That of your computer | "The website is in the time zone of Lisbon." |
 | `showTime` | Whether dates show the time | No | "Show the time with the dates." |
 | `imageInfo` | Which details of images are visible | Description and credit | "Do not show image descriptions." |

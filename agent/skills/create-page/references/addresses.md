@@ -33,8 +33,26 @@ are no overview pages for empty categories and tags, for hashtags, or for `tagPa
 | `directory` | `/en/about/` | Default. Any other renderer can keep these URLs |
 | `file` | `/en/about.html` | For servers that do not deliver an `index.html` in subdirectories |
 
-The start page of a language is always `/<language>/`. Do not change `urlStyle` of a published website
+The start page of a language is always at `/<language>/`, that of the primary language also at `/`, see below. Do not change `urlStyle` of a published website
 without asking, because it changes every URL and needs redirects. The backend module says which values the server supports.
+
+## The top level
+
+The address `/` is the most important one of a website. **It always has content:** the start page of the primary language, `defaultLanguage` in `data/site.json`. The same page is also at `/<language>/`, so that the addresses
+of a language stay complete. This applies to websites with one language as well. `rootPage` decides which of the two is the canonical URL:
+
+| `rootPage` | At `/` | At `/<language>/` | URL and canonical of this start page |
+| --- | --- | --- | --- |
+| `primary` | The start page | The same page | `/` (default) |
+| `copy` | The start page | The same page | `/<language>/` |
+| `redirect` | Only a page forwarding to `/<language>/` | The start page | `/<language>/` |
+
+- Use `copy` only if the user wants it. Use `redirect` only if the user has explicitly agreed that visitors and search engines find no content at `/`. Never suggest it, and never infer it from an older
+  version of the website.
+- A `canonical` in the start page itself takes precedence, on both pages.
+- The logical address stays `<language>` in all cases, also in `data/redirects.json`. Links, the language selection, breadcrumbs, `hreflang`, the sitemap, feeds and metadata use the URL from the table.
+- The start pages of the other languages are only at `/<language>/`.
+- Changing `defaultLanguage` or `rootPage` changes what is at `/` and canonical URLs. Explain that and ask, and generate the whole website.
 
 ## Unique addresses
 

@@ -15,6 +15,7 @@
   "changeInfo": "date",
   "externalLinksNewTab": true,
   "defaultLanguage": "en",
+  "rootPage": "primary",
   "defaultCategory": "general",
   "publisher": {
     "type": "organization",

@@ -9,7 +9,7 @@
 - [ ] If the routing module has `pages` set to `yes`, every entry with `to` in `redirects.json` has a page forwarding to the right address, otherwise none has
 - [ ] There is no file at the address of an entry with the status 410
 - [ ] No unpublished page is in `www-public/`, the sitemap or a feed
-- [ ] No HTML file without a source, except the forwarding `index.html` and redirects
+- [ ] No HTML file without a source, except redirects
 - [ ] Title, metadata and text match the source
 - [ ] Visible dates include the time exactly if `showTime` is `true`. `datetime`, metadata, sitemap and feeds
       always contain date, time and offset
@@ -33,7 +33,8 @@
 - [ ] The language selection on every page lists all languages. With only one language there is none
 - [ ] It leads to the variant of the page if there is one, otherwise to the start page
 - [ ] `hreflang` alternates are complete, include the page itself and are the same on all variants
-- [ ] `www-public/index.html` forwards to the default language
+- [ ] `www-public/index.html` is the start page of the primary language, with the same content, metadata and canonical as `<language>/index.html`. Only with `rootPage` `redirect`, it forwards there
+- [ ] The URL of this start page is the one `rootPage` prescribes, the same in links, `canonical`, `og:url`, `hreflang`, breadcrumbs, structured data and sitemap
 - [ ] All internal links, anchors, images and CSS files exist, including upper and lower case
 - [ ] No internal link ends in `.md` or leads to a redirect. With `urlStyle` `directory`, none ends in
       `index.html`
