@@ -63,6 +63,10 @@ It also states:
 | `delivery` | `none`: nothing to do besides the output. `file`: the backend module puts a file, or a part of one, on the server. `service`: the module enters the rules itself, for example through an API. `user`: the user does it |
 | `pages` | `yes`: the render module also creates forwarding pages for all redirects, so that they work even if the rules do not. `no`: it does not, for example because the server prefers files to rules |
 
+## Existing rules
+
+If a website is already online, its server can contain rules worth keeping. These modules can read them, also if another one is used later: [htaccess](htaccess/ROUTING.md) for Apache servers.
+
 ## Tell the user what works
 
 The user always has to be able to know which rules take effect. `routingNotices` in `data/site.json` decides how often Claude says so unasked:

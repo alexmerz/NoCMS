@@ -1,0 +1,43 @@
+# Settings of the website
+
+Part of the [data format](data-format.md).
+
+## `data/site.json`
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Name of the website |
+| `baseUrl` | Address without a trailing slash, e.g. `https://example.com` |
+| `formatVersion` | Version of this data format, currently `1`. Never change it by hand |
+| `pluginVersion` | Version of the plugin with which the website was last brought in line. Set by the `setup` skill |
+| `render` | Name of the render module, e.g. `pure-static-html` or `astro` |
+| `store` | Name of the store module, which keeps the history, e.g. `files` |
+| `backend` | Name of the backend module, which brings the website online, e.g. `manual`. From `config/backend/` or the plugin |
+| `backendSettings` | Optional: settings of the backend module. Never passwords or keys |
+| `routing` | Name of the routing module, which makes redirects and statuses such as 410 take effect, e.g. `pages`. From `config/routing/` or the plugin |
+| `routingSettings` | Optional: settings of the routing module. Never passwords or keys |
+| `routingNotices` | `always` or `once`: how often Claude says that a rule for an address does not take effect, see [routing modules](../../../routing/README.md). Default: `always`, also if the field is missing |
+| `urlStyle` | `directory` or `file`, see [addresses.md](addresses.md) |
+| `timeZone` | Time zone of the website as an IANA name, e.g. `Europe/Berlin` |
+| `showTime` | `true` or `false`: whether visible dates include the time. Default: `false` |
+| `imageInfo` | Which metadata of images is visible by default, see [images.md](images.md) |
+| `changeInfo` | What visitors see of `changes` by default: `none`, `date`, `count` or `list`, see [public-changes.md](public-changes.md). Default: `date` |
+| `externalLinksNewTab` | `true` or `false`: whether links to other websites open in a new tab. Default: `true`, also if the field is missing |
+| `defaultLanguage` | The primary language. Its start page is the content of the top level `/`, see `rootPage`. With several languages, the user decides it, never Claude |
+| `rootPage` | What is at the top level `/`: `primary`, `copy` or `redirect`, see [addresses.md](addresses.md). Default: `primary`, also if the field is missing |
+| `defaultCategory` | Id of the category for articles for which the user names none |
+| `publisher` | Who is responsible for the website, see [authors.md](authors.md) |
+| `languages` | One entry per language. The key is a language tag in lower case, e.g. `en` or `pt-br` |
+
+The language key is also the name of the subdirectory.
+Each language has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `label` | Name of the language in that language, e.g. `Deutsch` |
+| `description` | One sentence about the website |
+| `navigation` | List in display order. Each entry has a `label` and one of `page` (relative to `data/pages/<language>/`), `category`, `tag` or `author` (id) |
+| `tagPath` | First part of the address of tags, e.g. `tags` |
+| `authorPath` | First part of the address of author pages, e.g. `authors` |
+| `aboutPage` | Optional: page introducing the publisher, relative to `data/pages/<language>/` |
+| `strings` | Fixed texts for the output. The render module defines which ones. Every language needs all of them |

@@ -5,6 +5,13 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.6.1
+
+- Claude reads fewer instructions for each task: the data format, the setup of a new website and the descriptions of the modules are divided, and rarely needed parts are read only when they matter. The rules are the same.
+- The release archives contain the file `.gitignore` of the render module `astro`.
+
+**Websites:** nothing to do.
+
 ## 0.6.0
 
 - New render module `astro`: a program generates the pages instead of Claude, with the same content, addresses and metadata as `pure-static-html`. The layout consists of components in `design/`, with JavaScript only where the

@@ -24,7 +24,7 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 
 Changing `urlStyle` or the domain changes the address of every page. Claude explains the consequences before.
 
-All fields are described in [data-format.md](../agent/skills/create-page/references/data-format.md).
+All fields are described in [site-settings.md](../agent/skills/create-page/references/site-settings.md).
 
 ## Your own rules and fields
 

@@ -23,53 +23,6 @@ before running them for the first time or after a change, and do not run anythin
 | [manual](manual/BACKEND.md) | Default. The user copies the files to any web server |
 | [sftp](sftp/BACKEND.md) | Uploads the files to any hosting with SFTP |
 
-## Sections of a `BACKEND.md`
-
-| Section | Content |
-| --- | --- |
-| Requirements | What the render module has to consider, see below. The only section it reads |
-| Setup | What has to be configured once, and by whom |
-| Deploy | How the files get there, and how it is found out beforehand what will change |
-| Verify | Checks of the live website |
-| Undo | How the previous state gets back online |
-
-## Requirements
-
-Every module states these values:
-
-| Name | Values |
-| --- | --- |
-| `urlStyle` | Which values of `urlStyle` the server supports |
-| `errorPage` | Path of a file the server delivers for unknown addresses, or `none` |
-| `images` | Who creates the smaller versions of images, see below |
-| `serverFiles` | Whether a part of a file that is not in the output, such as a configuration of the server, can be changed on the server. `yes`: the module does it. `user`: the user does it. `no`: not possible, also if the value is missing |
-
-Redirects and statuses such as 410 are not the job of a backend module, but of the [routing modules](../routing/README.md), because the same server can offer several ways for them. Up to 0.3.1, backend
-modules stated `redirects`. In a module of a website, the value `server` applies as long as `routing` is missing in `data/site.json`.
-
-### Images
-
-Some backends can resize and convert images better than the computer of the user, for example an image service that delivers a modern format to every
-browser that supports it. The module therefore decides:
-
-| `images` | Meaning | The render module |
-| --- | --- | --- |
-| `output` | The backend only delivers files | creates the sizes itself |
-| `url` | The backend creates sizes on request, through the address of the image | puts the original into the output and the addresses of the sizes into the page |
-| `server` | The backend optimizes every image on its own, without other addresses | puts the original into the output and uses it without sizes |
-
-With `url`, the module also states:
-
-| Name | Meaning |
-| --- | --- |
-| `imageUrl` | Pattern of the address with `{path}` (path of the original from the top level of the website, without a leading `/`) and `{width}` (pixels), e.g. `/resize/{width}/{path}`. It starts with `/` or is a full URL |
-| `imageWidths` | Widths the service offers, or `any` |
-| `imageTypes` | Extensions of the originals it accepts |
-| `imageLimit` | Largest original in megabytes or pixels, or `none` |
-
-Choose `url` or `server` only if it is certain that the service is available for this website, and tell the user about costs or quotas. The original must be
-reachable for the service. If the service may be missing in some plans, the module names the alternative `output`.
-
 ## Rules for modules
 
 - Describe above all **what** has to be achieved: the result, its limits, and what a tool must be able to do. Do not require a particular program on the computer of the user. When running, find out
@@ -86,4 +39,4 @@ reachable for the service. If the service may be missing in some plans, the modu
 - Store no passwords, keys or tokens. Name the place where the user keeps them, such as an SSH configuration.
 - Settings of the module that are not secret are in `backendSettings` in `data/site.json`. The module describes them.
 
-[DEVELOP.md](DEVELOP.md) describes how a module is developed in a website and becomes part of the plugin.
+The sections of a `BACKEND.md` and the values under "Requirements" are explained in [DEVELOP.md](DEVELOP.md). It also describes how a module is developed in a website and becomes part of the plugin.

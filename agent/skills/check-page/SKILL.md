@@ -16,7 +16,7 @@ This skill finds and reports problems. Apart from its report, it changes nothing
    check and replace the defaults they contradict.
 3. **Work through the checklists:**
    - [references/technical.md](references/technical.md), which refers to
-     `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/` for the data format and addresses
+     `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/` for the data format, including the files it names under "Read only when needed", and addresses
    - [references/accessibility.md](references/accessibility.md)
    - [references/content.md](references/content.md)
    - `${CLAUDE_PLUGIN_ROOT}/render/<render>/CHECKS.md` for the output. `render` in `data/site.json`
