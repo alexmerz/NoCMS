@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.6.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.6.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -169,7 +169,8 @@ Backend and routing modules can live in the website itself, in `config/backend/`
 
 | Topic | Document |
 | --- | --- |
-| Fields of articles and pages, sources, rechecks, public changes | [data-format.md](agent/skills/create-page/references/data-format.md) |
+| Fields of articles and pages, with links to sources, rechecks and public changes | [data-format.md](agent/skills/create-page/references/data-format.md) |
+| Settings of the website | [site-settings.md](agent/skills/create-page/references/site-settings.md) |
 | Addresses, categories and redirects | [addresses.md](agent/skills/create-page/references/addresses.md) |
 | Languages and synchronization | [variants.md](agent/skills/create-page/references/variants.md) |
 | Authors, reviews and publisher | [authors.md](agent/skills/create-page/references/authors.md) |
@@ -185,10 +186,14 @@ Backend and routing modules can live in the website itself, in `config/backend/`
 | --- | --- |
 | `agent/` | The plugin: `skills/`, `render/`, `store/`, `backend/` and `routing/` |
 | `docs/` | The guides for users |
+| `tools/` | Helpers for developing the plugin |
 | `.claude-plugin/` | The marketplace entry for the installation |
 | `example.com/` | The example website. Its history and check reports are only in the repository, not in the release archives |
 
 To try out changes to the plugin, start Claude Code with `claude --plugin-dir ./agent` and check it with `claude plugin validate ./agent`.
+
+Claude reads the instructions again in every chat, so they should stay short: what only one module needs belongs in its directory, and what is rarely needed in a file of its own that is read only then.
+`python tools/instruction-size.py` compares the size for typical tasks with the last release. Run it before every release.
 
 ## License
 

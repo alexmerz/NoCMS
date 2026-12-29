@@ -7,45 +7,15 @@ All files are UTF-8. Points in time always have the ISO 8601 form `YYYY-MM-DDThh
 example `2026-12-24T15:26:00+01:00`: with a time and an offset from UTC (`Z` is allowed for UTC), never a
 date alone.
 
-## `data/site.json`
+## Read only when needed
 
-| Field | Meaning |
+| For | Read |
 | --- | --- |
-| `name` | Name of the website |
-| `baseUrl` | Address without a trailing slash, e.g. `https://example.com` |
-| `formatVersion` | Version of this data format, currently `1`. Never change it by hand |
-| `pluginVersion` | Version of the plugin with which the website was last brought in line. Set by the `setup` skill |
-| `render` | Name of the render module, e.g. `pure-static-html` or `astro` |
-| `store` | Name of the store module, which keeps the history, e.g. `files` |
-| `backend` | Name of the backend module, which brings the website online, e.g. `manual`. From `config/backend/` or the plugin |
-| `backendSettings` | Optional: settings of the backend module. Never passwords or keys |
-| `routing` | Name of the routing module, which makes redirects and statuses such as 410 take effect, e.g. `pages`. From `config/routing/` or the plugin |
-| `routingSettings` | Optional: settings of the routing module. Never passwords or keys |
-| `routingNotices` | `always` or `once`: how often Claude says that a rule for an address does not take effect, see [routing modules](../../../routing/README.md). Default: `always`, also if the field is missing |
-| `urlStyle` | `directory` or `file`, see [addresses.md](addresses.md) |
-| `timeZone` | Time zone of the website as an IANA name, e.g. `Europe/Berlin` |
-| `showTime` | `true` or `false`: whether visible dates include the time. Default: `false` |
-| `imageInfo` | Which metadata of images is visible by default, see [images.md](images.md) |
-| `changeInfo` | What visitors see of `changes` by default: `none`, `date`, `count` or `list`, see below. Default: `date` |
-| `externalLinksNewTab` | `true` or `false`: whether links to other websites open in a new tab. Default: `true`, also if the field is missing |
-| `defaultLanguage` | The primary language. Its start page is the content of the top level `/`, see `rootPage`. With several languages, the user decides it, never Claude |
-| `rootPage` | What is at the top level `/`: `primary`, `copy` or `redirect`, see [addresses.md](addresses.md). Default: `primary`, also if the field is missing |
-| `defaultCategory` | Id of the category for articles for which the user names none |
-| `publisher` | Who is responsible for the website, see [authors.md](authors.md) |
-| `languages` | One entry per language. The key is a language tag in lower case, e.g. `en` or `pt-br` |
-
-The language key is also the name of the subdirectory.
-Each language has these fields:
-
-| Field | Meaning |
-| --- | --- |
-| `label` | Name of the language in that language, e.g. `Deutsch` |
-| `description` | One sentence about the website |
-| `navigation` | List in display order. Each entry has a `label` and one of `page` (relative to `data/pages/<language>/`), `category`, `tag` or `author` (id) |
-| `tagPath` | First part of the address of tags, e.g. `tags` |
-| `authorPath` | First part of the address of author pages, e.g. `authors` |
-| `aboutPage` | Optional: page introducing the publisher, relative to `data/pages/<language>/` |
-| `strings` | Fixed texts for the output. The render module defines which ones. Every language needs all of them |
+| Settings, languages and navigation in `data/site.json` | [site-settings.md](site-settings.md) |
+| `sources` of a page | [sources.md](sources.md) |
+| `changes`, what visitors see of changes | [public-changes.md](public-changes.md) |
+| `recheck`, `recheckFrom`, `recheckNote` | [recheck.md](recheck.md) |
+| Defining or changing categories and tags | [categories-tags.md](categories-tags.md) |
 
 ## `data/authors/<id>.json`
 
@@ -73,14 +43,14 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `reviewedBy` | optional | – | List of ids from `data/authors/`: experts who checked the content, see [authors.md](authors.md) |
 | `reviewedAt` | with `reviewedBy` | – | Time of the review, shown to the public |
 | `searchIntent` | optional | – | The question or task of a reader the article answers, in one sentence. Internal, never in the output |
-| `sources` | optional | optional | What the statements are based on, see below |
-| `recheck` | optional | optional | When to check again whether the content is current: a point in time or a period, see below. Internal |
+| `sources` | optional | optional | What the statements are based on, see [sources.md](sources.md) |
+| `recheck` | optional | optional | When to check again whether the content is current: a point in time or a period, see [recheck.md](recheck.md). Internal |
 | `recheckFrom` | with a period | with a period | Time at which the period starts. Internal |
 | `recheckNote` | optional | optional | What to look at, in one sentence. Internal |
 | `status` | required | required | `published` or `unpublished`. Unpublished content is not generated |
 | `version` | required | optional | Version set by the user, as text, e.g. `"1.0"` |
 | `lastModified` | required | required | Actual time of the last change. Internal |
-| `changes` | optional | optional | Changes shown to the public, see below |
+| `changes` | optional | optional | Changes shown to the public, see [public-changes.md](public-changes.md) |
 | `changeInfo` | optional | optional | Replaces `changeInfo` of the website for this page |
 | `firstPublished` | if published | if published | Actual time of the first publication. Internal |
 | `displayPublished` | if published | if published | Publication time shown to the public |
@@ -127,76 +97,6 @@ Only `displayPublished` and the dates in `changes` may appear in the output. The
 `showTime` changes only what visitors see. The source always contains the time, and machine-readable
 output such as feeds always contains the full value.
 
-### Changes shown to the public
-
-Every change is recorded internally by the store module. Whether visitors learn about it is an editorial
-decision, and `changes` contains only what the user has decided to show:
-
-| Change | Example | Entry |
-| --- | --- | --- |
-| Silent | Spelling, formatting, a better wording | none |
-| `update` | A new section, newer figures | yes, if the user wants it |
-| `correction` | A statement was wrong | recommended, because silent corrections cost trust |
-
-```yaml
-changes:
-  - date: 2026-12-25T14:00:00+01:00
-    type: correction
-    version: "1.1"
-    note: "The year of publication was wrong."
-```
-
-- Newest entry first. `date`, `type` and `note` are required.
-- `date` is the time of the change, not before `displayPublished`. There are no entries for changes before
-  the first publication.
-- `note` says in one sentence, in the language of the page, what is different for the reader. A correction names what was wrong.
-- `version` only if the user assigned a new one. It is then also the `version` of the page.
-- Do not remove or rewrite entries unasked.
-
-`changeInfo` determines what is visible: nothing (`none`), the date of the newest entry (`date`), date and number
-of entries (`count`), or in addition all entries (`list`). The number counts the entries, never the internal changes. For search
-engines and the sitemap, the date of the newest entry is the time of the last change, whatever `changeInfo` says.
-
-### Recheck
-
-Content can become outdated. `recheck` says when to look at it again:
-
-```yaml
-recheck: 2027-03-01T00:00:00+01:00
-recheckNote: "Prices for 2027"
-```
-
-```yaml
-recheck: P6M
-recheckFrom: 2026-12-25T14:00:00+01:00
-```
-
-- **Point in time:** due once, at that time.
-- **Period:** an ISO 8601 duration of whole years, months, weeks or days, e.g. `P1Y`, `P6M`, `P2W`, `P90D`. It is due when the period has passed since `recheckFrom`, and starts
-  again with every finished check.
-- Months and years are calendar months and years at the same local time in the `timeZone` of the website. If the day does not exist, the last day of the month counts: `P6M` from
-  August 31 ends on February 28 or 29.
-- `recheckFrom` is missing as long as the content was never published. It is set to `firstPublished` with the first publication.
-- Ordinary changes do not affect these fields. Only the `recheck` skill moves them, after a check or if the user wants it.
-
-They are never in the output and do not change any date shown to the public.
-
-### Sources
-
-```yaml
-sources:
-  - title: "CommonMark Spec"
-    url: "https://spec.commonmark.org/0.31.2/"
-    author: "John MacFarlane"
-    year: 2024
-    accessed: 2026-12-25T14:00:00+01:00
-```
-
-- Only `title` is required, and `url` or `publisher`, so that the source can be found. Leave out what is unknown.
-- `title` is in the original language. `author` is one text, several names are separated by commas. `year` is the year of publication.
-- `accessed` is the time at which the source was last opened and supported the statement. Set it only if this really happened.
-- The order is that of the text or of importance. Every source appears once. The list is shown to readers.
-
 ### Lead image
 
 The lead image is used by search engines and social networks and is shown with the article. It must be
@@ -220,50 +120,17 @@ If a link looks like an affiliate link but is not marked, ask. Never remove a ma
 `{{block:name}}` inserts a reusable block, see
 [block-format.md](../../blocks/references/block-format.md). Blocks are in `data/blocks/<language>/`, their categories in `data/block-categories.json`.
 
-## `data/categories.json`
-
-Categories are hierarchical and predefined. The key is the id, unique within the whole tree, in lower-case
-letters, digits and hyphens. `label` and `slug` have one text per language. `slug` is the part of the
-address and unique among its siblings. `description` (one text per language, shown on the overview
-page and used for search engines) and `children` are optional:
-
-```json
-{
-  "web": {
-    "label": { "en": "Web", "de": "Web" },
-    "slug": { "en": "web", "de": "web" },
-    "description": { "en": "Everything about websites.", "de": "Alles über Webseiten." },
-    "children": {
-      "accessibility": {
-        "label": { "en": "Accessibility", "de": "Barrierefreiheit" },
-        "slug": { "en": "accessibility", "de": "barrierefreiheit" }
-      }
-    }
-  }
-}
-```
+## Categories and tags
 
 An article has exactly one primary category and can belong to further ones. If the user names none, use
 `defaultCategory`. If the user names several, the first one is the primary one unless the user says
 otherwise. Name only the most specific one of a branch, because it
 includes its parents.
 
-## `data/tags.json`
-
-Tags are predefined too, but have no hierarchy. `label`, `slug` and `description` work like those of
-categories:
-
-```json
-{
-  "html": {
-    "label": { "en": "HTML", "de": "HTML" },
-    "slug": { "en": "html", "de": "html" }
-  }
-}
-```
-
 Never use a category or tag that is not defined, and never define one without asking. Hashtags
 need no definition. `tags.json` is optional as long as no article uses tags.
+
+The files `data/categories.json` and `data/tags.json` are described in [categories-tags.md](categories-tags.md). Read it only to change them.
 
 ## `data/media/`
 

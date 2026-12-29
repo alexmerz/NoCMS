@@ -35,7 +35,7 @@ Pages existing in only one language are not an error.
 - [ ] Every entry in `sources` has a `title` and a `url` or `publisher`, only known fields and no duplicates. `accessed` is not in the future
 - [ ] Links in `sources` respond. Without network access, list them under "Not checked"
 - [ ] `config/editors.json`, if present, has only known fields, every `author` exists, and nothing from it is in the output
-- [ ] Every module in `config/backend/` states all requirements from `${CLAUDE_PLUGIN_ROOT}/backend/README.md`, and every module in `config/routing/`
+- [ ] Every module in `config/backend/` states all requirements from `${CLAUDE_PLUGIN_ROOT}/backend/DEVELOP.md`, and every module in `config/routing/`
       all capabilities from `${CLAUDE_PLUGIN_ROOT}/routing/README.md`. If the plugin has a module with the same name, report a note and refer to the `setup` skill
 - [ ] `site.json` and `config/` contain no passwords, keys or tokens
 - [ ] `recheck` is a point in time or a period like `P6M`. `recheckFrom` is present exactly with a period on content that was published before, and is not in

@@ -5,8 +5,8 @@ description: Keeps the content of a NoCMS website up to date. Use it when the us
 
 # Keep content current
 
-`recheck`, `recheckFrom` and `recheckNote` are described under "Recheck" in
-`${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/data-format.md`. They are internal. The ground rules, customizations, store module and the steps sync, check and
+`recheck`, `recheckFrom` and `recheckNote` are described in
+`${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/recheck.md`. They are internal. The ground rules, customizations, store module and the steps sync, check and
 record of the `create-page` skill apply here as well. Talk to the user in their language.
 
 This has nothing to do with `reviewedBy`: that is an expert confirming the content to the readers.

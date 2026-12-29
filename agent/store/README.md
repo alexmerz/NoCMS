@@ -10,6 +10,15 @@ A website selects its module with `store` in `data/site.json`. The value is the 
 | [files](files/STORE.md) | Only a file system | Default, works everywhere |
 | [git](git/STORE.md) | Git and a repository | Websites already kept in Git, or with several editors |
 
+## Choosing
+
+| Situation | Suggest | Explain |
+| --- | --- | --- |
+| The directory is in a Git repository | `git` | "Your folder is in a Git repository. I would keep earlier versions there, as commits." NoCMS commits only the files of the website and never pushes on its own. If the repository has a remote: everyone with access to it can also read drafts and earlier versions once they are pushed |
+| No Git repository | `files` | "I would keep copies in the folder `history/`." Nothing has to be installed, but the folder grows with every change |
+
+If the user chooses `files` within a Git repository, follow them, and mention that Git then contains every earlier version twice.
+
 ## Working copy
 
 Skills and render modules always work with the files in `data/`, `design/` and `config/`, whatever the module
@@ -53,4 +62,4 @@ Comparing and restoring build on these and are the same for all modules. The `hi
 - If an operation fails, say so in the report. Never claim that something was recorded when it was not.
 
 To add a module, create its directory with a `STORE.md` that has the sections of [files](files/STORE.md), and
-add it to the table above.
+add it to the tables above. Everything else about it is only in its directory: the skills name at most the default module.

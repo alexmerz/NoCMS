@@ -52,7 +52,7 @@ earlier states, use the `history` skill.
 4. **Write the source.** Create or change `data/pages/<language>/<path>.md`. Fields and file names:
    [references/data-format.md](references/data-format.md). Template: `assets/page.md`.
    Fill in the fields from `config/fields.json` under `custom`, and ask for missing required values.
-   Every article needs a `primaryCategory`. Suggest suitable existing categories and tags. If one is missing, ask before defining it.
+   Every article needs a `primaryCategory`. Suggest suitable existing categories and tags. If one is missing, ask before defining it, as described in [references/categories-tags.md](references/categories-tags.md).
    New images go to `data/media/` together with their metadata. Read
    [references/images.md](references/images.md) before inserting an image.
 5. **Links.** Check the text for internal links and find pages that should link to it, as described in
@@ -75,7 +75,7 @@ described in the data format. In the report, name the status, and any display da
 
 Changes to published content are silent: visitors see no sign of them, unless the user wants it. If a change matters to
 readers, suggest an entry in `changes` with its wording in the report. If a published statement was wrong, recommend a
-`correction`. Never add an entry unasked. See "Changes shown to the public" in the data format.
+`correction`. Never add an entry unasked. See [references/public-changes.md](references/public-changes.md).
 
 ## Recheck
 
@@ -87,7 +87,7 @@ When content with a period in `recheck` is published for the first time, set `re
 - `searchIntent` says which question or task of a reader the article answers. If the user does not name it, derive it from the content and name it in
   the report. Before writing, compare it with the other articles in the language. If one answers the same question already, say so and suggest
   extending that one or a clearer distinction.
-- `sources` lists what the statements are based on. Ask for the source of figures, quotes and claims that are not common knowledge. Enter only sources
+- `sources` lists what the statements are based on, see [references/sources.md](references/sources.md). Ask for the source of figures, quotes and claims that are not common knowledge. Enter only sources
   the user has named or you have really opened, never from memory.
 
 ## Addresses
@@ -130,11 +130,4 @@ should only disappear for a while, set `status: unpublished` instead of removing
 
 ## Add a language
 
-1. Ask which language is the primary one, unless the user has already said so when the website got its second language. It is shown at `/`, see "The top level" in
-   [references/addresses.md](references/addresses.md). Suggest the existing `defaultLanguage`.
-2. Add an entry under `languages` in `data/site.json`, with all `strings` translated. Translate the
-   labels in `data/categories.json`, `data/tags.json` and `config/fields.json` too, and add slugs. Translate
-   the texts of the authors used in it and the labels in `data/block-categories.json`. Offer to translate the blocks too.
-3. Create `data/pages/<language>/index.md`. Ask the user for the content, or offer a translation.
-4. Add the language to the `alt`, `title` and `description` of the images used in it.
-5. Generate the whole website with the `render` skill.
+Follow [references/add-language.md](references/add-language.md).

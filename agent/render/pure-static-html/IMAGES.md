@@ -6,7 +6,7 @@ never changed. SVG and animated images are copied as they are.
 ## Who creates them
 
 `images` in the section "Requirements" of the backend module decides, because some backends do it better, see
-[backend modules](../../backend/README.md):
+[the requirements of backend modules](../../backend/DEVELOP.md):
 
 | `images` | What to do |
 | --- | --- |
