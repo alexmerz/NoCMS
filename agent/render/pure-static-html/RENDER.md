@@ -3,6 +3,8 @@
 Turns the content into plain HTML files, CSS, a sitemap and RSS feeds. What the server and its
 requirements are is described by the backend module, what happens to old addresses by the routing module. Only pages with `status: published` are generated.
 
+If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/references/domains.md) first. Everything here then applies to the directory of each domain, with its own address as `<baseUrl>` and its own primary language.
+
 ## Setup for a new website
 
 - Copy `assets/page.html`, `assets/block.html`, `assets/redirect.html` and `assets/style.css` to `design/`.

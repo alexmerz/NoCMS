@@ -13,7 +13,17 @@ export function loadSite(root, plugin, report) {
   const config = json('data/site.json');
   if (!config) return { broken: broken.length ? broken : ['data/site.json is missing'] };
   if (!config.baseUrl || !config.languages || !config.languages[config.defaultLanguage]) return { broken: ['data/site.json: "baseUrl", "languages" or "defaultLanguage" is missing or does not fit'] };
-  const site = { root, plugin, file, json, config, broken, languages: Object.keys(config.languages), primary: config.defaultLanguage, rootPage: config.rootPage ?? 'primary', base: config.baseUrl.replace(/\/$/, '') };
+  const site = { root, plugin, file, json, config, broken, languages: Object.keys(config.languages), primary: config.defaultLanguage, rootPage: config.rootPage ?? 'primary' };
+  // Every language belongs to one domain, each domain has a directory. Wrong entries are reported by the checks of the source
+  const listed = (Array.isArray(config.domains) ? config.domains : []).filter((d) => /^https?:\/\/[^/]+$/.test(d?.url ?? ''));
+  const others = [];
+  for (const d of listed.filter((x) => x.use === 'website')) {
+    const own = (Array.isArray(d.languages) ? d.languages : []).filter((l, i, all) => site.languages.includes(l) && l !== site.primary && all.indexOf(l) === i && !others.some((o) => o.languages.includes(l)));
+    if (own.length) others.push({ base: d.url, directory: `www-domains/${new URL(d.url).host}`, languages: own, primary: own[0] });
+  }
+  const rest = site.languages.filter((l) => l !== site.primary && !others.some((o) => o.languages.includes(l)));
+  site.domains = [{ base: config.baseUrl.replace(/\/$/, ''), directory: 'www-public', languages: [site.primary, ...rest], primary: site.primary }, ...others];
+  site.forwarded = listed.filter((d) => d.use === 'redirect').map((d) => d.url);
   site.fields = json('config/fields.json', {});
   site.tags = json('data/tags.json', {});
   site.redirects = json('data/redirects.json', []);
@@ -53,7 +63,8 @@ export function loadSite(root, plugin, report) {
   site.authorAddress = (l, id) => `${l}/${config.languages[l].authorPath}/${site.authors[id]?.slug ?? '?'}`;
   const flat = (address) => config.urlStyle === 'file' && !site.isStart(address);
   site.fileOf = (address) => (flat(address) ? `${address}.html` : `${address}/index.html`);
-  site.urlOf = (address) => (address === site.primary && site.rootPage === 'primary' ? `${site.base}/` : flat(address) ? `${site.base}/${address}.html` : `${site.base}/${address}/`);
+  site.domainOf = (address) => site.domains.find((d) => d.languages.includes(address.split('/')[0])) ?? site.domains[0];
+  site.urlOf = (address) => { const d = site.domainOf(address); return address === d.primary && site.rootPage === 'primary' ? `${d.base}/` : flat(address) ? `${d.base}/${address}.html` : `${d.base}/${address}/`; };
   site.nameOf = (id) => [site.authors[id]?.honorificPrefix, site.authors[id]?.name].filter(Boolean).join(' ');
   for (const p of site.pages) {
     p.inLanguage = site.languages.includes(p.l);
@@ -84,7 +95,7 @@ export function loadSite(root, plugin, report) {
   site.backend = values(site.module('backend', config.backend, 'BACKEND.md'));
   site.routing = values(site.module('routing', config.routing, 'ROUTING.md'));
   const only = (cell) => { const n = names(cell ?? ''); return n.length === 1 ? n[0] : null; };
-  site.requirement = { images: only(site.backend.images?.[0]), errorPage: /backendSettings/.test(site.backend.errorPage?.[0] ?? '') ? config.backendSettings?.errorPage ?? 'none' : only(site.backend.errorPage?.[0]), serverFiles: only(site.backend.serverFiles?.[0]), pages: only(site.routing.pages?.[0]), delivery: only(site.routing.delivery?.[0]) };
+  site.requirement = { images: only(site.backend.images?.[0]), errorPage: /backendSettings/.test(site.backend.errorPage?.[0] ?? '') ? config.backendSettings?.errorPage ?? 'none' : only(site.backend.errorPage?.[0]), serverFiles: only(site.backend.serverFiles?.[0]), domains: only(site.backend.domains?.[0]), pages: only(site.routing.pages?.[0]), delivery: only(site.routing.delivery?.[0]) };
 
   // --- Fields, from the descriptions of the plugin ---
   const doc = (name) => readText(path.join(plugin, 'skills', name));

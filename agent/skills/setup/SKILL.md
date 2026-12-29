@@ -22,6 +22,7 @@ Sync with the store module before and record afterwards, as described in the `cr
 | --- | --- |
 | Name, publisher, time zone | Texts that contain the old name: name them and ask |
 | Domain | See below |
+| Further domains, or a language at a domain of its own | "Change domains" in `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/domains.md` |
 | Primary language, or what is at the top level `/` | "The top level" in `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/addresses.md`. Explain what changes, and ask |
 | Author, language, navigation | Use the `create-page` skill |
 | Render module | Use the `render` skill |

@@ -8,12 +8,22 @@ const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/;
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const newest = (a, b) => Date.parse(b) - Date.parse(a);
 
-export function checkOutput(site, { report, note, left }) {
-  const { config, languages, base } = site;
-  const O = site.file('www-public');
-  const files = new Set(listFiles(O));
+export function checkOutput(site, tools) {
+  const outputs = site.domains.map((d) => ({ ...d, files: new Set(listFiles(site.file(d.directory))), basePath: new URL(`${d.base}/`).pathname }));
+  for (const domain of outputs) checkDomain(site, domain, outputs, tools);
+  const wanted = outputs.map((d) => d.directory);
+  for (const name of new Set(listFiles(site.file('www-domains')).map((f) => `www-domains/${f.split('/')[0]}`))) if (!wanted.includes(name)) tools.report('output-domains', name, 'is not a domain with pages of its own (any more)');
+}
+
+function checkDomain(site, domain, outputs, { report, note, left }) {
+  const { config, languages } = site;
+  const { base, files, basePath, directory: W } = domain;
+  const O = site.file(W);
+  const here = (x) => domain.languages.includes(x.l);
+  const pagesHere = site.livePages.filter(here);
+  const ruleHere = (r) => site.domainOf(r.from) === site.domains[outputs.indexOf(domain)];
+  if (!files.size) { report('output-domains', W, `there is no output for ${base}`); return; }
   const at = (name) => path.join(O, name);
-  const basePath = new URL(`${base}/`).pathname;
   const astro = config.render === 'astro' ? site.json('design/nocms.json', {}) : {};
 
   // --- What there should be ---
@@ -22,7 +32,7 @@ export function checkOutput(site, { report, note, left }) {
   const home = (l) => ({ name: config.languages[l].strings?.home, url: site.urlOf(l) });
   const crumb = (l, id) => ({ name: site.categories[id]?.label?.[l], url: site.urlOf(site.categoryAddress(l, id)) });
   const expected = new Map();
-  for (const p of site.livePages) {
+  for (const p of pagesHere) {
     const group = p.variantGroup ? site.livePages.filter((x) => x.variantGroup === p.variantGroup) : [p];
     const variants = group.filter(listed);
     const alternates = variants.length > 1 && listed(p) ? [...variants.map((x) => [x.l, site.urlOf(x.address)]), ...variants.filter((x) => x.l === site.primary).map((x) => ['x-default', site.urlOf(x.address)])] : [];
@@ -33,9 +43,9 @@ export function checkOutput(site, { report, note, left }) {
       data: p.article ? ['Article', 'BreadcrumbList'] : p.address === p.l ? [config.publisher?.type === 'person' ? 'Person' : 'Organization'] : [],
     };
     expected.set(site.fileOf(p.address), page);
-    if (p.address === site.primary && site.rootPage !== 'redirect') expected.set('index.html', page);
+    if (p.address === domain.primary && site.rootPage !== 'redirect') expected.set('index.html', page);
   }
-  for (const o of site.overviews) {
+  for (const o of site.overviews.filter(here)) {
     const title = o.entry.label?.[o.l];
     const description = o.entry.description?.[o.l] ?? config.languages[o.l].strings?.overview?.replace('{name}', title);
     expected.set(site.fileOf(o.address), {
@@ -44,7 +54,7 @@ export function checkOutput(site, { report, note, left }) {
       trail: [home(o.l), ...(o.kind === 'category' ? o.entry.path.slice(0, -1).map((c) => crumb(o.l, c)) : []), { name: title, url: site.urlOf(o.address) }],
     });
   }
-  for (const a of site.profiles) {
+  for (const a of site.profiles.filter(here)) {
     const title = site.nameOf(a.id);
     expected.set(site.fileOf(a.address), {
       kind: 'author', id: a.id, l: a.l, where: `data/authors/${a.id}.json`, items: a.items, title, seoTitle: `${title} – ${config.name}`, description: site.authors[a.id].summary?.[a.l], canonical: site.urlOf(a.address), url: site.urlOf(a.address), robots: 'index, follow', alternates: [],
@@ -52,20 +62,20 @@ export function checkOutput(site, { report, note, left }) {
     });
   }
   const redirects = new Map();
-  if (site.rootPage === 'redirect') redirects.set('index.html', { to: site.primary, id: 'output-root' });
-  if (site.requirement.pages === 'yes') for (const r of site.redirects) if (r.to !== undefined) redirects.set(site.fileOf(r.from), { to: r.to, id: 'output-forwarding' });
+  if (site.rootPage === 'redirect') redirects.set('index.html', { to: domain.primary, id: 'output-root' });
+  if (site.requirement.pages === 'yes') for (const r of site.redirects.filter(ruleHere)) if (r.to !== undefined) redirects.set(site.fileOf(r.from), { to: r.to, id: 'output-forwarding' });
   const errorPage = site.requirement.errorPage && site.requirement.errorPage !== 'none' ? site.requirement.errorPage.replace(/^\//, '') : null;
 
   // --- Which files exist ---
   const drafts = new Map(site.pages.filter((p) => !p.live && p.address).map((p) => [site.fileOf(p.address), p.where]));
-  const gone = new Set(site.redirects.filter((r) => r.status === 410).map((r) => site.fileOf(r.from)));
+  const gone = new Set(site.redirects.filter((r) => r.status === 410 && ruleHere(r)).map((r) => site.fileOf(r.from)));
   const html = [...files].filter((f) => f.endsWith('.html'));
   for (const [f, page] of expected) if (!files.has(f)) report({ category: 'output-overviews', tag: 'output-overviews', author: 'output-authors' }[page.kind] ?? (f === 'index.html' ? 'output-root' : 'output-pages'), page.where, `the page is missing in the output: ${f}`);
   for (const f of html) {
     if (expected.has(f) || redirects.has(f) || f === errorPage) continue;
-    if (gone.has(f)) report('output-gone', `www-public/${f}`, 'the address has the status 410, but there is still a page');
-    else if (drafts.has(f)) report('output-unpublished', `www-public/${f}`, `${drafts.get(f)} is not published`);
-    else report('output-orphans', `www-public/${f}`, 'there is no source for this page');
+    if (gone.has(f)) report('output-gone', `${W}/${f}`, 'the address has the status 410, but there is still a page');
+    else if (drafts.has(f)) report('output-unpublished', `${W}/${f}`, `${drafts.get(f)} is not published`);
+    else report('output-orphans', `${W}/${f}`, 'there is no source for this page');
   }
   if (!site.requirement.pages) left('output-forwarding');
   if (!site.requirement.errorPage) left('output-error-page');
@@ -74,8 +84,9 @@ export function checkOutput(site, { report, note, left }) {
   const docs = new Map();
   for (const f of html) docs.set(f, parseHtml(readText(at(f))));
   const pageUrl = (f) => `${base}/${f.replace(/(^|\/)index\.html$/, '$1')}`;
-  const toFile = (url) => { const p = safeDecode(url.pathname); if (!p.startsWith(basePath)) return null; const rest = p.slice(basePath.length); return rest === '' || rest.endsWith('/') ? `${rest}index.html` : rest; };
-  const wrongStart = new Set([`${base}/`, `${base}/${site.primary}/`].filter((u) => u !== site.urlOf(site.primary)));
+  const toFile = (url, at = domain) => { const p = safeDecode(url.pathname); if (!p.startsWith(at.basePath)) return null; const rest = p.slice(at.basePath.length); return rest === '' || rest.endsWith('/') ? `${rest}index.html` : rest; };
+  const wrongStart = new Map(outputs.flatMap((d) => [`${d.base}/`, `${d.base}/${d.primary}/`].map((u) => [u, site.urlOf(d.primary)])).filter(([u, right]) => u !== right));
+  const internalHosts = new Set([...outputs.map((d) => d.base), ...site.forwarded].map(host));
   const refresh = (doc) => doc.first((e) => e.tag === 'meta' && e.attrs['http-equiv']?.toLowerCase() === 'refresh');
   const meta = (doc, key) => doc.first((e) => e.tag === 'meta' && (e.attrs.name === key || e.attrs.property === key))?.attrs.content;
   const squash = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
@@ -92,7 +103,7 @@ export function checkOutput(site, { report, note, left }) {
   const internal = Object.values(site.json('config/editors.json', {})).map((e) => letters(e.responsibility ?? '')).filter((t) => t.length > 14);
 
   for (const [f, doc] of docs) {
-    const where = `www-public/${f}`;
+    const where = `${W}/${f}`;
     const url = pageUrl(f);
     const isRedirect = Boolean(refresh(doc));
     const raw = readText(at(f));
@@ -116,9 +127,17 @@ export function checkOutput(site, { report, note, left }) {
       for (const target of targets) {
         let to;
         try { to = new URL(target, url); } catch { report('output-links', where, `the address cannot be read: ${target}`); continue; }
-        if (!/^https?:$/.test(to.protocol) || host(to.href) !== host(base)) continue;
-        const goal = toFile(to);
+        if (!/^https?:$/.test(to.protocol)) continue;
+        if (site.forwarded.some((u) => host(u) === host(to.href))) { report('output-link-form', where, `${target} leads to a domain that only redirects`); continue; }
+        const there = host(to.href) === host(base) ? domain : outputs.find((d) => host(d.base) === host(to.href));
+        if (!there) continue;
+        const goal = toFile(to, there);
         if (goal === null) continue;
+        if (there !== domain) {
+          if (!there.files.has(goal)) report('output-links', where, `${target} leads to nothing in ${there.directory}/`);
+          else if (wrongStart.has(to.origin + to.pathname)) report('output-root-url', where, `${target} should be ${wrongStart.get(to.origin + to.pathname)}`);
+          continue;
+        }
         if (site.requirement.images === 'url' && e.tag === 'img' && !files.has(goal)) continue;
         if (!files.has(goal)) {
           const other = [...files].find((x) => x.toLowerCase() === goal.toLowerCase());
@@ -129,10 +148,10 @@ export function checkOutput(site, { report, note, left }) {
         if (to.hash && to.hash !== '#' && docs.has(goal)) { const id = safeDecode(to.hash.slice(1)); if (!docs.get(goal).first((x) => x.attrs.id === id || x.attrs.name === id)) report('output-links', where, `the anchor ${target} does not exist`); }
         if (isRedirect || target.startsWith('#')) continue;
         if (/\.md$/.test(to.pathname) || (docs.has(goal) && refresh(docs.get(goal))) || (config.urlStyle !== 'file' && /index\.html$/.test(to.pathname))) report('output-link-form', where, `${target} should lead directly to the page`);
-        if (wrongStart.has(to.origin + to.pathname)) report('output-root-url', where, `${target} should be ${site.urlOf(site.primary)}`);
+        if (wrongStart.has(to.origin + to.pathname)) report('output-root-url', where, `${target} should be ${wrongStart.get(to.origin + to.pathname)}`);
       }
       if (e.tag === 'a' && main && doc.inside(e, main)) {
-        const external = /^https?:/i.test(e.attrs.href ?? '') && host(e.attrs.href) !== host(base);
+        const external = /^https?:/i.test(e.attrs.href ?? '') && !internalHosts.has(host(e.attrs.href));
         const rel = (e.attrs.rel ?? '').split(/\s+/);
         if (external && config.externalLinksNewTab !== false) { if (e.attrs.target !== '_blank' || !rel.includes('noopener')) report('output-external', where, `${e.attrs.href} needs target="_blank" and rel="noopener"`); } else if (e.attrs.target) report('output-external', where, `${e.attrs.href} must not have a "target"`);
       }
@@ -142,23 +161,23 @@ export function checkOutput(site, { report, note, left }) {
   // --- Forwarding pages, start page, error page ---
   for (const [f, { to, id }] of redirects) {
     const doc = docs.get(f);
-    if (!doc) { report(id, `www-public/${f}`, 'the page forwarding to the new address is missing'); continue; }
+    if (!doc) { report(id, `${W}/${f}`, 'the page forwarding to the new address is missing'); continue; }
     const target = /url=\s*['"]?([^'"]+)/i.exec(refresh(doc)?.attrs.content ?? '')?.[1];
-    if (!target || new URL(target, pageUrl(f)).href !== site.urlOf(to)) report(id, `www-public/${f}`, `the page must forward to ${site.urlOf(to)}, it leads to ${target ?? 'nothing'}`);
+    if (!target || new URL(target, pageUrl(f)).href !== site.urlOf(to)) report(id, `${W}/${f}`, `the page must forward to ${site.urlOf(to)}, it leads to ${target ?? 'nothing'}`);
   }
-  if (site.requirement.pages === 'no') for (const r of site.redirects) if (r.to !== undefined && docs.has(site.fileOf(r.from))) report('output-forwarding', `www-public/${site.fileOf(r.from)}`, 'the routing module wants no forwarding pages');
+  if (site.requirement.pages === 'no') for (const r of site.redirects.filter(ruleHere)) if (r.to !== undefined && docs.has(site.fileOf(r.from))) report('output-forwarding', `${W}/${site.fileOf(r.from)}`, 'the routing module wants no forwarding pages');
   const root = docs.get('index.html');
-  const second = docs.get(`${site.primary}/index.html`);
+  const second = docs.get(`${domain.primary}/index.html`);
   if (site.rootPage !== 'redirect' && root && second) {
     const shape = (doc, f) => JSON.stringify([doc.elements.map((e) => [e.tag, Object.entries(e.attrs).filter(([k]) => !/^data-astro/.test(k)).map(([k, v]) => [k, (k === 'href' || k === 'src') && !v.startsWith('#') ? new URL(v, pageUrl(f)).href : k === 'srcset' ? v.split(/,\s+/).map((x) => { const [u, w] = x.trim().split(/\s+/); return [new URL(u, pageUrl(f)).href, w]; }) : v])]), squash(doc.text(undefined))]);
-    if (shape(root, 'index.html') !== shape(second, `${site.primary}/index.html`)) report('output-root', 'www-public/index.html', `differs from www-public/${site.primary}/index.html`);
+    if (shape(root, 'index.html') !== shape(second, `${domain.primary}/index.html`)) report('output-root', `${W}/index.html`, `differs from ${W}/${domain.primary}/index.html`);
   }
   if (errorPage) {
     const doc = docs.get(errorPage);
-    if (!doc) report('output-error-page', `www-public/${errorPage}`, 'the page for unknown addresses is missing');
+    if (!doc) report('output-error-page', `${W}/${errorPage}`, 'the page for unknown addresses is missing');
     else {
-      if (!/noindex/.test(meta(doc, 'robots') ?? '')) report('output-error-page', `www-public/${errorPage}`, '"noindex" is missing');
-      for (const e of doc.elements) { const v = e.attrs.href ?? e.attrs.src; if (v && !/^(#|\/|[a-z][a-z0-9+.-]*:)/i.test(v)) { report('output-error-page', `www-public/${errorPage}`, `the link is relative: ${v}`); break; } }
+      if (!/noindex/.test(meta(doc, 'robots') ?? '')) report('output-error-page', `${W}/${errorPage}`, '"noindex" is missing');
+      for (const e of doc.elements) { const v = e.attrs.href ?? e.attrs.src; if (v && !/^(#|\/|[a-z][a-z0-9+.-]*:)/i.test(v)) { report('output-error-page', `${W}/${errorPage}`, `the link is relative: ${v}`); break; } }
     }
   }
 
@@ -206,7 +225,7 @@ export function checkOutput(site, { report, note, left }) {
   for (const [f, page] of expected) {
     const doc = docs.get(f);
     if (!doc) continue;
-    const where = `www-public/${f}`;
+    const where = `${W}/${f}`;
     const own = page.source?.template ? note : report; // a template of the user may arrange things differently
     const main = doc.first('main') ?? doc.first('body');
     const text = letters(doc.text(main));
@@ -351,17 +370,17 @@ export function checkOutput(site, { report, note, left }) {
   if (site.requirement.images === 'output') for (const f of files) {
     if (!/^media\/.*\.(jpe?g|png|webp)$/i.test(f)) continue;
     const size = imageSize(at(f));
-    if (size?.width > 1600) report('output-images', `www-public/${f}`, `is ${size.width} pixels wide, at most 1600 are useful`);
+    if (size?.width > 1600) report('output-images', `${W}/${f}`, `is ${size.width} pixels wide, at most 1600 are useful`);
   } else if (!site.requirement.images) left('output-images');
   const css = site.file('design/style.css');
-  if (existsSync(css) && (!files.has('style.css') || !readFileSync(css).equals(readFileSync(at('style.css'))))) report('output-css', 'www-public/style.css', 'is not identical to design/style.css');
+  if (existsSync(css) && (!files.has('style.css') || !readFileSync(css).equals(readFileSync(at('style.css'))))) report('output-css', `${W}/style.css`, 'is not identical to design/style.css');
 
   // --- Sitemap, feeds, robots.txt ---
   const xml = (f) => {
-    if (!files.has(f)) { report('output-xml', `www-public/${f}`, 'the file is missing'); return null; }
+    if (!files.has(f)) { report('output-xml', `${W}/${f}`, 'the file is missing'); return null; }
     const text = readText(at(f));
     const problem = xmlProblem(text);
-    if (problem) { report('output-xml', `www-public/${f}`, problem); return null; }
+    if (problem) { report('output-xml', `${W}/${f}`, problem); return null; }
     return text;
   };
   const tag = (text, name) => { const m = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`).exec(text); return m ? decode(m[1].trim()) : undefined; };
@@ -369,33 +388,33 @@ export function checkOutput(site, { report, note, left }) {
   const map = xml('sitemap.xml');
   if (map) {
     const latest = (items) => items.map(changed).sort(newest)[0];
-    const should = new Map([...site.livePages.filter(listed).map((p) => [site.urlOf(p.address), changed(p)]), ...[...site.overviews, ...site.profiles].map((o) => [site.urlOf(o.address), latest(o.items)])]);
+    const should = new Map([...pagesHere.filter(listed).map((p) => [site.urlOf(p.address), changed(p)]), ...[...site.overviews, ...site.profiles].filter(here).map((o) => [site.urlOf(o.address), latest(o.items)])]);
     const is = new Map([...map.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [tag(m[1], 'loc'), tag(m[1], 'lastmod')]));
     for (const [url, date] of should) {
-      if (!is.has(url)) report('output-sitemap', 'www-public/sitemap.xml', `${url} is missing`);
-      else if (date && is.get(url) !== date) report('output-changes', 'www-public/sitemap.xml', `<lastmod> of ${url} is ${is.get(url)}, expected ${date}`);
+      if (!is.has(url)) report('output-sitemap', `${W}/sitemap.xml`, `${url} is missing`);
+      else if (date && is.get(url) !== date) report('output-changes', `${W}/sitemap.xml`, `<lastmod> of ${url} is ${is.get(url)}, expected ${date}`);
     }
-    for (const url of is.keys()) if (!should.has(url)) report('output-sitemap', 'www-public/sitemap.xml', `${url} does not belong here`);
+    for (const url of is.keys()) if (!should.has(url)) report('output-sitemap', `${W}/sitemap.xml`, `${url} does not belong here`);
   }
-  for (const l of languages) {
+  for (const l of domain.languages) {
     const f = `${l}/feed.xml`;
     const feed = xml(f);
     if (!feed) continue;
     const should = [...site.articles(l)].sort((a, b) => newest(a.displayPublished, b.displayPublished) || a.title.localeCompare(b.title, l)).slice(0, astro.feedLength ?? 20);
     const is = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
-    if (is.map((i) => tag(i, 'link')).join() !== should.map((p) => site.urlOf(p.address)).join()) report('output-feeds', `www-public/${f}`, `must contain the ${should.length} latest articles of this language, newest first`);
+    if (is.map((i) => tag(i, 'link')).join() !== should.map((p) => site.urlOf(p.address)).join()) report('output-feeds', `${W}/${f}`, `must contain the ${should.length} latest articles of this language, newest first`);
     else is.forEach((item, i) => {
       const date = tag(item, 'pubDate') ?? '';
       const right = /^(\w{3}), \d{1,2} \w{3} \d{4} \d\d:\d\d:\d\d ([+-]\d{4}|GMT)$/.exec(date);
       const day = new Date(Date.parse(should[i].displayPublished.slice(0, 10))).toUTCString().slice(0, 3);
-      if (!right || Date.parse(date) !== Date.parse(should[i].displayPublished) || right[1] !== day) report('output-feeds', `www-public/${f}`, `"pubDate" of "${should[i].title}" is wrong: ${date}`);
-      if (tag(item, 'title') !== should[i].title || tag(item, 'guid') !== String(should[i].id)) report('output-feeds', `www-public/${f}`, `title or guid of "${should[i].title}" differs`);
+      if (!right || Date.parse(date) !== Date.parse(should[i].displayPublished) || right[1] !== day) report('output-feeds', `${W}/${f}`, `"pubDate" of "${should[i].title}" is wrong: ${date}`);
+      if (tag(item, 'title') !== should[i].title || tag(item, 'guid') !== String(should[i].id)) report('output-feeds', `${W}/${f}`, `title or guid of "${should[i].title}" differs`);
     });
   }
-  if (!files.has('robots.txt') || !readText(at('robots.txt')).split('\n').some((x) => x.trim() === `Sitemap: ${base}/sitemap.xml`)) report('output-robots-txt', 'www-public/robots.txt', `must name ${base}/sitemap.xml`);
+  if (!files.has('robots.txt') || !readText(at('robots.txt')).split('\n').some((x) => x.trim() === `Sitemap: ${base}/sitemap.xml`)) report('output-robots-txt', `${W}/robots.txt`, `must name ${base}/sitemap.xml`);
 
   // --- Render module astro ---
-  if (config.render === 'astro') {
+  if (config.render === 'astro' && domain === outputs[0]) {
     const given = path.join(site.plugin, 'render/astro/assets/design/nocms');
     const current = config.pluginVersion === JSON.parse(readText(path.join(site.plugin, '.claude-plugin/plugin.json'))).version; // otherwise the update is still to come
     const names = new Set([...listFiles(given), ...listFiles(site.file('design/nocms'))]);

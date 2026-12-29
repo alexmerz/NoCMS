@@ -15,6 +15,8 @@ change it at any time.
 Copy the **contents** of `www-public/`, not the directory itself, to the directory of your domain. If you are not sure what has changed, copy everything. Then say "Is the live
 website working?" and Claude checks the addresses, HTTPS, the redirects and the error page.
 
+If a language has a [domain of its own](languages.md#several-domains), its files are in `www-domains/`, for example in `www-domains/example.de/`. They belong to the directory of that domain.
+
 ## Upload with SFTP
 
 ### What you need

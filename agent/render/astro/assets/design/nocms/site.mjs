@@ -38,14 +38,31 @@ export async function loadSite(root) {
   stop();
   const settings = { errorPage: null, forwardingPages: true, feedLength: 20, images: {}, imageSizes: {}, ...(await json('design/nocms.json', {})) };
   const fieldTypes = await json('config/fields.json', {});
-  const base = config.baseUrl.replace(/\/$/, '');
-  const basePath = `${new URL(base).pathname.replace(/\/$/, '')}/`;
   const languages = Object.keys(config.languages);
   const primary = config.defaultLanguage;
   const rootPage = config.rootPage ?? 'primary';
   const asDirectory = config.urlStyle !== 'file';
   if (!languages.includes(primary)) problem(`data/site.json: defaultLanguage "${primary}" is not one of the languages`);
   if (!['primary', 'copy', 'redirect'].includes(rootPage)) problem(`data/site.json: rootPage "${rootPage}" is not known`);
+
+  // Every language belongs to one domain. Each has its own directory, its own primary language and everything a website needs
+  const domainFor = (url, host, own) => { const base = url.replace(/\/$/, ''); return { base, basePath: `${new URL(base).pathname.replace(/\/$/, '')}/`, host, languages: own, primary: own[0], images: new Set(), files: new Map() }; };
+  const others = (config.domains ?? []).filter((d) => d.use === 'website');
+  for (const d of config.domains ?? []) {
+    if (!/^https?:\/\/[^/]+$/.test(d.url ?? '')) problem(`data/site.json: the "url" of a domain must be a full address without a path: ${d.url}`);
+    if (!['redirect', 'website'].includes(d.use)) problem(`data/site.json: "use" of ${d.url} must be "redirect" or "website"`);
+    if (d.use === 'website' && !d.languages?.length) problem(`data/site.json: "languages" of ${d.url} is missing`);
+    for (const l of d.use === 'website' ? d.languages ?? [] : []) {
+      if (!languages.includes(l)) problem(`data/site.json: "${l}" of ${d.url} is not one of the languages`);
+      if (l === primary) problem(`data/site.json: the primary language ${l} belongs to baseUrl, not to ${d.url}`);
+      if (others.some((o) => o !== d && o.languages?.includes(l))) problem(`data/site.json: the language ${l} is at several domains`);
+    }
+  }
+  stop();
+  const elsewhere = others.flatMap((d) => d.languages);
+  const domains = [domainFor(config.baseUrl, null, [primary, ...languages.filter((l) => l !== primary && !elsewhere.includes(l))]), ...others.map((d) => domainFor(d.url, new URL(d.url).host, d.languages))];
+  const domainOf = (l) => domains.find((d) => d.languages.includes(l)) ?? domains[0];
+  const ownHosts = new Set([config.baseUrl, ...(config.domains ?? []).map((d) => d.url)].map(hostOf));
   const expected = Object.keys(JSON.parse(await readFile(new URL('./strings.json', import.meta.url), 'utf8')));
   for (const l of languages) {
     const missing = expected.filter((key) => typeof config.languages[l].strings?.[key] !== 'string');
@@ -76,16 +93,18 @@ export async function loadSite(root) {
   const authorAddress = (l, id) => `${l}/${config.languages[l].authorPath}/${authors[id].slug}`;
   const isStart = (address) => languages.includes(address);
   const fileOf = (address) => (asDirectory || isStart(address) ? `${address}/index.html` : `${address}.html`);
-  const pathOf = (address) => (address === primary && rootPage === 'primary' ? '' : asDirectory || isStart(address) ? `${address}/` : `${address}.html`);
-  const urlOf = (address) => `${base}/${pathOf(address)}`;
+  const domainAt = (address) => domainOf(address.split('/')[0]);
+  const pathOf = (address) => (address === domainAt(address).primary && rootPage === 'primary' ? '' : asDirectory || isStart(address) ? `${address}/` : `${address}.html`);
+  const urlOf = (address) => `${domainAt(address).base}/${pathOf(address)}`;
   // "from" is a file in the output, or null for a page delivered at any address
-  const relative = (from, target) => {
-    if (from === null) return basePath + target;
+  const relative = (from, target, domain) => {
+    if (from === null) return domain.basePath + target;
     const up = path.posix.dirname(from);
     const slash = target === '' || target.endsWith('/');
     const result = path.posix.relative(up === '.' ? '' : up, target);
     return slash ? (result ? `${result}/` : './') : result;
   };
+  const linkTo = (page, address) => (domainAt(address) === page.domain ? relative(page.from, pathOf(address), page.domain) : urlOf(address));
 
   // --- Texts --------------------------------------------------------------------------------------
 
@@ -102,7 +121,7 @@ export async function loadSite(root) {
   };
   const time = (l, value, withTime = config.showTime === true) => `<time datetime="${esc(value)}">${esc(visibleDate(l, String(value), withTime))}</time>`;
   const external = (href, rel = '') => {
-    const isExternal = /^https?:\/\//i.test(href) && hostOf(href) !== hostOf(base);
+    const isExternal = /^https?:\/\//i.test(href) && !ownHosts.has(hostOf(href));
     const newTab = isExternal && config.externalLinksNewTab !== false;
     return clean({ href, target: newTab ? '_blank' : undefined, rel: [...rel.split(' '), newTab ? 'noopener' : ''].filter(Boolean).join(' ') });
   };
@@ -146,6 +165,8 @@ export async function loadSite(root) {
     if (!meta) { problem(`${page.where}: there is no image ${name} with metadata in data/media/`); return null; }
     if (typeof meta.alt?.[l] !== 'string') problem(`data/media/${name}.json: "alt" in the language ${l} is missing`);
     used.add(name);
+    const { domain } = page;
+    domain.images.add(name);
     const wanted = show ?? (place === 'content' ? config.imageInfo ?? ['description', 'credit'] : []);
     const visible = wanted === 'all' ? DETAILS : wanted === 'none' ? [] : typeof wanted === 'string' ? wanted.split(',').map((s) => s.trim()) : wanted.includes?.('all') ? DETAILS : wanted;
     const texts = { title: meta.title?.[l], description: meta.description?.[l], credit: meta.credit && strings(l).imageCredit.replace('{credit}', meta.credit) };
@@ -157,9 +178,9 @@ export async function loadSite(root) {
     if (place !== 'template') { if (page.images++) image.loading = 'lazy'; }
     later.push(() => {
       const size = sizes[name];
-      const address = (v) => (v.url ? (v.url.startsWith('/') ? relative(from, v.url.slice(1)) : v.url) : relative(from, `media/${v.file}`));
+      const address = (v) => (v.url ? (v.url.startsWith('/') ? relative(from, v.url.slice(1), domain) : v.url) : relative(from, `media/${v.file}`, domain));
       Object.assign(image, { src: address(size), width: size.width, height: size.height });
-      image.url = size.url ? (size.url.startsWith('/') ? base + size.url : size.url) : `${base}/media/${size.file}`;
+      image.url = size.url ? (size.url.startsWith('/') ? domain.base + size.url : size.url) : `${domain.base}/media/${size.file}`;
       if (place !== 'template' && size.versions.length) {
         image.srcset = size.versions.map((v) => `${address(v)} ${v.width}w`).join(', ');
         image.sizes = place === 'portrait' ? settings.imageSizes.portrait ?? '5rem' : settings.imageSizes.content ?? '100vw';
@@ -230,7 +251,7 @@ export async function loadSite(root) {
     if (!target) return clean({ href, rel });
     const to = (address, what) => {
       if (!titles.has(address)) problem(`${source}: the link to ${what} leads to nothing that is published`);
-      return clean({ href: relative(page.from, pathOf(address)) + hash, rel });
+      return clean({ href: linkTo(page, address) + hash, rel });
     };
     const special = /^(category|tag|author):(.+)$/.exec(target);
     if (special) {
@@ -243,12 +264,13 @@ export async function loadSite(root) {
     if (absolute.endsWith('.md')) return to(byName[absolute.replace(/^data\/pages\//, '')]?.address, target);
     if (absolute.startsWith('data/media/') && existsSync(file(absolute))) {
       images.copy(absolute.slice(11));
-      return clean({ href: relative(page.from, `media/${absolute.slice(11)}`), rel });
+      page.domain.images.add(absolute.slice(11));
+      return clean({ href: relative(page.from, `media/${absolute.slice(11)}`, page.domain), rel });
     }
     problem(`${source}: the link ${href} leads to nothing`);
     return { href };
   };
-  const people = (page, ids) => ids.map((id) => anchor({ href: relative(page.from, pathOf(authorAddress(page.l, id))) }, nameOf(id))).join(', ');
+  const people = (page, ids) => ids.map((id) => anchor({ href: linkTo(page, authorAddress(page.l, id)) }, nameOf(id))).join(', ');
   const bylineOf = (page, source) => fill(strings(page.l).byline, { authors: people(page, source.authors), date: time(page.l, source.displayPublished) });
   const reviewOf = (page, source) => source.reviewedBy && fill(strings(page.l).review, { reviewers: people(page, source.reviewedBy), date: time(page.l, source.reviewedAt) });
   const changesOf = (page, source, info) => {
@@ -337,11 +359,12 @@ export async function loadSite(root) {
   // What every page has. "at" is its logical address, "output" the file
   const frame = (at, l, output, where, more) => {
     const from = output;
-    const page = { kind: 'page', address: at, l, lang: l, from, file: output, where, images: 0, nested: [], strings: strings(l), siteName: config.name, social: [], structuredData: [], alternates: [], breadcrumb: [], custom: {}, parts: [], ...more };
-    const link = (address) => relative(from, pathOf(address));
-    page.root = from === null ? basePath : relative(from, '').replace(/^\.\/$/, '');
+    const domain = domainOf(l);
+    const page = { kind: 'page', domain, address: at, l, lang: l, from, file: output, where, images: 0, nested: [], strings: strings(l), siteName: config.name, social: [], structuredData: [], alternates: [], breadcrumb: [], custom: {}, parts: [], ...more };
+    const link = (address) => linkTo(page, address);
+    page.root = from === null ? domain.basePath : relative(from, '', domain).replace(/^\.\/$/, '');
     page.homeUrl = link(l);
-    page.feedUrl = relative(from, `${l}/feed.xml`);
+    page.feedUrl = relative(from, `${l}/feed.xml`, domain);
     page.link = (target) => {
       const [kind, id] = target.includes(':') && !target.includes('/') ? target.split(':') : [null, target];
       const address = kind === 'category' ? categoryAddress(l, id) : kind === 'tag' ? tagAddress(l, id) : kind === 'author' ? authorAddress(l, id) : byName[id.includes('/') && languages.includes(id.split('/')[0]) ? id : `${l}/${id}`]?.address;
@@ -362,7 +385,7 @@ export async function loadSite(root) {
     }
     return page;
   };
-  const summary = (page, items) => sorted(items).map((s) => ({ title: s.title, href: relative(page.from, pathOf(s.address)), date: time(page.l, s.displayPublished), abstract: s.abstract, source: s }));
+  const summary = (page, items) => sorted(items).map((s) => ({ title: s.title, href: linkTo(page, s.address), date: time(page.l, s.displayPublished), abstract: s.abstract, source: s }));
   const changed = (s) => s.changes?.[0]?.date ?? s.displayPublished;
   const result = [];
 
@@ -411,12 +434,12 @@ export async function loadSite(root) {
     if (s.address === l) page.structuredData.push(publisher(page));
     if (s.article) {
       page.terms = [
-        { label: t.categories, items: s.categories.map((c) => ({ label: categories[c].path.map((p) => categories[p].label[l]).join(' › '), href: relative(output, pathOf(categoryAddress(l, c))) })) },
-        { label: t.tags, items: (s.tags ?? []).map((g) => ({ label: tags[g].label[l], href: relative(output, pathOf(tagAddress(l, g))) })) },
+        { label: t.categories, items: s.categories.map((c) => ({ label: categories[c].path.map((p) => categories[p].label[l]).join(' › '), href: linkTo(page, categoryAddress(l, c)) })) },
+        { label: t.tags, items: (s.tags ?? []).map((g) => ({ label: tags[g].label[l], href: linkTo(page, tagAddress(l, g)) })) },
         { label: t.hashtags, items: (s.hashtags ?? []).map((h) => ({ label: `#${h}` })) },
       ].filter((group) => group.items.length);
       page.authors = s.authors.map((id) => ({
-        id, name: nameOf(id), href: relative(output, pathOf(authorAddress(l, id))), jobTitle: authors[id].jobTitle?.[l], summary: authors[id].summary?.[l],
+        id, name: nameOf(id), href: linkTo(page, authorAddress(l, id)), jobTitle: authors[id].jobTitle?.[l], summary: authors[id].summary?.[l],
         image: authors[id].image ? imageFor(page, authors[id].image, 'none', 'portrait') : undefined, custom: customOf('author', authors[id].custom, l, `data/authors/${id}.json`),
       }));
       const data = clean({
@@ -434,7 +457,7 @@ export async function loadSite(root) {
     result.push(page);
   };
   for (const s of pages) buildPage(s, fileOf(s.address));
-  if (rootPage !== 'redirect') buildPage(byName[`${primary}/index.md`], 'index.html');
+  if (rootPage !== 'redirect') for (const d of domains) buildPage(byName[`${d.primary}/index.md`], 'index.html');
 
   // --- Authors and overviews --------------------------------------------------------------------------
 
@@ -453,7 +476,7 @@ export async function loadSite(root) {
     page.profile = clean({
       jobTitle: a.jobTitle?.[l], affiliation: a.affiliation && clean({ name: a.affiliation.name, link: a.affiliation.url && external(a.affiliation.url) }),
       bio: (a.bio?.[l] ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
-      expertise: (a.expertise ?? []).map((e) => clean({ label: e.label[l], href: known.has(e.category) ? relative(page.from, pathOf(categoryAddress(l, e.category))) : undefined })),
+      expertise: (a.expertise ?? []).map((e) => clean({ label: e.label[l], href: known.has(e.category) ? linkTo(page, categoryAddress(l, e.category)) : undefined })),
       experience: a.experience?.[l],
       credentials: (a.credentials ?? []).map((c) => clean({ name: c.name[l], link: c.url && external(c.url), details: [c.issuer, c.year].filter(Boolean).join(', ') })),
       profiles: (a.profiles ?? []).map((p) => ({ label: p.label, link: external(p.url, 'me') })),
@@ -479,7 +502,7 @@ export async function loadSite(root) {
       seoTitle: `${title} – ${config.name}`, description: description ?? strings(l).overview.replace('{name}', title), canonical: urlOf(address), robots: 'index, follow', abstract: description,
     });
     page.social = social('website', title, page.description, page.canonical);
-    page.subcategories = kind === 'category' ? overviews.filter((o) => o.l === l && o.kind === 'category' && o.entry.path.at(-2) === id).map((o) => ({ label: o.entry.label[l], href: relative(page.from, pathOf(o.address)) })) : [];
+    page.subcategories = kind === 'category' ? overviews.filter((o) => o.l === l && o.kind === 'category' && o.entry.path.at(-2) === id).map((o) => ({ label: o.entry.label[l], href: linkTo(page, o.address) })) : [];
     page.articles = summary(page, items);
     page.structuredData.push(page.crumbData);
     result.push(page);
@@ -488,22 +511,23 @@ export async function loadSite(root) {
   // --- Other files ------------------------------------------------------------------------------------
 
   const redirects = [];
-  const redirect = (output, address, label) => redirects.push({ kind: 'redirect', lang: address.split('/')[0], l: address.split('/')[0], file: output, from: output, target: relative(output, pathOf(address)), canonical: urlOf(address), siteName: config.name, title: label });
-  if (rootPage === 'redirect') redirect('index.html', primary, config.languages[primary].label);
+  const redirect = (domain, output, address, label) => redirects.push({ kind: 'redirect', domain, lang: address.split('/')[0], l: address.split('/')[0], file: output, from: output, target: linkTo({ domain, from: output }, address), canonical: urlOf(address), siteName: config.name, title: label });
+  if (rootPage === 'redirect') for (const d of domains) redirect(d, 'index.html', d.primary, config.languages[d.primary].label);
   for (const rule of await json('data/redirects.json', [])) {
     if (titles.has(rule.from)) problem(`data/redirects.json: ${rule.from} is in use`);
     if (rule.to === undefined) continue;
     if (!titles.has(rule.to)) problem(`data/redirects.json: ${rule.from} leads to ${rule.to}, which does not exist`);
-    else if (settings.forwardingPages) redirect(fileOf(rule.from), rule.to, titles.get(rule.to).title);
+    else if (settings.forwardingPages) redirect(domainAt(rule.from), fileOf(rule.from), rule.to, titles.get(rule.to).title);
   }
-  const notFound = settings.errorPage ? frame(null, primary, null, 'error page', {
-    kind: 'notFound', title: strings(primary).notFound, seoTitle: `${strings(primary).notFound} – ${config.name}`, description: strings(primary).notFoundText, robots: 'noindex, follow', abstract: strings(primary).notFoundText,
-  }) : null;
-
-  if (notFound) {
+  if (settings.errorPage) {
     if (result.some((page) => page.file === settings.errorPage)) problem(`design/nocms.json: the address of the error page ${settings.errorPage} is in use`);
-    notFound.file = settings.errorPage;
-    result.push(notFound);
+    for (const { primary: l } of domains) {
+      const notFound = frame(null, l, null, 'error page', {
+        kind: 'notFound', title: strings(l).notFound, seoTitle: `${strings(l).notFound} – ${config.name}`, description: strings(l).notFoundText, robots: 'noindex, follow', abstract: strings(l).notFoundText,
+      });
+      notFound.file = settings.errorPage;
+      result.push(notFound);
+    }
   }
 
   // images of the design, such as a logo: page.image('logo.svg')
@@ -517,22 +541,24 @@ export async function loadSite(root) {
       return image;
     };
   }
-  for (const name of settings.templateImages ?? []) { if (mediaData[name]) used.add(name); else problem(`design/nocms.json: there is no image ${name} with metadata in data/media/`); }
+  for (const name of settings.templateImages ?? []) { if (mediaData[name]) { used.add(name); for (const d of domains) d.images.add(name); } else problem(`design/nocms.json: there is no image ${name} with metadata in data/media/`); }
   stop();
   await Promise.all([...used].map(async (name) => { sizes[name] = await images.get(name, mediaData[name]); }));
   for (const step of later.splice(0)) step();
   const nested = (page, parts) => { for (const part of parts) { if (part.type === 'html') part.html = part.html.replace(/<!--nocms-image-(\d+)-->/g, (_, i) => figure(page.nested[i])); if (part.parts) nested(page, part.parts); } };
   for (const page of result) nested(page, page.parts);
 
-  const files = new Map();
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
   const latest = (items) => items.map(changed).sort(newest)[0];
-  const entries = [
-    ...pages.filter((s) => listed(s)).map((s) => [urlOf(s.address), changed(s)]),
-    ...overviews.map((o) => [urlOf(o.address), latest(o.items)]), ...profiles.map((p) => [urlOf(p.address), latest([...p.wrote, ...p.reviewed])]),
+  const inside = (d) => (x) => d.languages.includes(x.l);
+  const entriesOf = (d) => [
+    ...pages.filter((s) => listed(s) && inside(d)(s)).map((s) => [urlOf(s.address), changed(s)]),
+    ...overviews.filter(inside(d)).map((o) => [urlOf(o.address), latest(o.items)]), ...profiles.filter(inside(d)).map((p) => [urlOf(p.address), latest([...p.wrote, ...p.reviewed])]),
   ].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  files.set('sitemap.xml', `${xml}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(([url, date]) => `  <url>\n    <loc>${esc(url)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ''}\n  </url>\n`).join('')}</urlset>\n`);
-  files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
+  for (const d of domains) {
+    d.files.set('sitemap.xml', `${xml}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entriesOf(d).map(([url, date]) => `  <url>\n    <loc>${esc(url)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ''}\n  </url>\n`).join('')}</urlset>\n`);
+    d.files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${d.base}/sitemap.xml\n`);
+  }
   const feedDate = (value) => {
     const [, y, m, d, clock, offset] = /^(\d{4})-(\d\d)-(\d\d)T([\d:]{8})(Z|[+-]\d\d:\d\d)$/.exec(value) ?? [];
     if (!y) { problem(`Not a valid point in time: ${value}`); return ''; }
@@ -544,8 +570,8 @@ export async function loadSite(root) {
       const terms = [...s.categories.map((c) => categories[c].label[l]), ...(s.tags ?? []).map((g) => tags[g].label[l])];
       return `    <item>\n      <title>${esc(s.title)}</title>\n      <link>${esc(urlOf(s.address))}</link>\n      <guid isPermaLink="false">${esc(s.id)}</guid>\n      <description>${esc(s.abstract)}</description>\n${terms.map((c) => `      <category>${esc(c)}</category>\n`).join('')}      <pubDate>${feedDate(s.displayPublished)}</pubDate>\n    </item>\n`;
     });
-    files.set(`${l}/feed.xml`, `${xml}<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${esc(config.name)}</title>\n    <link>${esc(urlOf(l))}</link>\n    <description>${esc(config.languages[l].description ?? '')}</description>\n    <language>${l}</language>\n    <atom:link href="${esc(`${base}/${l}/feed.xml`)}" rel="self" type="application/rss+xml"/>\n${items.join('')}  </channel>\n</rss>\n`);
+    domainOf(l).files.set(`${l}/feed.xml`, `${xml}<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${esc(config.name)}</title>\n    <link>${esc(urlOf(l))}</link>\n    <description>${esc(config.languages[l].description ?? '')}</description>\n    <language>${l}</language>\n    <atom:link href="${esc(`${domainOf(l).base}/${l}/feed.xml`)}" rel="self" type="application/rss+xml"/>\n${items.join('')}  </channel>\n</rss>\n`);
   }
   stop();
-  return { config, settings, basePath, pages: [...result, ...redirects], files, images };
+  return { config, settings, domains, pages: [...result, ...redirects], images };
 }

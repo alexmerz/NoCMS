@@ -28,6 +28,9 @@ You do not have to decide this alone. Say: "What can my hosting do with redirect
 If there already is a `.htaccess`, for example from an earlier website, Claude offers to read it. You see which redirects can be taken over, which ones have to stay in the file because NoCMS cannot store them, and
 what may no longer be needed. Nothing is taken over without your consent, and the old lines stay until you delete them. You can also ask for it later: "Which redirects are in my `.htaccess`?"
 
+For redirects from one domain to another, see [Several domains](languages.md#several-domains). `htaccess` can do them if both domains lead to the same directory. With `pages`, you set them up with the provider of the
+domain.
+
 If your provider offers something else, such as an API, say "Develop a routing module for my provider". The module then belongs to your website. How this works is described in
 [routing modules](../agent/routing/README.md).
 

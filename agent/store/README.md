@@ -58,7 +58,7 @@ Comparing and restoring build on these and are the same for all modules. The `hi
   the difference and ask.
 - Never change recorded history, except with `Purge`. A restored state is a new change.
 - `Purge` only after the user has confirmed exactly what is removed. Name copies that it does not reach.
-- Never write the history to `www-public/`, and store no passwords or access data in the website.
+- Never write the history to `www-public/` or `www-domains/`, and store no passwords or access data in the website.
 - If an operation fails, say so in the report. Never claim that something was recorded when it was not.
 
 To add a module, create its directory with a `STORE.md` that has the sections of [files](files/STORE.md), and

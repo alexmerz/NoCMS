@@ -9,6 +9,7 @@ Writes the rules into the `.htaccess` of an Apache server. It works with every b
 | `301`, `302`, `307`, `308` | yes | |
 | `410` | yes | |
 | `main address` | yes, with `mainAddress: true` | The user sets it up with the hosting |
+| `other domains` | yes, for every domain whose directory on the server has this file | The user sets up a redirect with the provider of the domain |
 
 This applies only if the server is an Apache, or compatible with it, reads `.htaccess`, and allows `mod_alias` and `mod_rewrite` there. Until the first check of the live website has shown that, say that it is
 not certain yet.
@@ -35,7 +36,8 @@ not certain yet.
    | `mainAddress` | no | `true`: `http://` and the variant with or without `www.` lead to `baseUrl`. `false`: the hosting takes care of it, or it is not wanted. Default: `true` |
 
    Before using `true`, check that `baseUrl` is delivered over HTTPS. Otherwise the website would no longer be accessible.
-4. **Offer to read an existing `.htaccess`,** see below. If the user declines, nothing in it changes, and its rules keep working next to those of NoCMS.
+4. With other domains, find out which directory each one leads to. A domain with `use` `redirect` has to lead to the directory of `baseUrl`, and needs a certificate. Otherwise, a redirect at its provider does the same.
+5. **Offer to read an existing `.htaccess`,** see below. If the user declines, nothing in it changes, and its rules keep working next to those of NoCMS.
 
 ### Read an existing file
 
@@ -72,6 +74,8 @@ Everything else in the file stays byte by byte as it is.
      names, because other domains may use directories below. `/.well-known/` is left out, because certificates are often renewed through it
    - a rule for every entry in `data/redirects.json` with its status, for exactly this address in the form `urlStyle` prescribes, and not for those below. With `directory`, it also applies without the slash at
      the end and with `index.html`
+   - with other domains, for the addresses that lead from one domain to another a redirect with status 301, see [domains.md](../../skills/create-page/references/domains.md). Only for the host names in question, and without
+     `/.well-known/`. The rules of domains with `redirect` are in the file of `baseUrl`. Every domain with `website` has a part in a file of its own, which contains only the rules whose `from` belongs to it
    - as the target of a redirect the URL of the page, for the start page of the primary language the one `rootPage` prescribes
    - conditions so that a missing Apache module does not make the website unavailable
 2. **Show** the part, or what differs from the one on the server, and ask. If the file already exists, changing it is overwriting. If rules outside of the part concern the same addresses, name them.
@@ -84,6 +88,8 @@ Everything else in the file stays byte by byte as it is.
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/htaccess.ps1 -Site <directory of the website> -Out <file>
 ```
 
+For a domain with `website`, add `-Domain <host>`.
+
 ## Verify
 
 Request the addresses without following redirects:
@@ -91,6 +97,7 @@ Request the addresses without following redirects:
 - [ ] The start page returns the status 200. If the server answers with 500, tell the user at once and suggest undoing
 - [ ] Every entry in `data/redirects.json` returns its status, and redirects name the right address, which returns the status 200
 - [ ] With `mainAddress: true`, `http://` and the other variant of `www.` lead to `baseUrl` with status 301, without a loop
+- [ ] With other domains, `/` and a deeper address of each one lead to the right place with status 301, over HTTPS without a warning. The pages of each domain with `website` return 200
 
 If a rule returns 200 with a forwarding page, the server does not read the file or does not allow the Apache module.
 

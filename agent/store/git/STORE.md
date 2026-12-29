@@ -28,7 +28,7 @@ git add -- <paths>
 git commit -F <message file> -- <paths>
 ```
 
-If `www-public/` is tracked by Git, include the files generated for this task, so that source and output fit
+If `www-public/` or `www-domains/` is tracked by Git, include the files generated for this task, so that source and output fit
 together in every commit. Otherwise leave it out. The commit time is the time of the change.
 
 ```text

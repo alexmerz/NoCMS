@@ -14,6 +14,8 @@ modules of both places and ask which one to use.
 
 `status: published` only means that content is part of the output. It becomes public with this skill, or when the user copies the files.
 
+If `data/site.json` has `domains`, read `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/domains.md` as well. Every domain with pages of its own is a target of its own, with its files from `www-domains/<host>/`.
+
 ## Steps
 
 1. **Only on request.** Deploy only if the user asks for it in this task. Wishes like "publish the article" set the status. Then ask whether it should
@@ -21,7 +23,7 @@ modules of both places and ask which one to use.
 2. **Check first.** The output must match the sources, and `check-page` must find no errors. Otherwise name them and ask.
 3. **Show what will change** on the server: new, changed and removed files, new, changed and removed rules for addresses, and the target. Ask for confirmation, unless the user has already
    agreed to exactly this.
-4. **Deploy** as the module describes. It says what has to be achieved. Check which tools are available on this computer and suitable, and install nothing unasked. Only the contents of `www-public/` leave the computer, never `data/`, `config/`, `history/` or `deploy/`.
+4. **Deploy** as the module describes. It says what has to be achieved. Check which tools are available on this computer and suitable, and install nothing unasked. Only the contents of `www-public/` and `www-domains/` leave the computer, never `data/`, `config/`, `history/` or `deploy/`.
    Exceptions are the rules the routing module puts on the server or enters at a service. The order is always: new and changed files, then the rules, and last the deletion of old files. If the rules are not part of the
    same upload, delete in a step of its own afterwards.
 5. **Verify** as both modules describe.
@@ -30,7 +32,7 @@ modules of both places and ask which one to use.
 
 ## Change the backend
 
-1. Read the section "Requirements" of both modules and explain what differs, for example `urlStyle`, `serverFiles`, or who creates the sizes of images.
+1. Read the section "Requirements" of both modules and explain what differs, for example `urlStyle`, `serverFiles`, `domains`, or who creates the sizes of images.
 2. After confirmation, sync with the store module as described in the `create-page` skill, do the setup of the new module and change `backend`.
 3. Generate the whole website with the `render` skill if any requirement differs. Files the new backend does not need, such as image sizes, are removed from
    `www-public/`.

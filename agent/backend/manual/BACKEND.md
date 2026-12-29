@@ -10,11 +10,12 @@ The user copies the website to the web server. Any server that delivers files wi
 | `errorPage` | `errorPage` in `backendSettings`, such as `404.html`, if the user knows which file the hosting delivers for unknown addresses. Otherwise `none` |
 | `images` | `output` |
 | `serverFiles` | `user` |
+| `domains` | `user` |
 
 ## Setup
 
 Nothing. Tell the user that the contents of `www-public/`, not the directory itself, belong at the address in `baseUrl`, and that the server
-should use HTTPS.
+should use HTTPS. With several domains, the contents of `www-domains/<host>/` belong to the directory of this domain. If the hosting cannot give it a directory of its own, `website` does not work there.
 
 ## Deploy
 

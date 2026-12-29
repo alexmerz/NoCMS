@@ -1,6 +1,6 @@
 // Sizes of images, as described in IMAGES.md of the render modules
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -11,7 +11,7 @@ const LIMIT = 1600;
 // Returns { file, width, height, versions: [{ file or url, width }] } and registers the files for the output
 export class Images {
   constructor(source, cache, settings) {
-    Object.assign(this, { source, cache, settings, done: new Map(), files: new Map() });
+    Object.assign(this, { source, cache, settings, done: new Map(), files: new Map(), names: new Map() });
   }
 
   get(name, meta) {
@@ -19,7 +19,9 @@ export class Images {
     return this.done.get(name);
   }
 
-  copy(name) { this.files.set(name, path.join(this.source, name)); }
+  add(name, file, source) { this.files.set(file, source); this.names.set(file, name); }
+
+  copy(name) { this.add(name, name, path.join(this.source, name)); }
 
   async create(name, meta) {
     const source = path.join(this.source, name);
@@ -64,7 +66,7 @@ export class Images {
       const large = await make(LIMIT);
       main = { file: large.file, width: large.width, height: large.height, versions: [] };
       bytes = large.bytes;
-      this.files.set(large.file, large.path);
+      this.add(name, large.file, large.path);
     } else this.copy(name);
     const versions = [];
     for (const width of WIDTHS.slice(0, 3).reverse()) {
@@ -72,15 +74,13 @@ export class Images {
       const version = await make(width);
       if (version.bytes >= bytes) continue;
       bytes = version.bytes;
-      this.files.set(version.file, version.path);
+      this.add(name, version.file, version.path);
       versions.unshift({ file: version.file, width: version.width });
     }
     if (versions.length) versions.push({ file: main.file, width: main.width });
     return { ...main, versions };
   }
 
-  async write(directory) {
-    if (this.files.size) await mkdir(directory, { recursive: true });
-    for (const [name, source] of this.files) await copyFile(source, path.join(directory, name));
-  }
+  // The files made from these images
+  of(names) { return [...this.files].filter(([file]) => names.has(this.names.get(file))); }
 }
