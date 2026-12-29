@@ -21,6 +21,7 @@ rule wins in a conflict.
    | A guideline for writing, generating or checking | Rule in `config/rules.md` |
    | Dates with or without the time | `showTime` in `data/site.json`, then generate the whole website again |
    | Titles, descriptions or credits of images visible or hidden by default | `imageInfo` in `data/site.json`, then generate the whole website again |
+   | One image, such as a logo, as the preview of all shared pages | `defaultImage` in `data/site.json`, then generate the whole website again |
    | The date, number or list of public changes visible by default | `changeInfo` in `data/site.json`, then generate the whole website again |
    | Links to other websites in a new tab or in the same one | `externalLinksNewTab` in `data/site.json`, then generate the whole website again. For links in `design/`, change the templates |
    | Another place for the history, such as Git | `store`, with the `history` skill |

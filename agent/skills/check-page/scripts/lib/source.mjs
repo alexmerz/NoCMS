@@ -74,6 +74,19 @@ export function checkSource(site, { report, note, left }) {
     if (bad.length) report('image-info', where, `${field} contains "${bad.join(', ')}"`);
   };
   if (config.imageInfo !== undefined) showValues(config.imageInfo, S, '"imageInfo"');
+  const largeImage = (name, where, what) => {
+    const size = imageSize(site.file('data/media', name));
+    if (!size) report('lead-image', where, `${what} must be a JPEG, PNG or WebP file: ${name}`);
+    else if (size.width < 1200 || size.height < 800) report('lead-image', where, `${what} has ${size.width} × ${size.height} pixels, needed are 1200 × 800: ${name}`);
+  };
+  if (config.defaultImage !== undefined) {
+    if (!site.mediaFiles.includes(config.defaultImage)) report('links', S, `the image of "defaultImage" does not exist: ${config.defaultImage}`);
+    else {
+      largeImage(config.defaultImage, S, '"defaultImage"');
+      if (!site.media[config.defaultImage]) report('image-metadata', S, `the image ${config.defaultImage} has no metadata file`);
+      else for (const l of site.languages) if (typeof site.media[config.defaultImage].alt?.[l] !== 'string') report('image-metadata', `data/media/${config.defaultImage}.json`, `"alt" in the language ${l} is missing, used as "defaultImage"`);
+    }
+  }
 
   const stringsFile = ['assets/strings.json', 'assets/design/nocms/strings.json'].map((f) => path.join(site.plugin, 'render', config.render ?? '?', f)).find(existsSync);
   const strings = stringsFile ? Object.keys(JSON.parse(readText(stringsFile))) : [];
@@ -208,12 +221,8 @@ export function checkSource(site, { report, note, left }) {
     if (meta.leadImageShow !== undefined) showValues(meta.leadImageShow, where, '"leadImageShow"');
     const use = (name) => { const image = site.media[name]; if (!image) { report('image-metadata', where, `the image ${name} has no metadata file`); return; } for (const k of ['alt', 'title', 'description']) if ((k === 'alt' || image[k]) && typeof image[k]?.[p.l] !== 'string') report('image-metadata', `data/media/${name}.json`, `"${k}" in the language ${p.l} is missing, used in ${where}`); };
     if (meta.leadImage && site.mediaFiles.includes(meta.leadImage)) use(meta.leadImage);
-    if (!isBlock && meta.leadImage && site.mediaFiles.includes(meta.leadImage)) {
-      const size = imageSize(site.file('data/media', meta.leadImage));
-      if (!size) report('lead-image', where, `the lead image must be a JPEG, PNG or WebP file: ${meta.leadImage}`);
-      else if (size.width < 1200 || size.height < 800) report('lead-image', where, `the lead image has ${size.width} × ${size.height} pixels, needed are 1200 × 800: ${meta.leadImage}`);
-    }
-    if (p.article && p.live && !meta.leadImage) note('lead-image', where, 'the article has no lead image');
+    if (!isBlock && meta.leadImage && site.mediaFiles.includes(meta.leadImage)) largeImage(meta.leadImage, where, 'the lead image');
+    if (p.article && p.live && !meta.leadImage && !config.defaultImage) note('lead-image', where, 'the article has no lead image');
     const resolve = (target) => path.posix.normalize(path.posix.join(path.posix.dirname(where), safeDecode(target)));
     for (const image of p.md.images) {
       const target = resolve(image.target);

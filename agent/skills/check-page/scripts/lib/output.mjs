@@ -42,6 +42,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
       trail: p.article ? [home(p.l), ...(site.categories[p.primaryCategory]?.path ?? []).map((c) => crumb(p.l, c)), { name: p.title, url: site.urlOf(p.address) }] : null,
       data: p.article ? ['Article', 'BreadcrumbList'] : p.address === p.l ? [config.publisher?.type === 'person' ? 'Person' : 'Organization'] : [],
     };
+    if (!p.article && (p.leadImage || config.defaultImage)) page.data.push('WebPage');
     expected.set(site.fileOf(p.address), page);
     if (p.address === domain.primary && site.rootPage !== 'redirect') expected.set('index.html', page);
   }
@@ -50,7 +51,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const description = o.entry.description?.[o.l] ?? config.languages[o.l].strings?.overview?.replace('{name}', title);
     expected.set(site.fileOf(o.address), {
       kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.items, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: site.urlOf(o.address), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
-      variants: Object.fromEntries(site.overviews.filter((x) => x.kind === o.kind && x.id === o.id).map((x) => [x.l, x.address])), data: ['BreadcrumbList'],
+      variants: Object.fromEntries(site.overviews.filter((x) => x.kind === o.kind && x.id === o.id).map((x) => [x.l, x.address])), data: [...(config.defaultImage ? ['CollectionPage'] : []), 'BreadcrumbList'],
       trail: [home(o.l), ...(o.kind === 'category' ? o.entry.path.slice(0, -1).map((c) => crumb(o.l, c)) : []), { name: title, url: site.urlOf(o.address) }],
     });
   }
@@ -193,14 +194,15 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const organization = (name, url) => name && clean({ '@type': 'Organization', name, url });
   const structured = {
     Article: (page, s, cited) => clean({
-      headline: s.title, description: s.abstract, inLanguage: page.l, image: s.leadImage && ['image'], datePublished: s.displayPublished, author: (s.authors ?? []).map((id) => reference(page.l, id)), publisher: publisher(page.l),
+      headline: s.title, description: s.abstract, inLanguage: page.l, image: (s.leadImage || config.defaultImage) && ['image'], datePublished: s.displayPublished, author: (s.authors ?? []).map((id) => reference(page.l, id)), publisher: publisher(page.l),
       mainEntityOfPage: clean({ '@type': 'WebPage', '@id': page.canonical, reviewedBy: (s.reviewedBy ?? []).map((id) => reference(page.l, id)), lastReviewed: s.reviewedAt }),
       citation: [...new Map(cited.map((c) => [c.url ?? c.title, c])).values()].map((c) => clean({ '@type': 'CreativeWork', name: c.title, url: c.url, author: c.author?.split(',').map((n) => ({ '@type': 'Person', name: n.trim() })), publisher: organization(c.publisher) })),
     }),
+    page: (page) => clean({ name: page.title, description: page.description, url: page.canonical, inLanguage: page.l, primaryImageOfPage: { '@type': 'ImageObject', url: 'image' } }),
     ProfilePage: (page, id) => {
       const [a, l] = [site.authors[id], page.l];
       const person = a.type === 'person';
-      return { url: page.canonical, inLanguage: l, mainEntity: clean({
+      return { url: page.canonical, inLanguage: l, ...(config.defaultImage && !a.image && { primaryImageOfPage: { '@type': 'ImageObject', url: 'image' } }), mainEntity: clean({
         ...reference(l, id), description: a.summary?.[l], image: a.image && 'image', sameAs: (a.profiles ?? []).map((p) => p.url), knowsAbout: (a.expertise ?? []).map((e) => e.label?.[l]), worksFor: person ? organization(a.affiliation?.name, a.affiliation?.url) : undefined,
         hasCredential: person ? (a.credentials ?? []).map((c) => clean({ '@type': 'EducationalOccupationalCredential', name: c.name?.[l], url: c.url, recognizedBy: organization(c.issuer) })) : undefined,
       }) };
@@ -208,7 +210,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   };
   // The first difference as [path, is, should]
   const difference = (is, should, at = '') => {
-    if (/(^|\.)(image|logo)(\.0)?$/.test(at) && typeof is === 'string') return should === 'image' && /^https?:\/\//.test(is) ? null : [at, is, should ?? 'nothing'];
+    if (/(^|\.)(image|logo|primaryImageOfPage\.url)(\.0)?$/.test(at) && typeof is === 'string') return should === 'image' && /^https?:\/\//.test(is) ? null : [at, is, should ?? 'nothing'];
     if (is === null || should === null || typeof is !== 'object' || typeof should !== 'object') return is === should ? null : [at, is, should];
     for (const k of new Set([...Object.keys(should), ...Object.keys(is)])) { const d = difference(is[k], should[k], at ? `${at}.${k}` : k); if (d) return d; }
     return null;
@@ -268,6 +270,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     }
 
     if (page.kind === 'author') compare(where, data, 'ProfilePage', structured.ProfilePage(page, page.id));
+    for (const type of ['WebPage', 'CollectionPage']) if (page.data.includes(type)) compare(where, data, type, structured.page(page));
     if (s && page.data[0] === kindOf(config.publisher)) { const { '@type': _, ...should } = publisher(l); compare(where, data, page.data[0], should); }
 
     // listed articles
@@ -311,14 +314,15 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
         if (size && `${size.width}w` !== width) report('output-images', where, `${address} is ${size.width} pixels wide, not ${width}`);
       }
     });
-    if (!s) continue;
-
-    if (s.leadImage) {
+    const common = !(s?.leadImage || (page.kind === 'author' && site.authors[page.id]?.image)) && config.defaultImage; // the page has no image of its own
+    if (s?.leadImage || common) {
       const image = meta(doc, 'og:image');
       const file = image && host(image) === host(base) && /^https?:/.test(image) ? toFile(new URL(image)) : null;
       if (!/^https?:\/\//.test(image ?? '')) report('output-og-image', where, `"og:image" must be a full address: ${image ?? 'missing'}`);
       else if (site.requirement.images !== 'url' && host(image) === host(base) && !files.has(file)) report('output-og-image', where, `the file of "og:image" does not exist: ${image}`);
+      else if (common && !decodeURI(image).includes(common.replace(/\.\w+$/, ''))) report('output-og-image', where, `"og:image" must be the "defaultImage" ${common}: ${image}`);
     }
+    if (!s) continue;
 
     // changes, article data
     const newestChange = s.changes?.[0]?.date;

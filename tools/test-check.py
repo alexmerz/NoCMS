@@ -5,7 +5,7 @@
    So has a copy of it with German at a domain of its own.
 3. For every id, mistakes are built into a copy of example.com, and the program has to find each of them.
 """
-import json, os, posixpath, re, shutil, struct, subprocess, sys, tempfile, zlib
+import html, json, os, posixpath, re, shutil, struct, subprocess, sys, tempfile, zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin
@@ -131,6 +131,7 @@ CASES = [
     ('editors', key('config/editors.json', 'jane/author', 'john')), ('editors', key('config/editors.json', 'jane/email', 'x')), ('editors', many(key('config/editors.json', 'jane/responsibility', 'Everything about recipes'), sub(ABO, '</main>', '<p>Everything about recipes</p></main>'))),
     ('recheck', sub(EN, 'recheck: P6M', 'recheck: soon')), ('recheck', sub(EN, 'recheckFrom: 2026-12-25T15:04:03+01:00\n', '')), ('recheck', sub(EN, 'recheck: P6M\n', '')), ('change-info', key(SITE, 'changeInfo', 'all')), ('change-info', sub(EN, 'changeInfo: list', 'changeInfo: all')),
     ('external-links-setting', key(SITE, 'externalLinksNewTab', 'yes')), ('author-pages-setting', key(SITE, 'authorPages', 'no')), ('lead-image', many(png('data/media/pages.png', 1000, 500), key('data/media/pages.png.json', 'width', 1000), key('data/media/pages.png.json', 'height', 500))), ('lead-image', sub(EN, 'leadImage: pages.png', 'leadImage: workflow.svg')),
+    ('links', key(SITE, 'defaultImage', 'missing.png')), ('lead-image', key(SITE, 'defaultImage', 'logo.svg')), ('image-metadata', many(key(SITE, 'defaultImage', 'pages.png'), key('data/media/pages.png.json', 'alt/de'), sub(DE, 'leadImage: pages.png\n', ''))), ('output-og-image', key(SITE, 'defaultImage', 'pages.png')),
     ('duplicate-titles', sub(ABOUT, 'title: "About this website"', 'title: "How a page is made"')), ('image-metadata', remove('data/media/workflow.svg.json')), ('image-metadata', key('data/media/pages.png.json', 'width', 1300)), ('image-metadata', key('data/media/pages.png.json', 'alt/de')), ('image-metadata', key('data/media/pages.png.json', 'license')),
     ('image-info', key(SITE, 'imageInfo', ['caption'])), ('image-info', sub(EN, '{show=all}', '{show=caption}')), ('image-info', sub(EN, 'leadImageShow: [credit]', 'leadImageShow: [all, credit]')),
     ('variant-groups', sub(ABOUT, 'variantGroup: 20261224-2', 'variantGroup: 20261224-9')), ('variant-synchronized', sub(ABOUT, 'synchronized: true\n', '')), ('variant-synchronized', sub(ABOUT, 'synchronized: true', 'synchronized: false')), ('variant-values', sub(EN, 'tags: [html, markdown]', 'tags: [html]')), ('variant-values', sub(EN, 'date: 2026-12-25T14:10:44', 'date: 2026-12-25T14:10:45')),
@@ -194,6 +195,21 @@ def guide(site):  # the article ART gets a layout of its own, without the boxes 
     without = re.sub(r'\s*<section class="authors">[\s\S]*?</section>', '', page)
     assert page != without
     (site / ART).write_text(without, 'utf8', newline='\n')
+    key(SITE, 'defaultImage', 'pages.png')(site)  # all pages without an image of their own name it
+    image = 'https://example.com/media/pages.png'
+    for f in (site / W).rglob('*.html'):
+        text = f.read_text('utf8')
+        if 'og:image' in text or 'og:url' not in text: continue
+        og = lambda name: html.unescape(re.search(f'property="og:{name}" content="([^"]*)"', text)[1])
+        main = {'primaryImageOfPage': {'@type': 'ImageObject', 'url': image}}
+        found = re.findall(r'"@type": ?"(Article|ProfilePage|BreadcrumbList)"', text)
+        add = lambda type, more: re.sub(rf'("@type": ?"{type}",)', lambda m: m[1] + json.dumps(more)[1:-1] + ',', text, count=1)
+        if 'Article' in found: text = add('Article', {'image': [image]})
+        elif 'ProfilePage' in found: text = add('ProfilePage', main)
+        else:
+            data = {'@context': 'https://schema.org', '@type': 'CollectionPage' if found else 'WebPage', 'name': og('title'), 'description': og('description'), 'url': og('url'), 'inLanguage': re.search('<html lang="([^"]*)"', text)[1], **main}
+            text = text.replace('</head>', f'  <script type="application/ld+json">{json.dumps(data)}</script>\n</head>', 1)
+        f.write_text(re.sub(r'(<meta property="og:url".*>)', lambda m: f'{m[1]}\n  <meta property="og:image" content="{image}">', text), 'utf8', newline='\n')
 
 
 def elements(*names): return key(LAY, 'layouts/guide/elements', list(names))
@@ -210,6 +226,8 @@ LAYOUT_CASES = [
     ('output-byline', sub(ART, 'Jane Doe', 'Jane Roe')),
     ('layouts', overview(order='random')), ('layouts', overview(order=['20261224-99'])), ('layouts', overview(order=[])), ('layouts', overview(elements=['abstract'])), ('layouts', overview(elements=['title', 'byline'])), ('layouts', overview(when={'category': 'wob'})),
     ('layouts', overview(when={'type': 'article'})), ('layouts', key(LAY, 'overviews', [{'when': {'tag': 'html'}}])), ('layouts', write(LAY, {'default': 'standard', 'overviews': [WEB]})),
+    ('output-og-image', sub(LIST, 'media/pages.png', 'media/workflow.svg')), ('output-og-image', sub(ABO, 'content="https://example.com/media/pages.png"', 'content=""')),
+    ('output-structured-data', sub(LIST, '"CollectionPage"', '"WebPage"')), ('output-structured-data', sub(ABO, '"primaryImageOfPage"', '"image"')),
     ('layout-choice', key(LAY, 'overviews', [WEB, {**WEB, 'when': {'language': 'en'}, 'order': 'date'}])),
     ('output-layout', overview(elements=['title', 'abstract'])), ('output-layout', overview(elements=['title', 'published'])), ('output-layout', overview(order=['20261224-6'])), ('output-layout', sub(W + 'de/web/index.html', '<time', '<span')),
 ]

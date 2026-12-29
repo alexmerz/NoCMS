@@ -18,6 +18,15 @@ contains text in one language, use a separate image for other languages.
 
 Never guess the credit or license. If they are unknown, ask and leave the image out for now.
 
+## One image for the whole website
+
+`defaultImage` in `data/site.json` names an image that social networks and chats show when somebody shares a page without a `leadImage`, including overview pages and author pages without a portrait. A logo with the name of the website is
+enough. It is not visible on the pages themselves. The structured data names it as well: as the image of an article or as the main image of any other page. The `leadImage` of a page always comes first.
+
+It has to meet the same conditions as a lead image: at least 1200 × 800 pixels, JPEG, PNG or WebP. Its `alt` needs a text in every language. Networks cut off the top and bottom, so keep everything important in the middle 600 pixels of the height.
+
+Google prefers an image that represents the page over a logo or an image with text. For an article that should do well in search results, suggest a lead image of its own, once.
+
 ## Showing the metadata
 
 For every use of an image, it is decided which of `title`, `description` and `credit` are visible. What is

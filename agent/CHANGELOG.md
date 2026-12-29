@@ -5,6 +5,14 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.12.0
+
+- One image for the whole website: `defaultImage` in `data/site.json` names an image, such as a logo, that social networks and chats show for every shared page without an image of its own. This includes overview pages, which had none so far. It is
+  not visible on the pages. The structured data names it too, as `image` of articles and as `primaryImageOfPage` of all other pages. Both render modules follow it, and the check program checks it. With it, articles without a lead image are no longer a note.
+
+**Websites:** pages of the type `page` with a `leadImage` now get a `WebPage` in the structured data, so generate the website again. Nothing else changes without `defaultImage`. Offer it once, in one sentence, if pages have no image. With Astro, `design/nocms/` is replaced as usual. If a template of the website already adds such an image, or pages have a `leadImage`
+only for this purpose, offer to replace this with `defaultImage`.
+
 ## 0.11.0
 
 - The overview pages of categories and tags can be changed: `overviews` in `config/layouts.json` says which ones show no dates or no abstracts, and in which order the articles are: by date, by title, as in the main navigation, or in an order the

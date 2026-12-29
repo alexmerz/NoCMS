@@ -376,6 +376,18 @@ export async function loadSite(root) {
     later.push(() => page.social.splice(at, 1, property('og:image', image.url), property('og:image:width', image.width), property('og:image:height', image.height), property('og:image:alt', image.alt), ...(card ? [{ name: 'twitter:card', content: 'summary_large_image' }] : [])));
   };
 
+  // The default image for pages without one of their own. Only for previews and in the structured data, never visible
+  const { defaultImage } = config;
+  if (defaultImage && !mediaData[defaultImage]) problem(`data/site.json: "defaultImage": there is no image ${defaultImage} with metadata in data/media/`);
+  const fallback = (page) => {
+    if (!defaultImage || !mediaData[defaultImage]) return undefined;
+    const image = imageFor(page, defaultImage, 'none', 'template');
+    socialImage(page, image, true);
+    return image;
+  };
+  const mainImage = (image) => { const object = { '@type': 'ImageObject', url: '' }; later.push(() => { object.url = image.url; }); return object; };
+  const pageData = (page, type, image) => clean({ '@type': type, name: page.title, description: page.description, url: page.canonical, inLanguage: page.l, primaryImageOfPage: mainImage(image) });
+
   // What every page has. "at" is its logical address, "output" the file
   const frame = (at, l, output, where, more) => {
     const from = output;
@@ -456,11 +468,12 @@ export async function loadSite(root) {
     const info = s.changeInfo ?? config.changeInfo ?? 'date';
     Object.assign(page, changesOf(page, s, info === 'list' && !shows('changes') ? 'count' : info)); // no link to a list that is not there
     if (!shows('updated')) delete page.updated;
-    const lead = s.leadImage && imageFor(page, s.leadImage, s.leadImageShow, shows('leadImage') ? 'content' : 'template');
-    if (lead) {
-      if (shows('leadImage')) page.leadImage = lead;
-      socialImage(page, lead, true);
+    const own = s.leadImage && imageFor(page, s.leadImage, s.leadImageShow, shows('leadImage') ? 'content' : 'template');
+    if (own) {
+      if (shows('leadImage')) page.leadImage = own;
+      socialImage(page, own, true);
     }
+    const lead = own || fallback(page);
     const cited = [...(s.sources ?? [])];
     page.parts = contentOf(page, s.body, s.source, cited, {});
     const seen = new Set();
@@ -469,6 +482,7 @@ export async function loadSite(root) {
       title: c.title, link: c.url && external(c.url), details: [c.author, c.publisher, c.year].filter(Boolean).map((x) => esc(x)).concat(c.accessed ? [fill(t.accessed, { date: time(l, c.accessed) })] : []).join(', '),
     }));
     if (s.address === l) page.structuredData.push(publisher(page));
+    if (!s.article && lead) page.structuredData.push(pageData(page, 'WebPage', lead));
     if (s.article) {
       page.terms = [
         shows('categories') && { label: t.categories, items: s.categories.map((c) => ({ label: categories[c].path.map((p) => categories[p].label[l]).join(' › '), href: linkTo(page, categoryAddress(l, c)) })) },
@@ -512,7 +526,8 @@ export async function loadSite(root) {
     });
     page.custom = customOf('author', a.custom, l, page.where);
     page.social = social('profile', page.title, text, page.canonical);
-    if (a.image) { page.leadImage = imageFor(page, a.image, undefined, 'content'); socialImage(page, page.leadImage, false); }
+    let common;
+    if (a.image) { page.leadImage = imageFor(page, a.image, undefined, 'content'); socialImage(page, page.leadImage, false); } else common = fallback(page);
     const known = new Set(overviews.filter((o) => o.l === l && o.kind === 'category').map((o) => o.id));
     page.profile = clean({
       jobTitle: a.jobTitle?.[l], affiliation: a.affiliation && clean({ name: a.affiliation.name, link: a.affiliation.url && external(a.affiliation.url) }),
@@ -531,7 +546,7 @@ export async function loadSite(root) {
       hasCredential: person ? (a.credentials ?? []).map((c) => clean({ '@type': 'EducationalOccupationalCredential', name: c.name[l], url: c.url, recognizedBy: c.issuer && { '@type': 'Organization', name: c.issuer } })) : undefined,
     });
     if (page.leadImage) later.push(() => { entity.image = page.leadImage.url; });
-    page.structuredData.push({ '@type': 'ProfilePage', url: page.canonical, inLanguage: l, mainEntity: entity }, page.crumbData);
+    page.structuredData.push(clean({ '@type': 'ProfilePage', url: page.canonical, inLanguage: l, primaryImageOfPage: common && mainImage(common), mainEntity: entity }), page.crumbData);
     result.push(page);
   }
   for (const { l, kind, id, entry, items, address } of overviews) {
@@ -543,6 +558,8 @@ export async function loadSite(root) {
       seoTitle: `${title} – ${config.name}`, description: description ?? strings(l).overview.replace('{name}', title), canonical: urlOf(address), robots: 'index, follow', abstract: description,
     });
     page.social = social('website', title, page.description, page.canonical);
+    const common = fallback(page);
+    if (common) page.structuredData.push(pageData(page, 'CollectionPage', common));
     page.subcategories = kind === 'category' ? overviews.filter((o) => o.l === l && o.kind === 'category' && o.entry.path.at(-2) === id).map((o) => ({ label: o.entry.label[l], href: linkTo(page, o.address) })) : [];
     const own = overviewOf(layoutFile, { kind, id, language: l }, (c) => categories[c].path);
     if (own.problem) { problem(`config/layouts.json: it is not clear what the overview of the ${kind} "${id}" (${l}) shows, ${own.problem}`); continue; }
