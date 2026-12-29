@@ -75,6 +75,10 @@ another language for the first time, translate them.
 An author has a page in every language in which at least one published article names them in `authors` or
 `reviewedBy`. The address is `<language>/<authorPath>/<slug>`, see [addresses.md](addresses.md).
 
+With `authorPages` set to `false` in `data/site.json`, no author has a page. Articles still name their authors and show the `summary`, but without a link, and the
+structured data refers to their `profiles` instead. Links to `author:<id>` and navigation entries with `author` are not possible then. This fits if the publisher is the only
+author. `aboutPage` can introduce them. If author pages were already online, their addresses need rules, see "Removing addresses" in [addresses.md](addresses.md).
+
 ## Publisher
 
 `publisher` in `data/site.json` says who is responsible for the website:

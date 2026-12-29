@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "routingSettings of the module htaccess",
+  "description": "Described in agent/routing/htaccess/ROUTING.md",
+  "type": "object",
+  "properties": {
+    "mainAddress": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

@@ -13,7 +13,7 @@ config/backend/<name>/
 
 1. **Clarify** with the user: which server or service, how files get there, which tools are available on the computer, and whether there is a harmless target for
    trying it out, such as a test directory or a subdomain. Look up how the service works instead of guessing.
-2. **Name** the module after the technology, not after the website or the company: `sftp`, not `my-shop`. Do not use the name of a module of the plugin.
+2. **Name** the module after the technology, not after the website or the company: `sftp`, not `my-shop`. Do not use the name of a module of the plugin, unless you correct that one, see below.
 3. **Write `BACKEND.md`** with all sections and values described below, and follow the rules in [README.md](README.md). What differs between websites, such as host, path or user name, goes to
    `backendSettings` in `data/site.json`. The module describes every setting and uses the placeholder values `example.com`, `/path/to/website` and `USER`. Secrets are nowhere in the website.
    Describe what has to be achieved and what a tool must be able to do, not one particular tool. Which one is used is decided on the computer of each user. Commands are examples for a tool that is
@@ -38,6 +38,11 @@ solution within the module, if there is one.
 | Wishes for the plugin | File or rule, what is missing, and a suggestion |
 
 No secrets, server names or user names here either.
+
+### Correct a module of the plugin
+
+If a module of the plugin has a mistake that shows up in a website, copy it to `config/backend/<name>/` under the same name, correct it there and keep `NOTES.md`. The copy applies instead of the original. It returns to the plugin in the same way as a new
+module, see below, by comparing both versions.
 
 ## Sections of a `BACKEND.md`
 
@@ -98,6 +103,7 @@ In the repository of the plugin, on request of the user, who names the directory
    render modules have to follow it. Decide on every wish from the notes, and name the ones you do not take over.
 4. **Copy** `BACKEND.md` and `scripts/` to `agent/backend/<name>/`, without `NOTES.md`, and add the module to the tables in [README.md](README.md) and in the README of the repository. Everything else about it is only in its directory: the skills name at most the default module.
 5. **Test** with a copy of the website, without `config/backend/<name>/`, and with a harmless target. Say what you could not test.
-6. **Changelog:** name the module, renamed settings, and under "Websites" that the local copy can be removed.
+6. **Schemas:** if the module has settings or keeps files of its own, add `schemas/settings.schema.json` and one for each file, see [schemas](../schemas/README.md), and the table of its settings to `tools/test-schemas.mjs`.
+7. **Changelog:** name the module, renamed settings, and under "Websites" that the local copy can be removed.
 
 After the update of the plugin, the `setup` skill removes the local copy in the website.

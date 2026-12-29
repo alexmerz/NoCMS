@@ -42,6 +42,7 @@ Rules for modules:
 - Describe how fields from `config/fields.json` are output.
 - Generate only pages with `status: published`.
 - Use the template named by `template` in a page. If it does not exist, stop and say so.
+- Header, navigation, footer and page width are the same on all pages, also with a `template`, see "One frame for all pages" in the [render skill](../skills/render/SKILL.md).
 - If `errorPage` in the section "Requirements" of the backend module names a file, generate a page for unknown addresses there.
 - If a module needs programs, its `RENDER.md` has a section "What it needs" that says how to find out what is missing and what to tell the user.
 - The top level `/` has the content of the start page in the primary language, as described under "The top level" in [addresses.md](../skills/create-page/references/addresses.md). It only forwards if `rootPage`

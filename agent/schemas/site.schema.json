@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings of the website: data/site.json",
+  "description": "Described in agent/skills/create-page/references/site-settings.md. The settings of the modules have schemas of their own, in the directory of the module",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseUrl": {
+      "type": "string",
+      "pattern": "^https?://[^/\\s]+(/[^/\\s]+)*$"
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "$ref": "common.schema.json#/$defs/domain"
+          },
+          "use": {
+            "enum": [
+              "redirect",
+              "website"
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "use"
+        ],
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "url": true,
+              "use": {
+                "const": "redirect"
+              },
+              "to": {
+                "$ref": "common.schema.json#/$defs/address"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "url": true,
+              "use": {
+                "const": "website"
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/language"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "languages"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "pluginVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "render": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "store": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "backend": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "backendSettings": {
+      "type": "object"
+    },
+    "routing": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "routingSettings": {
+      "type": "object"
+    },
+    "routingNotices": {
+      "enum": [
+        "always",
+        "once"
+      ]
+    },
+    "urlStyle": {
+      "enum": [
+        "directory",
+        "file"
+      ]
+    },
+    "timeZone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "showTime": {
+      "type": "boolean"
+    },
+    "imageInfo": {
+      "$ref": "common.schema.json#/$defs/show"
+    },
+    "changeInfo": {
+      "enum": [
+        "none",
+        "date",
+        "count",
+        "list"
+      ]
+    },
+    "externalLinksNewTab": {
+      "type": "boolean"
+    },
+    "authorPages": {
+      "type": "boolean"
+    },
+    "defaultLanguage": {
+      "$ref": "common.schema.json#/$defs/language"
+    },
+    "rootPage": {
+      "enum": [
+        "primary",
+        "copy",
+        "redirect"
+      ]
+    },
+    "defaultCategory": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "publisher": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "organization",
+            "person"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logo": {
+          "$ref": "common.schema.json#/$defs/mediaFile"
+        },
+        "profiles": {
+          "$ref": "common.schema.json#/$defs/profiles"
+        }
+      },
+      "required": [
+        "type",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "languages": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/language"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "navigation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "page": {
+                  "type": "string",
+                  "pattern": "\\.md$"
+                },
+                "category": {
+                  "$ref": "common.schema.json#/$defs/slug"
+                },
+                "tag": {
+                  "$ref": "common.schema.json#/$defs/slug"
+                },
+                "author": {
+                  "$ref": "common.schema.json#/$defs/slug"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false,
+              "oneOf": [
+                {
+                  "required": [
+                    "page"
+                  ]
+                },
+                {
+                  "required": [
+                    "category"
+                  ]
+                },
+                {
+                  "required": [
+                    "tag"
+                  ]
+                },
+                {
+                  "required": [
+                    "author"
+                  ]
+                }
+              ]
+            }
+          },
+          "tagPath": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "authorPath": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "aboutPage": {
+            "type": "string",
+            "pattern": "\\.md$"
+          },
+          "strings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "description",
+          "navigation",
+          "tagPath",
+          "authorPath",
+          "strings"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "name",
+    "baseUrl",
+    "render",
+    "store",
+    "backend",
+    "urlStyle",
+    "timeZone",
+    "defaultLanguage",
+    "defaultCategory",
+    "publisher",
+    "languages"
+  ],
+  "additionalProperties": false
+}

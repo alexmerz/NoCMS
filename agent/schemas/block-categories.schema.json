@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Categories of blocks: data/block-categories.json",
+  "description": "Described in agent/skills/blocks/references/block-format.md",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/slug"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "$ref": "common.schema.json#/$defs/texts"
+      },
+      "description": {
+        "$ref": "common.schema.json#/$defs/texts"
+      }
+    },
+    "required": [
+      "label"
+    ],
+    "additionalProperties": false
+  }
+}

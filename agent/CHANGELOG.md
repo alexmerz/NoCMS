@@ -5,6 +5,24 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.9.0
+
+- New backend module `gcp-simple-firebase`: uploads the website to Firebase Hosting in the Google Cloud, with a plan beforehand, a preview if wanted, and the way back to an earlier release. The domain stays with its provider. During
+  the setup, the user chooses the plan: Spark is free and switches the website off above its limits, Blaze charges for what exceeds them.
+- New routing module `firebase` for it. Firebase knows only the redirects 301 and 302, so 308 becomes 301 and 307 becomes 302. The status 410 is possible with Blaze through a small service, otherwise removed pages answer with 404. The
+  setup says so.
+- Both modules follow the documentation of Firebase and have not been tried out with a real project yet. `TESTING.md` of the backend module names the open tests, and how the results get back into the plugin.
+- The new setting `authorPages` in `data/site.json` turns off the pages of authors. Articles still name them, without a link.
+- Header, navigation, footer and the width of the page are now expressly the same on all pages, with every render module. Templates of their own only change the content in between, unless the user wants something else. The check
+  looks at it.
+- The files Astro creates in `design/.astro/` are ignored by Git.
+- JSON Schemas for all data formats in `agent/schemas/`, for editors, programs and other agents. Modules have theirs in their own directory. A test keeps them in line with the descriptions.
+- Every check of an article includes its quality as Google describes it: own contribution, experience, completeness, trust. The result is an assessment with at most three suggestions. It never prevents publishing.
+- A routing module can state that a kind of rule depends on a setting. The check program then mentions affected rules if the setting is missing.
+
+**Websites:** with Astro, `design/nocms/` is replaced as usual. Add `.astro/` to `design/.gitignore`. To use `authorPages`, take over the condition for `author.href` from `article.astro`. The first check may find
+pages whose header, footer or width differ from the others.
+
 ## 0.8.0
 
 - A website can have several domains, in the new setting `domains`. Either another domain leads to the website, for example `example.de` to the German pages at `example.com`, or one or more languages are at a domain of their

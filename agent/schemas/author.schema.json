@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Author: data/authors/<id>.json",
+  "description": "Described in agent/skills/create-page/references/authors.md",
+  "type": "object",
+  "properties": {
+    "type": {
+      "enum": [
+        "person",
+        "organization"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slug": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "summary": {
+      "$ref": "common.schema.json#/$defs/texts"
+    },
+    "honorificPrefix": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jobTitle": {
+      "$ref": "common.schema.json#/$defs/texts"
+    },
+    "affiliation": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "$ref": "common.schema.json#/$defs/url"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "$ref": "common.schema.json#/$defs/mediaFile"
+    },
+    "bio": {
+      "$ref": "common.schema.json#/$defs/texts"
+    },
+    "expertise": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "$ref": "common.schema.json#/$defs/texts"
+          },
+          "category": {
+            "$ref": "common.schema.json#/$defs/slug"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "experience": {
+      "$ref": "common.schema.json#/$defs/texts"
+    },
+    "credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "common.schema.json#/$defs/texts"
+          },
+          "issuer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "year": {
+            "type": "integer"
+          },
+          "url": {
+            "$ref": "common.schema.json#/$defs/url"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "profiles": {
+      "$ref": "common.schema.json#/$defs/profiles"
+    },
+    "custom": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "type",
+    "name",
+    "slug",
+    "summary"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "type": {
+        "const": "organization"
+      }
+    },
+    "required": [
+      "type"
+    ]
+  },
+  "then": {
+    "properties": {
+      "honorificPrefix": false,
+      "jobTitle": false
+    }
+  }
+}

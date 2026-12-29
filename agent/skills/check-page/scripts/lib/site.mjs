@@ -77,10 +77,11 @@ export function loadSite(root, plugin, report) {
   site.articles = articles;
   site.overviews = [];
   site.profiles = [];
+  site.authorPages = config.authorPages !== false;
   for (const l of site.languages) {
     for (const id of Object.keys(site.categories)) { const items = articles(l).filter((p) => p.allCategories.some((c) => site.categories[c]?.path.includes(id))); if (items.length) site.overviews.push({ kind: 'category', l, id, entry: site.categories[id], items, address: site.categoryAddress(l, id) }); }
     for (const id of Object.keys(site.tags)) { const items = articles(l).filter((p) => p.tags?.includes(id)); if (items.length) site.overviews.push({ kind: 'tag', l, id, entry: site.tags[id], items, address: site.tagAddress(l, id) }); }
-    for (const id of Object.keys(site.authors)) { const items = articles(l).filter((p) => p.authors?.includes(id) || p.reviewedBy?.includes(id)); if (items.length) site.profiles.push({ kind: 'author', l, id, items, address: site.authorAddress(l, id) }); }
+    for (const id of Object.keys(site.authors)) { const items = articles(l).filter((p) => p.authors?.includes(id) || p.reviewedBy?.includes(id)); if (site.authorPages && items.length) site.profiles.push({ kind: 'author', l, id, items, address: site.authorAddress(l, id) }); }
   }
   site.addresses = new Map();
   for (const x of [...site.livePages, ...site.overviews, ...site.profiles]) {

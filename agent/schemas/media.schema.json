@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Metadata of an image: data/media/<file>.json",
+  "description": "Described in agent/skills/create-page/references/images.md",
+  "type": "object",
+  "properties": {
+    "alt": {
+      "$ref": "common.schema.json#/$defs/texts"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/texts"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/texts"
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/url"
+    },
+    "width": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "height": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "custom": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "alt",
+    "credit",
+    "license",
+    "width",
+    "height"
+  ],
+  "additionalProperties": false
+}

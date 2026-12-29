@@ -19,6 +19,7 @@ The rules are always stored in `data/redirects.json`. How they take effect depen
 | --- | --- | --- | --- |
 | `pages` (default) | You do not know what your server can do, or it offers nothing | By a small forwarding page | No, the server normally answers with 404 |
 | `htaccess` | Your hosting uses Apache, as many shared hostings do | Yes | Yes |
+| `firebase` | Your website is at Firebase Hosting | Yes, but only the kinds 301 and 302. Others are converted | With the plan Blaze and a small service, otherwise 404 |
 | `manual` | Your provider lets you enter redirects yourself | Depends on the provider | Depends on the provider |
 
 You do not have to decide this alone. Say: "What can my hosting do with redirects?" If you change the way later, all stored rules are still there.
@@ -28,7 +29,7 @@ You do not have to decide this alone. Say: "What can my hosting do with redirect
 If there already is a `.htaccess`, for example from an earlier website, Claude offers to read it. You see which redirects can be taken over, which ones have to stay in the file because NoCMS cannot store them, and
 what may no longer be needed. Nothing is taken over without your consent, and the old lines stay until you delete them. You can also ask for it later: "Which redirects are in my `.htaccess`?"
 
-For redirects from one domain to another, see [Several domains](languages.md#several-domains). `htaccess` can do them if both domains lead to the same directory. With `pages`, you set them up with the provider of the
+For redirects from one domain to another, see [Several domains](languages.md#several-domains). `htaccess` can do them if both domains lead to the same directory, `firebase` if every domain has a site of its own in the project. With `pages`, you set them up with the provider of the
 domain.
 
 If your provider offers something else, such as an API, say "Develop a routing module for my provider". The module then belongs to your website. How this works is described in

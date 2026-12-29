@@ -76,7 +76,7 @@ To view the website, use a local web server for `www-public/`.
 | Directory | Content |
 | --- | --- |
 | `templates/` | One file per kind of page: `page`, `article`, `category`, `tag`, `author`, `notFound`, `redirect`. A page with `template: product` uses `product.astro` |
-| `layouts/`, `components/`, `styles/` | What the templates are made of |
+| `layouts/`, `components/`, `styles/` | What the templates are made of. All templates share the frame in `layouts/Base.astro`, see "One frame for all pages" in the `render` skill |
 | `blocks/` | `default.astro` for reusable blocks, `<name>.astro` for a single one |
 
 Do not create a directory `src/pages/`: which pages exist is decided only by the content.

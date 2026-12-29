@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tags: data/tags.json",
+  "description": "Described in agent/skills/create-page/references/categories-tags.md",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/slug"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "$ref": "common.schema.json#/$defs/texts"
+      },
+      "slug": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "$ref": "common.schema.json#/$defs/language"
+        },
+        "additionalProperties": {
+          "$ref": "common.schema.json#/$defs/slug"
+        }
+      },
+      "description": {
+        "$ref": "common.schema.json#/$defs/texts"
+      }
+    },
+    "required": [
+      "label",
+      "slug"
+    ],
+    "additionalProperties": false
+  }
+}

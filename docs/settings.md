@@ -13,6 +13,7 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 | `imageInfo` | Which details of images are visible | Description and credit | "Do not show image descriptions." |
 | `changeInfo` | What visitors see of changes: nothing, the date, the number or a list | Date | "Show a list of the changes under articles." |
 | `externalLinksNewTab` | Whether links to other websites open in a new tab | Yes | "Open external links in the same tab." |
+| `authorPages` | Whether authors have pages of their own | Yes | "I do not want author pages." |
 | `urlStyle` | Whether addresses end in `/` or in `.html` | `/` | "The addresses should end in .html." |
 | `defaultCategory` | Category for articles without one | "General" | "New articles belong to 'News' by default." |
 | `render` | How the pages are made, see [astro.md](astro.md) | Claude writes them | "Switch the website to Astro." |
@@ -38,5 +39,5 @@ Updates of the plugin never overwrite them. See [customization.md](../agent/skil
 
 ## Design
 
-NoCMS brings no finished layout, only bare templates and a little CSS as a starting point. Both are in `design/` and belong to you. A single page can have a layout of its own: "Make a separate template for the product page." Describe what should look different: "Make the header smaller." "Show a small symbol after links that open in a new tab, with a text for screen readers."
+NoCMS brings no finished layout, only bare templates and a little CSS as a starting point. Both are in `design/` and belong to you. A single page can have a layout of its own: "Make a separate template for the product page." Header, footer and page width stay the same on all pages, unless you want something else. Describe what should look different: "Make the header smaller." "Show a small symbol after links that open in a new tab, with a text for screen readers."
 The [example website](../example.com) has such a symbol.

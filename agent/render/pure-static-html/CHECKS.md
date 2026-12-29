@@ -7,7 +7,7 @@ Several domains: the items apply to the directory of each domain, with its addre
 - [ ] `output-pages`: Every page with `status: published` has an HTML file at the right address in `www-public/`
 - [ ] `output-overviews`: Every category and tag with published articles has an overview page listing exactly its articles, others
       have none
-- [ ] `output-authors`: Every author and reviewer of published articles has a page listing exactly their articles, others have none
+- [ ] `output-authors`: Every author and reviewer of published articles has a page listing exactly their articles, others have none. With `authorPages` set to `false`, nobody has one
 - [ ] `output-forwarding`: If the routing module has `pages` set to `yes`, every entry with `to` in `redirects.json` has a page forwarding to the right address, otherwise none has
 - [ ] `output-gone`: There is no file at the address of an entry with the status 410
 - [ ] `output-unpublished`: No unpublished page is in `www-public/`, the sitemap or a feed
@@ -45,7 +45,7 @@ Several domains: the items apply to the directory of each domain, with its addre
       link generated from the content has a `target`
 - [ ] `output-breadcrumb`: Articles, categories, tags and authors have a breadcrumb with the same entries as in the structured data
 - [ ] `output-structured-data`: The structured data is valid JSON, follows [STRUCTURED-DATA.md](STRUCTURED-DATA.md) and matches the source
-- [ ] `output-byline`: Every author in the byline links to their page and is in the structured data
+- [ ] `output-byline`: Every author in the byline links to their page and is in the structured data. With `authorPages` set to `false`, there is only the name
 - [ ] `output-sources`: The list of sources matches `sources`
 - [ ] `output-error-page`: If the backend module names an `errorPage`, the file exists, has `noindex`, and none of its links is relative
 - [ ] `output-placeholders`: No placeholder `{{…}}` is left

@@ -43,6 +43,7 @@ Pages existing in only one language are not an error.
       the future
 - [ ] `change-info`: `changeInfo` is `none`, `date`, `count` or `list`
 - [ ] `external-links-setting`: `externalLinksNewTab`, if present, is `true` or `false`
+- [ ] `author-pages-setting`: `authorPages`, if present, is `true` or `false`
 - [ ] `lead-image`: The lead image is a JPEG, PNG or WebP file of at least 1200 × 800 pixels. Read the size from the
       file, not only from its description. Articles without a lead image are a note
 - [ ] `duplicate-titles`: No duplicate titles, `seoTitle` or `seoDescription` within a language
@@ -99,6 +100,11 @@ The rules are described in [block-format.md](../../blocks/references/block-forma
 - [ ] `link-rel`: `{rel=…}` contains only `sponsored`, `nofollow` or `ugc`
 
 A block used nowhere, or missing in a language of the website, is not an error.
+
+## Design
+
+- [ ] Header, navigation, footer and the width of the page are the same on all pages, including the start page, pages with a `template` and the error page. Only the marking
+      of the current page and the links of the page itself differ, such as those to other languages. Look at the CSS too: a class on `<body>` or a rule for one template can change the frame. Exceptions the user wants are in `config/rules.md`
 
 ## Customizations
 
