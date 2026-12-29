@@ -9,6 +9,7 @@ These checks apply to every website. The render module adds the checks for its o
       `store` an existing store module and `backend` an existing backend module (in `config/backend/` or the plugin) that supports the `urlStyle`
 - [ ] `routing`: `routing` names an existing routing module (in `config/routing/` or the plugin), whose `delivery` fits `serverFiles` of the backend module. If `routing` is missing, report a note and refer to the `setup` skill
 - [ ] `primary-language`: `defaultLanguage` is one of the `languages`, its `index.md` is published, and `rootPage` is `primary`, `copy` or `redirect`, if present. With `redirect`, report a note: there is no content at `/`
+- [ ] `domains`: Every entry in `domains` is valid as described in [domains.md](../../create-page/references/domains.md), and every language is at one domain. Report a note if the backend or the routing module cannot implement it
 - [ ] `routing-notices`: `routingNotices` is `always` or `once`, if present
 - [ ] `plugin-version`: `pluginVersion` is the version of the plugin. If not, report a note and refer to the `setup` skill
 - [ ] `language-directories`: Every page is in the directory of a language listed in `site.json`

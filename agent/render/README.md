@@ -35,7 +35,7 @@ Texts and addresses are the same with both, and changing later is possible.
 
 Rules for modules:
 
-- Read from `data/`, `design/` and `config/`, write only to `www-public/`.
+- Read from `data/`, `design/` and `config/`, write only to `www-public/`, and with several domains to `www-domains/<host>/`.
 - Make no assumptions about the server. Read what it needs from the section "Requirements" of the backend module, and from `pages` of the [routing module](../routing/README.md)
   whether it wants forwarding pages for redirects.
 - Do not require changes to the format of pages, authors or media.
@@ -46,5 +46,6 @@ Rules for modules:
 - If a module needs programs, its `RENDER.md` has a section "What it needs" that says how to find out what is missing and what to tell the user.
 - The top level `/` has the content of the start page in the primary language, as described under "The top level" in [addresses.md](../skills/create-page/references/addresses.md). It only forwards if `rootPage`
   is `redirect`.
+- If `data/site.json` has `domains`, follow "Which address counts" and "Output" in [domains.md](../skills/create-page/references/domains.md).
 
 To add a module, create its directory with these files and add it to the tables above. Everything else about it is only in its directory: the skills name at most the default module.

@@ -1,4 +1,4 @@
-# Several languages
+# Several languages and domains
 
 Every language has its own directory, for example `/en/` and `/de/`. One language is the primary one: its start page is also what
 visitors see at your domain itself. Visitors can switch between the languages, and search
@@ -34,6 +34,24 @@ is the main one.
 | Another primary language | "Make English the primary language." |
 | The address with the language as the main one | "The canonical URL of the start page should be /de/." |
 | No content at the domain itself, only a redirect to `/de/` | "The domain should only redirect to /de/." Not recommended, so Claude asks again |
+
+## Several domains
+
+If you have more than one domain, such as `example.com` and `example.de`, Claude asks during the setup what visitors should see there. You can also decide it later:
+
+| | The domain leads to the website | A language at its own domain |
+| --- | --- | --- |
+| Visitors of `example.de` | Get to `https://example.com/de/` | See the German pages at `https://example.de/` |
+| Address that counts for search engines | `https://example.com/de/…` | `https://example.de/de/…` |
+| Choose it if | You want one website at one address. Suggested in most cases | The domains stand for markets or brands of their own |
+| Your hosting needs | A redirect for the whole domain | A directory of its own for each domain |
+| Say | "example.de should lead to the German pages." | "The German pages should be at example.de." |
+
+- **Every page has exactly one main address.** It is used in links, for search engines and in the sitemap, even if your server shows the page elsewhere as well.
+- **Not every server can do both.** Claude stores what you want, and says what does not work yet and what you can set up with your provider.
+- **Every domain needs a certificate for HTTPS,** also one that only redirects.
+- **Changing it later changes addresses.** The old ones have to redirect for a long time, so it is best to decide before the website goes online.
+- A country domain such as `.de` tells search engines that the pages are made for this country. That can be a disadvantage if you have readers of the same language elsewhere.
 
 ## Synchronized or independent
 

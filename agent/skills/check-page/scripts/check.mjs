@@ -80,7 +80,7 @@ if (online) {
 const active = new Set(items.map((i) => i.id).filter(Boolean));
 const relevant = found.filter((f) => active.has(f.id));
 const wanted = [...only];
-for (const p of site.livePages) if (only.some((o) => p.where.includes(o))) wanted.push(`www-public/${site.fileOf(p.address)}`, site.urlOf(p.address), ...(p.address === site.primary ? ['www-public/index.html'] : []));
+for (const p of site.livePages) if (only.some((o) => p.where.includes(o))) { const { directory, primary } = site.domainOf(p.address); wanted.push(`${directory}/${site.fileOf(p.address)}`, site.urlOf(p.address), ...(p.address === primary ? [`${directory}/index.html`] : [])); };
 const shown = relevant.filter((f) => !only.length || wanted.some((o) => f.where.includes(o) || f.text.includes(o)));
 console.log(`${site.livePages.length} published and ${site.pages.length - site.livePages.length} unpublished pages, ${Object.keys(site.blocks).length} blocks, ${site.languages.length} languages`);
 if (!generated) console.log('Only the source was checked, because www-public/ or the render module does not exist');

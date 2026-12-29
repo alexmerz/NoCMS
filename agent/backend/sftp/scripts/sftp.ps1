@@ -3,6 +3,7 @@
 #   -Action Plan     changes nothing on the server, shows what an upload would do and prints a plan id
 #   -Action Upload   does what the plan with this id says. Overwrites only with -Overwrite, deletes only with -Delete
 #   -Undo <backup>   for both actions: the target is the state before that upload instead of www-public/
+#   -Domain <host>   for both actions: a domain with pages of its own, from www-domains/<host>/
 #   -PartOf <file>   for both actions: changes the part between the marks of NoCMS in this file on the server as well, to the
 #                    content of the local file -PartFrom, or removes it with -RemovePart
 param(
@@ -13,6 +14,7 @@ param(
   [switch]$Delete,
   [string[]]$Skip,
   [string]$Undo,
+  [string]$Domain,
   [string]$PartOf,
   [string]$PartFrom,
   [switch]$RemovePart
@@ -45,6 +47,20 @@ $siteDir = (Get-Item -LiteralPath $Site).FullName
 $config = Read-Json (Join-Path $siteDir 'data/site.json')
 $settings = $config.backendSettings
 if (-not $settings -or -not $settings.host -or -not $settings.path) { throw 'backendSettings in data/site.json needs at least "host" and "path".' }
+$sourceName = 'www-public'
+$domainNames = @($settings.domains.PSObject.Properties | Where-Object { $_ } | ForEach-Object { $_.Name })
+if ($Domain) {
+  # the settings of the domain, everything else as for baseUrl
+  if ($domainNames -notcontains $Domain) { throw "backendSettings: `"domains`" has no settings for $Domain." }
+  if (-not @($config.domains | Where-Object { $_.use -eq 'website' -and ([Uri]$_.url).Authority -eq $Domain }).Count) { throw "data/site.json: $Domain is not a domain with pages of its own." }
+  if ($Domain -notmatch '^[A-Za-z0-9.-]+$') { throw 'The name of the domain is not supported.' }
+  $own = $settings.domains.$Domain
+  if (-not $own.path) { throw "backendSettings: `"path`" of $Domain is missing." }
+  $sameServer = -not $own.host -or $own.host -eq $settings.host
+  if ($sameServer -and ([string]$own.path).TrimEnd('/') -ceq ([string]$settings.path).TrimEnd('/')) { throw "backendSettings: $Domain must have a directory of its own." }
+  $sourceName = "www-domains/$Domain"
+  foreach ($property in $own.PSObject.Properties) { $settings | Add-Member -NotePropertyName $property.Name -NotePropertyValue $property.Value -Force }
+}
 $hostName = [string]$settings.host
 $remotePath = [string]$settings.path
 if ($hostName -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') { throw 'backendSettings: "host" is not a valid host name.' }
@@ -196,12 +212,14 @@ if ($deployDir.StartsWith('~')) { $deployDir = $HOME + $deployDir.Substring(1) }
 if (-not [IO.Path]::IsPathRooted($deployDir)) { $deployDir = Join-Path $siteDir $deployDir }
 $deployDir = [IO.Path]::GetFullPath($deployDir).TrimEnd('\', '/')
 $separator = [IO.Path]::DirectorySeparatorChar
-if ("$siteDir$separator".StartsWith("$deployDir$separator", [StringComparison]::OrdinalIgnoreCase)) { throw 'backendSettings: "storage" must be a directory of its own, not the one of the website or one above it.' }
-foreach ($name in 'www-public', 'data', 'design', 'config', 'history', 'reports', '.git') {
+$storageDir = $deployDir
+if ($Domain) { $deployDir = Join-Path $deployDir $Domain }
+if ("$siteDir$separator".StartsWith("$storageDir$separator", [StringComparison]::OrdinalIgnoreCase)) { throw 'backendSettings: "storage" must be a directory of its own, not the one of the website or one above it.' }
+foreach ($name in 'www-public', 'www-domains', 'data', 'design', 'config', 'history', 'reports', '.git') {
   if ("$deployDir$separator".StartsWith((Join-Path $siteDir $name) + $separator, [StringComparison]::OrdinalIgnoreCase)) { throw "backendSettings: `"storage`" must not be in $name/." }
 }
 if (Test-Path -LiteralPath $deployDir) {
-  $others = @(Get-ChildItem -LiteralPath $deployDir -Force | Where-Object { $_.Name -ne '.gitignore' -and $_.Name -ne 'sftp-backup' -and $_.Name -notmatch '\.json$' })
+  $others = @(Get-ChildItem -LiteralPath $deployDir -Force | Where-Object { $_.Name -ne '.gitignore' -and $_.Name -ne 'sftp-backup' -and $_.Name -notmatch '\.json$' -and $domainNames -notcontains $_.Name })
   if ($others.Count) { throw 'backendSettings: the directory in "storage" contains other files. Choose an empty or a new one.' }
 }
 $memoryFile = Join-Path $deployDir 'sftp.json'
@@ -251,19 +269,19 @@ function Get-Wanted {
       } else { $removable[$file.path] = $file.after }
     }
   } else {
-    $source = (Get-Item -LiteralPath (Join-Path $siteDir 'www-public')).FullName
+    $source = (Get-Item -LiteralPath (Join-Path $siteDir $sourceName)).FullName
     $spelling = New-Map
     foreach ($item in (Get-ChildItem -LiteralPath $source -Recurse -Force)) {
-      if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "www-public/ contains a link: $($item.Name)" }
+      if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "$sourceName/ contains a link: $($item.Name)" }
       if ($item.PSIsContainer -or $item.Name -in '.DS_Store', 'Thumbs.db', 'desktop.ini') { continue }
       $path = $item.FullName.Substring($source.Length + 1).Replace('\', '/')
       if ($path -notmatch $namePattern -or $path -match '(^|/)\.\.?(/|$)') { throw "File name not supported, use letters, digits, '.', '-' and '_': $path" }
-      if ($path -eq $PartOf -or $partFiles.Contains($path)) { throw "www-public/ contains $path, but on the server only a part of this file belongs to NoCMS, see BACKEND.md." }
+      if ($path -eq $PartOf -or $partFiles.Contains($path)) { throw "$sourceName/ contains $path, but on the server only a part of this file belongs to NoCMS, see BACKEND.md." }
       if ($spelling.ContainsKey($path.ToLowerInvariant())) { throw "Two files differ only in case: $path" }
       $spelling[$path.ToLowerInvariant()] = $true
       $files[$path] = $item.FullName
     }
-    if (-not $files.ContainsKey('index.html')) { throw 'www-public/ has no index.html. Generate the website first.' }
+    if (-not $files.ContainsKey('index.html')) { throw "$sourceName/ has no index.html. Generate the website first." }
     foreach ($path in $known.Keys) { if (-not $files.ContainsKey($path)) { $removable[$path] = $known[$path] } }
   }
   return [pscustomobject]@{ Files = $files; Removable = $removable; Backup = $backup }

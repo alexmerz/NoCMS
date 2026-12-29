@@ -8,6 +8,7 @@ Part of the [data format](data-format.md).
 | --- | --- |
 | `name` | Name of the website |
 | `baseUrl` | Address without a trailing slash, e.g. `https://example.com` |
+| `domains` | Optional: further domains that lead to the website or show some of its languages, see [domains.md](domains.md) |
 | `formatVersion` | Version of this data format, currently `1`. Never change it by hand |
 | `pluginVersion` | Version of the plugin with which the website was last brought in line. Set by the `setup` skill |
 | `render` | Name of the render module, e.g. `pure-static-html` or `astro` |

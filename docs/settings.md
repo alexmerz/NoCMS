@@ -5,6 +5,7 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 | Setting | Decides | Default | Say, for example |
 | --- | --- | --- | --- |
 | `name`, `baseUrl`, `publisher` | Name, domain and who is responsible | – | "The website moves to a new domain." |
+| `domains` | What visitors see at further domains, see [languages.md](languages.md#several-domains) | None | "example.de should lead to the German pages." |
 | `languages`, `defaultLanguage` | Languages, their navigation and fixed texts | – | "Add 'Contact' to the navigation." |
 | `rootPage` | What visitors see at the domain itself, see [languages.md](languages.md) | The start page in the primary language | "The canonical URL of the start page should be /de/." |
 | `timeZone` | Time zone of all dates | That of your computer | "The website is in the time zone of Lisbon." |

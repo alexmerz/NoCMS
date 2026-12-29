@@ -8,6 +8,7 @@
    | --- | --- |
    | Name and topic of the website, in one sentence | – |
    | Domain | If it is not known yet, use `https://example.com` and say that the website must not go online like this |
+   | Further domains for the same website, such as `example.de` next to `example.com`, and what visitors should see there | None. If there are any, see "Several domains" below |
    | Languages. With several: which one is the primary language, shown at the address of the website itself | The language of the user. With several languages, the primary one always needs an answer |
    | Publisher: organization or person | – |
    | First author, with one sentence about them | An organization such as the editorial team, if nobody should be named |
@@ -37,6 +38,12 @@
 7. **Do the setup** of the store module, the backend module and the routing module.
 8. **Report** the settings, what you decided yourself, and what is still open before the website can go online, such as the domain or legal pages. Suggest a next
    step, such as the first article.
+
+## Several domains
+
+Ask in plain words, and only if there is more than one domain: "Should `example.de` lead to the German pages at `example.com`, or should the German pages be at `example.de` itself?" Read
+`${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/domains.md`, suggest that it leads there (`redirect`) unless something speaks for the other way, and explain which address search engines will see for each language.
+Clarify it before the website goes online, because changing it later changes addresses. Find out what the hosting and the provider of the domains can do. Store the wish in any case, and say what does not take effect yet.
 
 ## How the pages are made
 

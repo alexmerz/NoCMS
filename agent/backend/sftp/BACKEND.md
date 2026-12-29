@@ -16,6 +16,7 @@ This module describes what has to be achieved. It does not require a particular 
 | `errorPage` | `errorPage` in `backendSettings`, such as `404.html`, if the user knows which file the hosting delivers for unknown addresses. Otherwise `none` |
 | `images` | `output` |
 | `serverFiles` | `yes` |
+| `domains` | `yes`, if the hosting can give every domain a directory of its own |
 
 What the hosting must offer:
 
@@ -38,6 +39,7 @@ If the hosting offers only FTP, this module does not fit. Say so instead of fall
    | `port` | no | Not needed for 22 or if the SSH configuration names it |
    | `identityFile` | no | Path of the private key on the computer, such as `~/.ssh/example`. Only the path, never the key |
    | `storage` | yes | Directory on the computer for records and backups, see below. Relative to the website, or a full path such as `~/backups/example` |
+   | `domains` | only with several | For every domain with pages of its own, see "Several domains" |
 
    If the website is in a repository others can read, recommend an alias in the SSH configuration. Then server, port and user name are not in the website.
 2. **Place for records and backups.** Always ask the user where they should be, and explain what is stored there: the list of uploaded files and a copy of every file that is replaced or deleted on
@@ -149,6 +151,18 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/sftp.ps1 -Acti
 - `sshConfig` in `backendSettings` names another SSH configuration file than the default one, if needed.
 
 It downloads the files of the website from the server for every comparison, which can take a while with many large images.
+
+## Several domains
+
+Every domain with `website` in `domains`, see [domains.md](../../skills/create-page/references/domains.md), is a target of its own, with a plan, separate consent, and records and backups in the directory `<host>/` within
+`storage`. Its files come from `www-domains/<host>/`. The settings are in `domains` in `backendSettings`:
+
+```json
+"domains": { "example.de": { "path": "/path/to/german-website" } }
+```
+
+`path` is required and must differ from all others. `host`, `user`, `port` and `identityFile` are only needed if they differ. Let the user confirm each directory as in the setup. With the script, add `-Domain example.de` to every call.
+Domains with `redirect` have no files. If a language moves to another domain, upload the new domain first and delete the old files last.
 
 ## Change a part of a file
 

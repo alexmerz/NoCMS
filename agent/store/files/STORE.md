@@ -50,7 +50,7 @@ Create `history/` and a first change of the kind `start` with all files from `da
 `added`. If the website already has a `history/`, continue it and do not start again.
 
 If `history/` would be delivered by the web server because the whole directory of the website is public, tell the user.
-Only `www-public/` should be.
+Only `www-public/` and `www-domains/` should be.
 
 ## Sync
 
@@ -88,4 +88,4 @@ check `reason` for the information to be removed. Backups and other copies of th
 - [ ] `store-changes`: Every change has a valid `change.json` with a known `kind`, and its name fits `time`
 - [ ] `store-files`: Every `added` or `changed` file is in `files/`, unless it is in `notStored`, and there are no others
 - [ ] `store-state`: The working copy matches the recorded state. Differences are a note: they are recorded with the next change
-- [ ] `store-public`: `www-public/` contains no `history/`
+- [ ] `store-public`: `www-public/` and `www-domains/` contain no `history/`

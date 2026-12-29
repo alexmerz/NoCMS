@@ -1,5 +1,7 @@
 # Output checklist: pure-static-html
 
+Several domains: the items apply to the directory of each domain, with its address and its primary language, see [domains.md](../../skills/create-page/references/domains.md).
+
 ## Source and result
 
 - [ ] `output-pages`: Every page with `status: published` has an HTML file at the right address in `www-public/`
@@ -10,6 +12,7 @@
 - [ ] `output-gone`: There is no file at the address of an entry with the status 410
 - [ ] `output-unpublished`: No unpublished page is in `www-public/`, the sitemap or a feed
 - [ ] `output-orphans`: No HTML file without a source, except redirects
+- [ ] `output-domains`: Every domain with `website` has its complete output in `www-domains/<host>/`, and there are no other directories in `www-domains/`
 - [ ] `output-metadata`: Title and metadata match the source
 - [ ] `output-text`: The text matches the source, in the same order
 - [ ] `output-dates`: Visible dates include the time exactly if `showTime` is `true`. `datetime`, metadata, sitemap and feeds
@@ -36,7 +39,7 @@
 - [ ] `output-root`: `www-public/index.html` is the start page of the primary language, with the same content, metadata and canonical as `<language>/index.html`. Only with `rootPage` `redirect`, it forwards there
 - [ ] `output-root-url`: The URL of this start page is the one `rootPage` prescribes, the same in links, `canonical`, `og:url`, `hreflang`, breadcrumbs, structured data and sitemap
 - [ ] `output-links`: All internal links, anchors, images and CSS files exist, including upper and lower case
-- [ ] `output-link-form`: No internal link ends in `.md` or leads to a redirect. With `urlStyle` `directory`, none ends in
+- [ ] `output-link-form`: No internal link ends in `.md` or leads to a redirect or to a domain that only redirects. With `urlStyle` `directory`, none ends in
       `index.html`
 - [ ] `output-external`: External links in the content have `target="_blank"` and `noopener` in their `rel` exactly if `externalLinksNewTab` is not `false`. No other
       link generated from the content has a `target`
@@ -56,7 +59,7 @@
 ## Sitemap and feeds
 
 - [ ] `output-xml`: All are well-formed XML
-- [ ] `output-sitemap`: The sitemap contains exactly the published pages and overview pages of all languages, without redirects
+- [ ] `output-sitemap`: The sitemap contains exactly the published pages and overview pages of all languages of the domain, without redirects
       and those with `noindex` or a
       `canonical` of their own
 - [ ] `output-feeds`: Each feed contains the latest articles of its language only, newest first, with a valid `pubDate`

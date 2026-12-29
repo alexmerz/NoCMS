@@ -21,6 +21,32 @@ export function checkSource(site, { report, note, left }) {
   for (const [key, [meaning]] of Object.entries(site.defined.site)) if (config[key] === undefined && ['name', 'baseUrl', 'render', 'store', 'backend', 'urlStyle', 'timeZone', 'defaultLanguage', 'defaultCategory', 'publisher', 'languages'].includes(key)) report('settings', S, `"${key}" is missing (${meaning})`);
   for (const key of Object.keys(config)) if (!site.defined.site[key]) report('settings', S, `there is no setting "${key}"`);
   if (/\/$/.test(config.baseUrl) || !/^https?:\/\/[^/]+/.test(config.baseUrl)) report('settings', S, '"baseUrl" must be a full address without a slash at the end');
+  if (config.domains !== undefined) {
+    const list = Array.isArray(config.domains) ? config.domains : [];
+    if (!Array.isArray(config.domains)) report('domains', S, '"domains" must be a list');
+    const bare = (url) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return url; } };
+    const seenHosts = new Set([bare(config.baseUrl)]);
+    const taken = new Set([site.primary]);
+    for (const d of list) {
+      const wrong = (text) => report('domains', S, `${d?.url ?? 'a domain without "url"'}: ${text}`);
+      if (!/^https?:\/\/[^/\s]+$/.test(d?.url ?? '')) { wrong('"url" must be a full address without a path'); continue; }
+      if (seenHosts.has(bare(d.url))) wrong('the domain is there twice, or is the one of "baseUrl"');
+      seenHosts.add(bare(d.url));
+      const known = { redirect: ['url', 'use', 'to'], website: ['url', 'use', 'languages'] }[d.use];
+      if (!known) { wrong('"use" must be "redirect" or "website"'); continue; }
+      for (const key of Object.keys(d)) if (!known.includes(key)) wrong(`"${key}" does not belong to "use": "${d.use}"`);
+      if (d.use === 'redirect') { if (d.to !== undefined && !site.addresses.has(d.to)) wrong(`"to" leads to ${d.to}, which does not exist`); continue; }
+      if (!Array.isArray(d.languages) || !d.languages.length) { wrong('"languages" is missing'); continue; }
+      for (const l of d.languages) {
+        if (!languages.includes(l)) wrong(`"${l}" is not one of the languages`);
+        else if (taken.has(l)) wrong(l === site.primary ? `the primary language "${l}" belongs to "baseUrl"` : `the language "${l}" is there twice`);
+        taken.add(l);
+      }
+      if (site.requirement.domains !== 'yes' && site.requirement.domains !== 'user') note('domains', S, `the backend module "${config.backend}" does not say that it can deliver ${d.url} with pages of its own`);
+    }
+    const possible = site.routing['other domains']?.[0] ?? '';
+    if (list.some((d) => d?.use) && !/^yes/.test(possible)) note('domains', S, `with the routing module "${config.routing}", redirects between the domains need another way, such as a setting of the provider`);
+  }
   for (const [kind, name, document] of [['render', config.render, 'RENDER.md'], ['store', config.store, 'STORE.md'], ['backend', config.backend, 'BACKEND.md']]) {
     if (name && !(kind === 'backend' ? site.module(kind, name, document) : existsSync(path.join(site.plugin, kind, name, document)))) report('settings', S, `there is no ${kind} module "${name}"`);
   }
@@ -389,7 +415,7 @@ export function checkSource(site, { report, note, left }) {
     const current = ['data', 'design', 'config'].flatMap((d) => listFiles(site.file(d), ['node_modules']).map((f) => `${d}/${f}`));
     const open = [...current.filter((f) => state[f] === undefined || (state[f] !== null && state[f] !== hash(site.file(f)))), ...Object.keys(state).filter((f) => !current.includes(f))];
     if (changes.length && open.length) note('store-state', 'history/', `not recorded yet: ${open.slice(0, 8).join(', ')}${open.length > 8 ? ` and ${open.length - 8} more` : ''}`);
-    if (existsSync(site.file('www-public/history'))) report('store-public', 'www-public/history', 'the history must not be public');
+    for (const { directory } of site.domains) if (existsSync(site.file(directory, 'history'))) report('store-public', `${directory}/history`, 'the history must not be public');
   }
 }
 

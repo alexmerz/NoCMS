@@ -54,6 +54,8 @@ of a language stay complete. This applies to websites with one language as well.
 - The start pages of the other languages are only at `/<language>/`.
 - Changing `defaultLanguage` or `rootPage` changes what is at `/` and canonical URLs. Explain that and ask, and generate the whole website.
 
+If `data/site.json` has `domains`, languages can be at domains of their own. Read [domains.md](domains.md) then.
+
 ## Unique addresses
 
 Within a website, every address exists only once. Conflicts are possible between pages, categories,

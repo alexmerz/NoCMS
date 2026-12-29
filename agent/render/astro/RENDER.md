@@ -64,6 +64,7 @@ Run `npm run build` in `design/`. It always generates everything, which takes se
 - At the end it lists files in `www-public/` that it did not create, such as removed pages. Look at them, name them to the user, and remove them after confirmation with `npm run build -- --clean`, which deletes all of
   them except names beginning with a dot, such as `.htaccess`. If only some should go, delete these one by one. Files needed by the server may be among them.
 - With `npm run build -- --out <directory>`, the result goes to another directory, for example to compare it with the present one before changing something.
+- With `domains` in `data/site.json`, it generates one directory per domain in `www-domains/` in the same run. With `--out <directory>`, they are in `<directory>-domains/`. It names directories of domains that no longer exist. Remove them after confirmation.
 - `config/rules.md` is not read by the program. Rules about the output are implemented in `design/src/` or `nocms.json`. If a rule contradicts the core, say so.
 
 To view the website, use a local web server for `www-public/`.
@@ -93,7 +94,7 @@ Every template gets `page`. The most important values:
 | `navigation`, `languages`, `breadcrumb`, `homeUrl`, `feedUrl` | Entries with `label`, `href`, and `current` |
 | `terms`, `authors`, `sources`, `changes` | Parts of articles, see the supplied components |
 | `articles`, `subcategories`, `reviewed`, `profile` | Parts of overview and author pages |
-| `link('about.md')`, `link('category:web')` | Address of a page, category (`category:`), tag (`tag:`) or author (`author:`) in the same language, or `link('de/ueber.md')` in another one |
+| `link('about.md')`, `link('category:web')` | Address of a page, category (`category:`), tag (`tag:`) or author (`author:`) in the same language, or `link('de/ueber.md')` in another one. A full URL if it is at another domain |
 | `external('https://…')` | Attributes for a link to another website according to `externalLinksNewTab`: `<a {...page.external('…')}>` |
 | `image('logo.svg')` | An image from `data/media/`, for `<Image image={…} plain />`. Name it in `templateImages` |
 | `root` | Path to the top level, for files from `design/public/` |

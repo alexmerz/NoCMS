@@ -2,11 +2,13 @@
 
 1. Every id in the checklists is implemented, and the other way round.
 2. example.com has no errors.
+   So has a copy of it with German at a domain of its own.
 3. For every id, mistakes are built into a copy of example.com, and the program has to find each of them.
 """
-import json, os, re, shutil, struct, subprocess, sys, tempfile, zlib
+import json, os, posixpath, re, shutil, struct, subprocess, sys, tempfile, zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT = ROOT / 'agent'
@@ -70,6 +72,48 @@ def png(file, width, height):
     return lambda site: (site / file).write_bytes(data)
 
 
+TWO = [{'url': 'https://example.de', 'use': 'website', 'languages': ['de']}, {'url': 'https://example.net', 'use': 'redirect', 'to': 'de'}]
+D = 'www-domains/example.de/'
+DART = D + 'de/web/statische-webseiten/so-entsteht-eine-seite/index.html'
+
+
+def two(site):
+    """Turns the example into a website with German at a domain of its own, output included."""
+    key(SITE, 'domains', TWO)(site)
+    old, new = site / W, site / D
+    new.mkdir(parents=True)
+    shutil.move(old / 'de', new / 'de')
+    shutil.copytree(old / 'media', new / 'media')
+    shutil.copy(old / 'style.css', new)
+    shutil.copy(new / 'de/index.html', new / 'index.html')
+    absolute = lambda text: text.replace('https://example.com/de/"', 'https://example.de/"').replace('https://example.com/de/<', 'https://example.de/<').replace('https://example.com/de/', 'https://example.de/de/')
+    for root, base in ((old, 'https://example.com/'), (new, 'https://example.de/')):
+        for f in root.rglob('*'):
+            if f.suffix not in ('.html', '.xml'): continue
+            text, name = absolute(f.read_text('utf8')), f.relative_to(root).as_posix()
+            if base.endswith('.de/'): text = text.replace('https://example.com/media/', base + 'media/')
+            here = 'https://example.com/' + (name if name != 'index.html' or root is old else 'de/index.html')  # the address the links were written for
+            def link(m):
+                if re.match(r'[a-z]+:|#', m[2]): return m[0]
+                goal = absolute(urljoin(here, m[2]) + '"')[:-1]
+                if goal.startswith('https://example.com/') and ('/media/' in goal or goal.endswith('/style.css')): goal = goal.replace('https://example.com/', base)
+                elif goal == 'https://example.com/en/': goal = 'https://example.com/'
+                if not goal.startswith(base): return f'{m[1]}="{goal}"'
+                path = posixpath.relpath('/' + goal[len(base):].split('#')[0], '/' + posixpath.dirname(name))
+                return f'{m[1]}="{path}{"/" if goal.endswith("/") else ""}{"#" + goal.split("#")[1] if "#" in goal else ""}"'
+            text = re.sub(r'\b(href|src)="([^"]*)"', link, text)
+            text = re.sub(r'\bsrcset="([^"]*)"', lambda m: 'srcset="' + ', '.join(link(re.match(r'()(\S+)', x))[2:-1] + x[x.index(' '):] for x in m[1].split(', ')) + '"', text)
+            f.write_text(text, 'utf8', newline='\n')
+    urls = re.findall(r'  <url>.*?</url>\n', (old / 'sitemap.xml').read_text('utf8'), re.S)
+    head = (old / 'sitemap.xml').read_text('utf8').split('  <url>')[0]
+    for root, base in ((old, 'example.com'), (new, 'example.de')):
+        (root / 'sitemap.xml').write_text(head + ''.join(u for u in urls if f'https://{base}/' in u) + '</urlset>\n', 'utf8', newline='\n')
+        (root / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: https://{base}/sitemap.xml\n', 'utf8', newline='\n')
+
+
+def domain(i, name, value): return key(SITE, 'domains', [{**d, name: value} if n == i else d for n, d in enumerate(TWO)])
+
+
 FIELD = {'type': 'number', 'label': {'en': 'X', 'de': 'X'}}
 CASES = [
     ('format-version', key(SITE, 'formatVersion', 2)), ('settings', key(SITE, 'timeZone')), ('settings', key(SITE, 'render', 'nothing')), ('settings', key(SITE, 'backend', 'nothing')),
@@ -124,6 +168,18 @@ CASES = [
     ('output-xml', sub(W + 'sitemap.xml', '</url>', '')), ('output-xml', sub(W + 'en/feed.xml', 'made', 'made & done')), ('output-sitemap', sub(W + 'sitemap.xml', '/en/about/', '/en/about-us/')), ('output-sitemap', meta(ABOUT, 'robotsIndex: noindex')), ('output-feeds', sub(W + 'en/feed.xml', '<item>', '<item><link>https://example.com/</link>')), ('output-feeds', sub(W + 'en/feed.xml', '<pubDate>Thu', '<pubDate>Fri')),
     ('output-robots-txt', write(W + 'robots.txt', 'User-agent: *\n')),
 ]
+DOMAIN_CASES = [  # with two()
+    ('domains', key(SITE, 'domains', TWO[0])), ('domains', domain(0, 'url', 'https://example.de/de')), ('domains', domain(1, 'url', 'https://www.example.de')), ('domains', domain(1, 'url', 'https://example.com')), ('domains', domain(0, 'use', 'mirror')),
+    ('domains', domain(0, 'languages', ['de', 'fr'])), ('domains', domain(0, 'languages', ['de', 'en'])), ('domains', domain(0, 'languages', [])), ('domains', domain(1, 'to', 'de/nichts')), ('domains', domain(1, 'languages', ['de'])), ('domains', key(SITE, 'backend', 'nothing')),
+    ('output-domains', lambda s: shutil.rmtree(s / D)), ('output-domains', copy(D + 'index.html', 'www-domains/example.fr/index.html')), ('output-domains', domain(0, 'url', 'https://example.at')),
+    ('output-orphans', copy(DART, W + 'de/index.html')), ('output-orphans', copy(ART, D + 'en/index.html')), ('output-canonical', sub(DART, 'rel="canonical" href="https://example.de', 'rel="canonical" href="https://example.com')),
+    ('output-alternates', sub(ART, 'hreflang="de" href="https://example.de', 'hreflang="de" href="https://example.com')), ('output-languages', sub(ART, '<a href="https://example.de/de/web/statische-webseiten/so-entsteht-eine-seite/', '<a href="https://example.de/')),
+    ('output-links', sub(ART, '<a href="https://example.de/de/web', '<a href="https://example.de/de/netz')), ('output-root', remove(D + 'index.html')), ('output-root', sub(D + 'index.html', '</main>', '<p>x</p></main>')), ('output-root-url', sub(ABO, '</main>', '<a href="https://example.de/de/">x</a></main>')),
+    ('output-link-form', sub(ABO, '</main>', '<a href="https://example.net/">x</a></main>')), ('output-external', sub(ABO, '</main>', '<a href="https://example.de/" target="_blank" rel="noopener">x</a></main>')), ('output-og-image', remove(D + 'media/pages.png')),
+    ('output-sitemap', sub(D + 'sitemap.xml', 'example.de/de/ueber/', 'example.com/de/ueber/')), ('output-robots-txt', copy(W + 'robots.txt', D + 'robots.txt')), ('output-feeds', sub(D + 'de/feed.xml', 'https://example.de/de/web', 'https://example.com/de/web')), ('output-css', body(D + 'style.css', 'x')),
+    ('output-structured-data', sub(DART, '"publisher": {"@type": "Organization", "name": "Example.com", "url": "https://example.de', '"publisher": {"@type": "Organization", "name": "Example.com", "url": "https://example.com')),
+    ('output-gone', many(rules({'from': 'de/alt', 'status': 410}), copy(DART, D + 'de/alt/index.html'))), ('output-forwarding', rules({'from': 'de/alt', 'to': 'en/about'})), ('store-public', write(D + 'history/x', 'x')),
+]
 ASTRO_CASES = [('astro-core', body('design/nocms/site.mjs', '// x')), ('astro-pages', write('design/src/pages/x.astro', 'x')), ('astro-settings', key('design/nocms.json', 'forwardingPages', False)), ('astro-settings', key('design/nocms.json', 'errorPage', '404.html')), ('astro-settings', key('design/nocms.json', 'images', {'mode': 'url'}))]
 WITHOUT = {'online-sources', 'online-links', 'online-profiles', 'own-modules', 'own-rules', 'own-rules-fixed'}
 
@@ -139,10 +195,13 @@ def main():
     code = '\n'.join(f.read_text('utf8') for f in SCRIPTS.rglob('*.mjs'))
     used = {i for i in listed if f"'{i}'" in code}
     direct = set(re.findall(r"\b(?:report|note|left|own|link|differs)\(\s*'([a-z-]+)'", code)) | set(re.findall(r"'((?:output|store|astro|online)-[a-z-]+)'", code))
-    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + ASTRO_CASES})):
+    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + ASTRO_CASES})):
         if ids: ok = False; print(f'{text}: {", ".join(sorted(ids))}')
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        cases = [(ROOT / 'example.com', *c) for c in CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
+        pair = Path(tmp) / 'two'
+        shutil.copytree(ROOT / 'example.com', pair)
+        two(pair)
+        cases = [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
         if args: cases = [c for c in cases if c[1] in args]
         for base in {c[0] for c in cases}:
             r = run(base)

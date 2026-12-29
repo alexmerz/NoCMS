@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.7.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.8.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -23,6 +23,7 @@ writes the source, generates the pages, checks the result and records the change
 
 - **Articles and pages** with categories, tags, authors, sources, images and SEO metadata
 - **Several languages**, kept in sync or deliberately different, article by article
+- **Several domains:** `example.de` can lead to the German pages at `example.com`, or show them itself. Search engines always learn which address counts
 - **Author pages** with verifiable profiles, and expert reviews of articles
 - **Search engines:** readable addresses, canonical URLs, language links, structured data, sitemap and RSS feeds
 - **Internal links** and overlaps between articles, which Claude looks for on its own
@@ -91,7 +92,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | --- | --- |
 | [Bring the website online](docs/going-online.md) | How do I upload the website with SFTP, what does Claude ask before, and how do I undo an upload? |
 | [Redirects and removed pages](docs/redirects.md) | What happens to old addresses, and what can my server do? |
-| [Several languages](docs/languages.md) | How do I add a translation, and what does "synchronized" mean? |
+| [Several languages and domains](docs/languages.md) | How do I add a translation, what does "synchronized" mean, and how do I use more than one domain? |
 | [Pages with Astro](docs/astro.md) | When is it worth it, what do I have to install, and how do I switch? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |
 
@@ -101,7 +102,7 @@ Just describe your task. Claude chooses the right skill, but you can also call i
 
 | Skill | Task | For example |
 | --- | --- | --- |
-| `/nocms:setup` | Set up a website, change domain, publisher or editors | "The website moves to a new domain." |
+| `/nocms:setup` | Set up a website, change domains, publisher or editors | "The website moves to a new domain." |
 | `/nocms:create-page` | Write and change content, languages, authors | "Translate this article into German." |
 | `/nocms:blocks` | Reusable blocks | "Create a block with our note on affiliate links." |
 | `/nocms:render` | Generate the website, change the design | "Make the header smaller." |
@@ -124,8 +125,9 @@ NoCMS sends no reminders. Claude names articles that are due for a recheck when 
 | `reports/` | Check reports |
 | `deploy/` | What a backend module remembers, such as the uploaded files, if you choose no other place |
 | `www-public/` | The generated website. Never edit it by hand |
+| `www-domains/` | The same for other domains, only if they have pages of their own |
 
-Only `www-public/` belongs on the web server.
+Only the contents of `www-public/` and `www-domains/` belong on the web server.
 
 ## Several websites and updates
 

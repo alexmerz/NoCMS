@@ -5,6 +5,18 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.8.0
+
+- A website can have several domains, in the new setting `domains`. Either another domain leads to the website, for example `example.de` to the German pages at `example.com`, or one or more languages are at a domain of their
+  own, with their own start page, sitemap and feeds. The setup asks for it and explains the consequences.
+- Every page has exactly one main address, the one at the domain of its language. It is used for the canonical URL, the links between languages, the structured data and the sitemap.
+- Languages at a domain of their own are generated in `www-domains/<host>/`. The backend modules state with `domains` whether they can deliver them, the routing modules with `other domains` whether addresses at the wrong
+  domain lead to the right one. `sftp` uploads each domain as a target of its own, and `htaccess` contains the redirects between the domains.
+- The check program covers all domains.
+
+**Websites:** nothing changes with one domain. Ask once whether there are further domains for the website. With Astro, `design/nocms/` is replaced as usual. Modules in `config/backend/` and `config/routing/` can state the new
+values. Without them, they count as `no`.
+
 ## 0.7.0
 
 - The checks have a program. It compares settings, metadata, addresses, language versions, blocks and the complete output with the sources, in seconds and equally thorough every time. Claude reads fewer instructions and

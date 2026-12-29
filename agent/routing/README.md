@@ -53,6 +53,7 @@ Every module states for each kind of rule `yes`, `partly` or `no`, and for `part
 | `302`, `307` | The address leads somewhere else for a while |
 | `410` | The content was removed on purpose and has no replacement |
 | `main address` | `http://` and the variant with or without `www.` lead to `baseUrl`. This follows from `baseUrl` and is not in `data/redirects.json` |
+| `other domains` | Addresses requested at a domain they do not belong to lead to the right one. Only matters if `data/site.json` has `domains`, see [domains.md](../skills/create-page/references/domains.md). Missing counts as `no` |
 
 If this depends on the server or the plan of the user, the module says how to find out during the setup.
 
