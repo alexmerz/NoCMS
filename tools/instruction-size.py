@@ -40,6 +40,7 @@ TASKS = {
                              'backend/README.md', 'backend/manual/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md'],
     'Change a setting': [skill('setup'), CP + 'site-settings.md', skill('create-page'), *STORE, *PURE],
     'Upload with SFTP': [skill('deploy'), 'backend/README.md', 'backend/sftp/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md', *CHECK],
+    'Upload to Firebase': [skill('deploy'), 'backend/README.md', 'backend/gcp-simple-firebase/BACKEND.md', 'routing/README.md', 'routing/firebase/ROUTING.md', *CHECK],
     'Set a date for a recheck': [skill('recheck'), CP + 'recheck.md', skill('create-page'), *STORE],
 }
 

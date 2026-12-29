@@ -21,6 +21,7 @@ If neither exists, say so and ask. Otherwise the same applies as for [backend mo
 | --- | --- |
 | [pages](pages/ROUTING.md) | Default. Only pages in the output that forward to the new address |
 | [htaccess](htaccess/ROUTING.md) | Rules in the `.htaccess` of an Apache server, with any backend module that can bring the file there |
+| [firebase](firebase/ROUTING.md) | Rules in the configuration of Firebase Hosting, together with a backend module that uploads there |
 | [manual](manual/ROUTING.md) | The user enters the rules at the server or the provider |
 
 **If `routing` is missing,** the website is from a version before 0.4.0. Then this applies until the `setup` skill has brought it up to date:
@@ -55,7 +56,9 @@ Every module states for each kind of rule `yes`, `partly` or `no`, and for `part
 | `main address` | `http://` and the variant with or without `www.` lead to `baseUrl`. This follows from `baseUrl` and is not in `data/redirects.json` |
 | `other domains` | Addresses requested at a domain they do not belong to lead to the right one. Only matters if `data/site.json` has `domains`, see [domains.md](../skills/create-page/references/domains.md). Missing counts as `no` |
 
-If this depends on the server or the plan of the user, the module says how to find out during the setup.
+If this depends on the server or the plan of the user, the module says how to find out during the setup. If it depends on a setting, the cell begins with ``yes, with `name` ``, where `name` is
+in `routingSettings`. Without it, the kind counts as `no`, unless the module names
+another default.
 
 It also states:
 

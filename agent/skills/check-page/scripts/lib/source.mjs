@@ -281,7 +281,8 @@ export function checkSource(site, { report, note, left }) {
     if (site.addresses.has(rule.from)) report('redirects', R, `${rule.from} is in use by ${site.addresses.get(rule.from)}`);
     if (rule.to !== undefined && !site.addresses.has(rule.to)) report('redirects', R, `${rule.from} leads to ${rule.to}, which does not exist`);
     const [possible, instead] = site.routing[String(status)] ?? [];
-    if (possible && !/^`?yes/.test(possible)) (weak[`${status}: ${possible}. ${instead ?? ''}`] ??= []).push(rule.from);
+    const setting = /^yes, with `(\w+)/.exec(possible ?? '')?.[1];
+    if (possible && (!/^`?yes/.test(possible) || (setting && !config.routingSettings?.[setting]))) (weak[`${status}: ${possible}. ${instead ?? ''}`] ??= []).push(rule.from);
   }
   if (config.routingNotices !== 'once') for (const [text, list] of Object.entries(weak)) note('redirect-notices', R, `${text} (${list.length} ${list.length === 1 ? 'rule' : 'rules'}: ${list.slice(0, 5).join(', ')}${list.length > 5 ? ' …' : ''})`);
 

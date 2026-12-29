@@ -22,6 +22,7 @@ before running them for the first time or after a change, and do not run anythin
 | --- | --- |
 | [manual](manual/BACKEND.md) | Default. The user copies the files to any web server |
 | [sftp](sftp/BACKEND.md) | Uploads the files to any hosting with SFTP |
+| [gcp-simple-firebase](gcp-simple-firebase/BACKEND.md) | Uploads the files to Firebase Hosting in the Google Cloud |
 
 ## Rules for modules
 

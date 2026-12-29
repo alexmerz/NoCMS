@@ -1,0 +1,132 @@
+# Backend module: gcp-simple-firebase
+
+Brings the website to [Firebase Hosting](https://firebase.google.com/docs/hosting) in the Google Cloud: a worldwide CDN with HTTPS, without a server to maintain. The domain can stay with any provider.
+
+**Not proven yet:** this module follows the documentation of Firebase and has not been tried out with a real project. Say so during the setup, and check the live website thoroughly after the first upload.
+If the user wants to test the module for the plugin, follow [TESTING.md](TESTING.md).
+
+This module describes what has to be achieved. Which program is used is decided on the computer of the user, see "Tools".
+
+## Requirements
+
+| Name | Value |
+| --- | --- |
+| `urlStyle` | `directory` or `file` |
+| `errorPage` | `404.html` |
+| `images` | `output` |
+| `serverFiles` | `no` |
+| `domains` | `yes` |
+
+`baseUrl` must not contain a path. Redirects belong to the configuration that is uploaded with the files, so use the routing module [firebase](../../routing/firebase/ROUTING.md) with it.
+
+## Setup
+
+1. **Plan.** The user chooses it. Explain the difference in plain words, with the numbers from the [pricing page](https://firebase.google.com/pricing) looked up at this moment, because they change:
+
+   | | Spark | Blaze |
+   | --- | --- | --- |
+   | Payment method | not needed | needed, the user stores it with Google |
+   | Free of charge | storage and transfer up to a limit (on 2026-12-29: 10 GB of storage, and 360 MB a day or 10 GB a month of transfer, the pages of Google differ) | the same amount |
+   | Above that | the website is **switched off** until the limit starts anew | it stays online, and every further GB costs money ($0.15 for transfer) |
+   | Surprising costs | not possible | possible, for example if somebody loads files on purpose. **A budget alert only sends an email. It does not stop anything** |
+   | Removed pages | answer with 404 | can answer with 410, "gone for good", through a small additional service |
+
+   Spark is enough for most small websites, and is the suggestion if the user is unsure. Blaze is right if the website must never be switched off, or if 410 matters. The way back is possible. Never choose Blaze for the user, never link a
+   billing account, and recommend a budget alert with a small amount, such as 5 $, before the first upload.
+2. **Limits.** Tell the user before they decide: only the redirects 301 and 302 are possible. 308 becomes 301 and 307 becomes 302. For visitors who open a page, there is no difference, only forms could lose what was entered. See the
+   overview in the routing module.
+3. **Project.** The user creates it in the [Firebase console](https://console.firebase.google.com), accepts the terms and activates Hosting there. Google Analytics is not needed. The id of the project cannot be changed later. It is normally
+   also the name of the first site, and so part of its address `<site>.web.app`.
+4. **Tool and login,** see "Tools". The user logs in themselves, in the browser.
+5. **Settings.** Enter them in `backendSettings` in `data/site.json`:
+
+   | Name | Required | Meaning |
+   | --- | --- | --- |
+   | `project` | yes | Id of the Firebase project |
+   | `site` | yes | Id of the Hosting site for `baseUrl`. The first one normally has the name of the project |
+   | `plan` | yes | `spark` or `blaze`, as the user has chosen |
+   | `storage` | yes | Directory on the computer for the record of the uploads. Ask for it, suggest `deploy/gcp-simple-firebase`. Not in a directory of the website that is generated, recorded or public |
+   | `domains` | only with several | The site of every further domain, see "Several domains" |
+
+6. **Look around.** If the site already has a release, show the user what is there. **An upload always replaces the complete content of a site.** If it is not from this website, stop and ask whether another site should be used.
+7. **Domain.** When the website works at `<site>.web.app`, connect the domain in the console, under Hosting. It names the DNS records, and the user enters them at the provider of the domain. Explain this for their provider. Point out:
+   - Records of the old hosting for the same name have to go. Email (`MX`) and other names stay as they are.
+   - If a website is already online at the domain, use the advanced setup, which creates the certificate first, so that there is no interruption.
+   - The record that proves the ownership has to stay, otherwise the certificate is not renewed. It can take up to 24 hours until everything works.
+   - Add the variant with or without `www.` as well, as a redirect to `baseUrl`. The console offers that.
+8. **Releases.** Every upload stays as a release and uses storage. Suggest keeping only the last 10, a setting of the site in the console.
+9. **Privacy.** Google delivers the website and sees the IP addresses of visitors. Say that this probably belongs into the privacy notice of the website. Do not write legal texts yourself.
+
+## Tools
+
+The tool must be able to: log in as the user without a password in the chat or a file, upload a directory and a configuration to a named site, create a preview, and name the releases of a site.
+
+| Available | Possible way |
+| --- | --- |
+| [Firebase CLI](https://firebase.google.com/docs/cli) | Deploys the prepared directory, see "Deploy". There is a version as a single file, and one for Node.js |
+| `gcloud`, or another way to get a token of the user | The [REST API](https://firebase.google.com/docs/hosting/api-deploy) of Hosting |
+
+Install nothing unasked. Do not create a key file of a service account: it would be a permanent password on the disk. Never ask for a token, and never show one.
+
+## Deploy
+
+### Prepare
+
+Create a new, empty directory outside of the website, which contains exactly what goes online. It is a frozen copy: what the user confirms is what is uploaded, even if the website changes in the meantime.
+
+- one directory per site: the contents of `www-public/`, and with several domains of `www-domains/<host>/`
+- the configuration `firebase.json`: the directory of each site and the `redirects` and `rewrites` of the routing module. Nothing that changes addresses, such as `cleanUrls` or `trailingSlash`, and no rule that delivers a page for unknown
+  addresses, because they would then no longer return 404
+
+[scripts/prepare.mjs](scripts/prepare.mjs) does this and needs only Node.js 18 or newer:
+
+```sh
+node scripts/prepare.mjs <directory of the website> --out <new directory> --rules <file of the routing module>
+```
+
+### Plan
+
+Compare with the record of the last upload, `gcp-simple-firebase.json` in the directory of `storage`, and show for every site: project, site and address, the number and names of new, changed and **removed** files, and the rules that change. The script
+prints this. Without a record, or if the newest release of the site is not the recorded one, say that everything on the site is replaced and that it is not known what is lost.
+
+Offer a **preview**: a separate address with exactly this content, for example `firebase hosting:channel:deploy <name>`. It expires on its own. Everyone who knows the address can open it, so it is not for secrets.
+
+Then ask. One consent covers new, changed and removed files and the rules of all sites shown, because Firebase replaces everything at once. If the user does not want a file removed, it has to stay in the output.
+
+### Upload
+
+1. Deploy the prepared directory, only Hosting, for example `firebase deploy --only hosting` in this directory. Visitors get the new state at once, with files and rules together. With several domains, the order is: the domain that gets a language first.
+2. Stop at an error and find out what is online. A site without a new release still shows the old state.
+3. Record the upload only for the sites that worked: `node scripts/prepare.mjs <directory of the website> --out <directory> --record`, with `--only <host>` for a single one. Then delete the prepared directory.
+
+The record contains `project`, and for every site `time`, `files` (path and SHA-256) and `rules`. It contains no secrets. If it is lost, nothing is broken, only the next plan cannot name differences.
+
+## Several domains
+
+Every further domain needs a site of its own in the same project, because a site shows the same at all its domains. Creating one is free, but its name can never be used again after deleting it. The settings are in `domains` in `backendSettings`:
+
+```json
+"domains": { "example.de": { "site": "example-german" }, "example.net": { "site": "example-net" } }
+```
+
+This applies to `website` and to `redirect`, see [domains.md](../../skills/create-page/references/domains.md). The site of a domain with `redirect` contains only rules and a small page that nobody sees. The redirect the console offers when connecting a
+domain is not enough for this, unless the domain leads to the start page and nothing else.
+
+## Verify
+
+Browsers may keep the old state for up to an hour. Request with a tool, not in the browser:
+
+- [ ] `baseUrl` is delivered over HTTPS with a valid certificate, `http://` and the other variant of `www.` redirect there. Before the domain is connected, check `<site>.web.app` and say what is still open
+- [ ] The start page, one article, the CSS, one image, `robots.txt` and `sitemap.xml` are delivered with status 200 and match the local files
+- [ ] An address without the slash at the end leads to the one with it (`urlStyle` `directory`), `.html` stays (`file`)
+- [ ] An address that does not exist returns the status 404 with the error page
+- [ ] The checks of the routing module
+- [ ] `data/`, `config/`, `history/`, `deploy/` and `firebase.json` are not accessible
+
+The website stays reachable at `<site>.web.app` as well. The canonical URL tells search engines which address counts.
+
+## Undo
+
+- **The state before an upload:** Firebase keeps earlier releases. Roll back in the console, or let the tool release the earlier version again, after consent. This includes the rules. The record then no longer fits, so say in the next plan that it is
+  not reliable. The sources do not change, so the next upload would bring the changes back.
+- **An earlier state of the content:** restore it with the `history` skill, generate and deploy again.
