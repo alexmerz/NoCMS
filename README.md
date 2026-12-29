@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.6.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.7.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -32,7 +32,7 @@ writes the source, generates the pages, checks the result and records the change
 - **Rechecks:** a date or a period after which an article should be looked at again
 - **Redirects and removed pages:** when an address changes or disappears, Claude remembers what visitors should get instead, and says what your server can do with it
 - **Upload over SFTP**, with a plan beforehand, separate consent for overwriting and deleting, and a backup of everything that is replaced
-- **Checks** of links, metadata, accessibility and content
+- **Checks** of links, metadata, accessibility and content. With Node.js on your computer, a program does the part that needs no judgement in a few seconds. Without it, Claude does everything
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
 
@@ -194,6 +194,9 @@ To try out changes to the plugin, start Claude Code with `claude --plugin-dir ./
 
 Claude reads the instructions again in every chat, so they should stay short: what only one module needs belongs in its directory, and what is rarely needed in a file of its own that is read only then.
 `python tools/instruction-size.py` compares the size for typical tasks with the last release. Run it before every release.
+
+The `check-page` skill has a program for everything that can be decided without judgement. The checklists stay the only place that says what is checked: the program reads them and leaves open what it cannot do.
+After every change to the checklists, the data format or the program, run `python tools/test-check.py`. It builds mistakes into the example website, at least one for every item, and the program has to find them.
 
 ## License
 

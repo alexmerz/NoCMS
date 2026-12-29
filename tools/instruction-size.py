@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CP = 'skills/create-page/references/'
 SETUP = 'skills/setup/references/'
+PROGRAM = 'skills/check-page/scripts/check.mjs'
 PARTS_OF = {
     CP + 'site-settings.md': CP + 'data-format.md', CP + 'sources.md': CP + 'data-format.md', CP + 'recheck.md': CP + 'data-format.md',
     CP + 'public-changes.md': CP + 'data-format.md', CP + 'categories-tags.md': CP + 'data-format.md', CP + 'add-language.md': 'skills/create-page/SKILL.md',
@@ -27,16 +28,18 @@ def skill(name):
 STORE = ['store/README.md', 'store/files/STORE.md']
 PURE = [skill('render'), 'render/pure-static-html/RENDER.md', 'render/pure-static-html/STRUCTURED-DATA.md']
 ASTRO = [skill('render'), 'render/astro/RENDER.md']
-CHECK = [skill('check-page')] + [f'skills/check-page/references/{n}.md' for n in ('technical', 'accessibility', 'content')]
-ARTICLE = [skill('create-page'), CP + 'data-format.md', CP + 'addresses.md', CP + 'internal-links.md', *STORE, *CHECK, 'render/pure-static-html/CHECKS.md']
+CHECK = [skill('check-page')] + [f'skills/check-page/references/{n}.md' for n in ('accessibility', 'content')]
+LISTS = ['skills/check-page/references/technical.md', 'render/pure-static-html/CHECKS.md', 'render/astro/CHECKS.md']  # without the program
+ARTICLE = [skill('create-page'), CP + 'data-format.md', CP + 'addresses.md', CP + 'internal-links.md', *STORE, *CHECK]
 TASKS = {
     'Write an article': ARTICLE + PURE,
     'Write an article with sources and an image': ARTICLE + PURE + [CP + 'sources.md', CP + 'images.md', 'render/pure-static-html/IMAGES.md'],
-    'Write an article, Astro': ARTICLE + ASTRO + ['render/astro/CHECKS.md'],
+    'Write an article, without the check program': ARTICLE + PURE + LISTS[:2],
+    'Write an article, Astro': ARTICLE + ASTRO,
     'Set up a new website': [skill('setup'), SETUP + 'new-website.md', skill('create-page'), CP + 'data-format.md', CP + 'site-settings.md', CP + 'addresses.md', *STORE, 'render/README.md', *PURE, *CHECK,
-                             'render/pure-static-html/CHECKS.md', 'backend/README.md', 'backend/manual/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md'],
+                             'backend/README.md', 'backend/manual/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md'],
     'Change a setting': [skill('setup'), CP + 'site-settings.md', skill('create-page'), *STORE, *PURE],
-    'Upload with SFTP': [skill('deploy'), 'backend/README.md', 'backend/sftp/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md', *CHECK, 'render/pure-static-html/CHECKS.md'],
+    'Upload with SFTP': [skill('deploy'), 'backend/README.md', 'backend/sftp/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md', *CHECK],
     'Set a date for a recheck': [skill('recheck'), CP + 'recheck.md', skill('create-page'), *STORE],
 }
 
@@ -72,5 +75,7 @@ size = lambda read: sum(tokens(m[1]) for m in (description(read(skill(n))) for n
 line('Every chat: descriptions of the skills', size(before), size(now))
 for task, names in TASKS.items():
     names = list(dict.fromkeys(names))
-    old = {name if before(name) is not None else PARTS_OF.get(name) for name in names} - {None}
+    # up to 0.6.1 the checklists were always read
+    lists = LISTS[:2] + (LISTS[2:] if 'render/astro/RENDER.md' in names else []) if CHECK[0] in names and before(PROGRAM) is None else []
+    old = {name if before(name) is not None else PARTS_OF.get(name) for name in [*names, *lists]} - {None}
     line(task, sum(tokens(before(name) or '') for name in old), sum(tokens(now(name)) for name in names))

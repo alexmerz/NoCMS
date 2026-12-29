@@ -30,7 +30,7 @@ Texts and addresses are the same with both, and changing later is possible.
 | `RENDER.md` | Setup for a new website, scope after a change, removing pages, generation rules |
 | `STRUCTURED-DATA.md` | Optional: rules for data for search engines |
 | `IMAGES.md` | Optional: sizes and formats of images |
-| `CHECKS.md` | Checks of the output, in addition to the checklists of `check-page` |
+| `CHECKS.md` | Checks of the output, in addition to the checklists of `check-page`. Items that begin with a name in backticks are done by its check program, which lists all others as open |
 | `assets/` | Starter templates and files, copied to the website during setup |
 
 Rules for modules:

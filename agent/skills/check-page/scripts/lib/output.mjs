@@ -1,0 +1,409 @@
+// Checks of the output in www-public/ against the source
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { decode, imageSize, letters, listFiles, markdown, parseHtml, readText, xmlProblem } from './read.mjs';
+import { safeDecode } from './source.mjs';
+
+const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/;
+const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const newest = (a, b) => Date.parse(b) - Date.parse(a);
+
+export function checkOutput(site, { report, note, left }) {
+  const { config, languages, base } = site;
+  const O = site.file('www-public');
+  const files = new Set(listFiles(O));
+  const at = (name) => path.join(O, name);
+  const basePath = new URL(`${base}/`).pathname;
+  const astro = config.render === 'astro' ? site.json('design/nocms.json', {}) : {};
+
+  // --- What there should be ---
+  const canonical = (p) => p.canonical ?? site.urlOf(p.address);
+  const listed = (p) => p.robotsIndex !== 'noindex' && canonical(p) === site.urlOf(p.address);
+  const home = (l) => ({ name: config.languages[l].strings?.home, url: site.urlOf(l) });
+  const crumb = (l, id) => ({ name: site.categories[id]?.label?.[l], url: site.urlOf(site.categoryAddress(l, id)) });
+  const expected = new Map();
+  for (const p of site.livePages) {
+    const group = p.variantGroup ? site.livePages.filter((x) => x.variantGroup === p.variantGroup) : [p];
+    const variants = group.filter(listed);
+    const alternates = variants.length > 1 && listed(p) ? [...variants.map((x) => [x.l, site.urlOf(x.address)]), ...variants.filter((x) => x.l === site.primary).map((x) => ['x-default', site.urlOf(x.address)])] : [];
+    const page = {
+      kind: p.type, source: p, where: p.where, l: p.l, title: p.title, seoTitle: p.seoTitle ?? `${p.title} – ${config.name}`, description: p.seoDescription ?? p.abstract, canonical: canonical(p), url: site.urlOf(p.address),
+      robots: `${p.robotsIndex ?? 'index'}, ${p.robotsFollow ?? 'follow'}`, variants: Object.fromEntries(group.map((x) => [x.l, x.address])), alternates, address: p.address,
+      trail: p.article ? [home(p.l), ...(site.categories[p.primaryCategory]?.path ?? []).map((c) => crumb(p.l, c)), { name: p.title, url: site.urlOf(p.address) }] : null,
+      data: p.article ? ['Article', 'BreadcrumbList'] : p.address === p.l ? [config.publisher?.type === 'person' ? 'Person' : 'Organization'] : [],
+    };
+    expected.set(site.fileOf(p.address), page);
+    if (p.address === site.primary && site.rootPage !== 'redirect') expected.set('index.html', page);
+  }
+  for (const o of site.overviews) {
+    const title = o.entry.label?.[o.l];
+    const description = o.entry.description?.[o.l] ?? config.languages[o.l].strings?.overview?.replace('{name}', title);
+    expected.set(site.fileOf(o.address), {
+      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.items, title, seoTitle: `${title} – ${config.name}`, description, canonical: site.urlOf(o.address), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
+      variants: Object.fromEntries(site.overviews.filter((x) => x.kind === o.kind && x.id === o.id).map((x) => [x.l, x.address])), data: ['BreadcrumbList'],
+      trail: [home(o.l), ...(o.kind === 'category' ? o.entry.path.slice(0, -1).map((c) => crumb(o.l, c)) : []), { name: title, url: site.urlOf(o.address) }],
+    });
+  }
+  for (const a of site.profiles) {
+    const title = site.nameOf(a.id);
+    expected.set(site.fileOf(a.address), {
+      kind: 'author', id: a.id, l: a.l, where: `data/authors/${a.id}.json`, items: a.items, title, seoTitle: `${title} – ${config.name}`, description: site.authors[a.id].summary?.[a.l], canonical: site.urlOf(a.address), url: site.urlOf(a.address), robots: 'index, follow', alternates: [],
+      address: a.address, variants: Object.fromEntries(site.profiles.filter((x) => x.id === a.id).map((x) => [x.l, x.address])), data: ['ProfilePage', 'BreadcrumbList'], trail: [home(a.l), { name: title, url: site.urlOf(a.address) }],
+    });
+  }
+  const redirects = new Map();
+  if (site.rootPage === 'redirect') redirects.set('index.html', { to: site.primary, id: 'output-root' });
+  if (site.requirement.pages === 'yes') for (const r of site.redirects) if (r.to !== undefined) redirects.set(site.fileOf(r.from), { to: r.to, id: 'output-forwarding' });
+  const errorPage = site.requirement.errorPage && site.requirement.errorPage !== 'none' ? site.requirement.errorPage.replace(/^\//, '') : null;
+
+  // --- Which files exist ---
+  const drafts = new Map(site.pages.filter((p) => !p.live && p.address).map((p) => [site.fileOf(p.address), p.where]));
+  const gone = new Set(site.redirects.filter((r) => r.status === 410).map((r) => site.fileOf(r.from)));
+  const html = [...files].filter((f) => f.endsWith('.html'));
+  for (const [f, page] of expected) if (!files.has(f)) report({ category: 'output-overviews', tag: 'output-overviews', author: 'output-authors' }[page.kind] ?? (f === 'index.html' ? 'output-root' : 'output-pages'), page.where, `the page is missing in the output: ${f}`);
+  for (const f of html) {
+    if (expected.has(f) || redirects.has(f) || f === errorPage) continue;
+    if (gone.has(f)) report('output-gone', `www-public/${f}`, 'the address has the status 410, but there is still a page');
+    else if (drafts.has(f)) report('output-unpublished', `www-public/${f}`, `${drafts.get(f)} is not published`);
+    else report('output-orphans', `www-public/${f}`, 'there is no source for this page');
+  }
+  if (!site.requirement.pages) left('output-forwarding');
+  if (!site.requirement.errorPage) left('output-error-page');
+
+  // --- All pages ---
+  const docs = new Map();
+  for (const f of html) docs.set(f, parseHtml(readText(at(f))));
+  const pageUrl = (f) => `${base}/${f.replace(/(^|\/)index\.html$/, '$1')}`;
+  const toFile = (url) => { const p = safeDecode(url.pathname); if (!p.startsWith(basePath)) return null; const rest = p.slice(basePath.length); return rest === '' || rest.endsWith('/') ? `${rest}index.html` : rest; };
+  const wrongStart = new Set([`${base}/`, `${base}/${site.primary}/`].filter((u) => u !== site.urlOf(site.primary)));
+  const refresh = (doc) => doc.first((e) => e.tag === 'meta' && e.attrs['http-equiv']?.toLowerCase() === 'refresh');
+  const meta = (doc, key) => doc.first((e) => e.tag === 'meta' && (e.attrs.name === key || e.attrs.property === key))?.attrs.content;
+  const squash = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
+  const hiddenTexts = { list: new Map(), push([text, what]) { if (!this.list.has(text)) this.list.set(text, what); } };
+  const hiddenTimes = new Map();
+  const publicTimes = new Set([...site.pages, ...Object.values(site.blocks)].flatMap((p) => [p.displayPublished, p.reviewedAt, ...(p.changes ?? []).map((c) => c?.date), ...(p.sources ?? []).map((s) => s?.accessed)]).filter(Boolean));
+  for (const p of [...site.pages, ...Object.values(site.blocks)]) {
+    for (const key of ['searchIntent', 'recheckNote', 'useWhen']) if (letters(p[key] ?? '').length > 14) hiddenTexts.push([letters(p[key]), `"${key}" of ${p.where}`]);
+    for (const key of ['lastModified', 'firstPublished']) if (p[key] && !publicTimes.has(p[key])) hiddenTimes.set(p[key], `"${key}" of ${p.where}`);
+    if (p.mode === 'generated') for (const c of p.md.chunks) if (c.text && letters(c.text).length > 14) hiddenTexts.push([letters(c.text), `the instruction of ${p.where}`]);
+  }
+  for (const [id, c] of Object.entries(site.blockCategories)) for (const d of Object.values(c.description ?? {})) if (letters(d).length > 14) hiddenTexts.push([letters(d), `the description of the block category "${id}"`]);
+
+  const internal = Object.values(site.json('config/editors.json', {})).map((e) => letters(e.responsibility ?? '')).filter((t) => t.length > 14);
+
+  for (const [f, doc] of docs) {
+    const where = `www-public/${f}`;
+    const url = pageUrl(f);
+    const isRedirect = Boolean(refresh(doc));
+    const raw = readText(at(f));
+    if (doc.problems.length) report('output-links', where, `the HTML is damaged: ${doc.problems[0]}`);
+    const whole = letters(decode(raw));
+    for (const [text, what] of hiddenTexts.list) if (whole.includes(text)) report('output-internal', where, `contains ${what}`);
+    for (const [time] of raw.matchAll(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)/g)) if (hiddenTimes.has(time)) report('output-internal', where, `contains ${hiddenTimes.get(time)}`);
+    if (internal.some((t) => whole.includes(t))) report('editors', where, 'contains text from config/editors.json');
+    const code = (e) => ['code', 'pre', 'script', 'style'].includes(e.tag);
+    const visible = doc.elements.length ? doc.text(undefined, code) + doc.elements.flatMap((e) => (code(e) ? [] : Object.values(e.attrs))).join('\n') : '';
+    const placeholder = /\{\{[^{}\n]*\}\}/.exec(visible);
+    if (placeholder) report('output-placeholders', where, `a placeholder is left: ${placeholder[0].slice(0, 60)}`);
+
+    // links and files
+    const main = doc.first('main');
+    for (const e of doc.elements) {
+      const targets = [];
+      if (['a', 'link', 'area'].includes(e.tag) && e.attrs.href !== undefined && !/\b(canonical|alternate)\b/.test(e.attrs.rel ?? '')) targets.push(e.attrs.href);
+      if (['img', 'script', 'source', 'video', 'audio', 'iframe'].includes(e.tag) && e.attrs.src) targets.push(e.attrs.src);
+      if (e.attrs.srcset) targets.push(...e.attrs.srcset.split(/,\s+/).map((x) => x.trim().split(/\s+/)[0]));
+      for (const target of targets) {
+        let to;
+        try { to = new URL(target, url); } catch { report('output-links', where, `the address cannot be read: ${target}`); continue; }
+        if (!/^https?:$/.test(to.protocol) || host(to.href) !== host(base)) continue;
+        const goal = toFile(to);
+        if (goal === null) continue;
+        if (site.requirement.images === 'url' && e.tag === 'img' && !files.has(goal)) continue;
+        if (!files.has(goal)) {
+          const other = [...files].find((x) => x.toLowerCase() === goal.toLowerCase());
+          report('output-links', where, `${target} leads to nothing${other ? `, but there is ${other}` : ''}`);
+          continue;
+        }
+        if (e.tag !== 'a') continue;
+        if (to.hash && to.hash !== '#' && docs.has(goal)) { const id = safeDecode(to.hash.slice(1)); if (!docs.get(goal).first((x) => x.attrs.id === id || x.attrs.name === id)) report('output-links', where, `the anchor ${target} does not exist`); }
+        if (isRedirect || target.startsWith('#')) continue;
+        if (/\.md$/.test(to.pathname) || (docs.has(goal) && refresh(docs.get(goal))) || (config.urlStyle !== 'file' && /index\.html$/.test(to.pathname))) report('output-link-form', where, `${target} should lead directly to the page`);
+        if (wrongStart.has(to.origin + to.pathname)) report('output-root-url', where, `${target} should be ${site.urlOf(site.primary)}`);
+      }
+      if (e.tag === 'a' && main && doc.inside(e, main)) {
+        const external = /^https?:/i.test(e.attrs.href ?? '') && host(e.attrs.href) !== host(base);
+        const rel = (e.attrs.rel ?? '').split(/\s+/);
+        if (external && config.externalLinksNewTab !== false) { if (e.attrs.target !== '_blank' || !rel.includes('noopener')) report('output-external', where, `${e.attrs.href} needs target="_blank" and rel="noopener"`); } else if (e.attrs.target) report('output-external', where, `${e.attrs.href} must not have a "target"`);
+      }
+    }
+  }
+
+  // --- Forwarding pages, start page, error page ---
+  for (const [f, { to, id }] of redirects) {
+    const doc = docs.get(f);
+    if (!doc) { report(id, `www-public/${f}`, 'the page forwarding to the new address is missing'); continue; }
+    const target = /url=\s*['"]?([^'"]+)/i.exec(refresh(doc)?.attrs.content ?? '')?.[1];
+    if (!target || new URL(target, pageUrl(f)).href !== site.urlOf(to)) report(id, `www-public/${f}`, `the page must forward to ${site.urlOf(to)}, it leads to ${target ?? 'nothing'}`);
+  }
+  if (site.requirement.pages === 'no') for (const r of site.redirects) if (r.to !== undefined && docs.has(site.fileOf(r.from))) report('output-forwarding', `www-public/${site.fileOf(r.from)}`, 'the routing module wants no forwarding pages');
+  const root = docs.get('index.html');
+  const second = docs.get(`${site.primary}/index.html`);
+  if (site.rootPage !== 'redirect' && root && second) {
+    const shape = (doc, f) => JSON.stringify([doc.elements.map((e) => [e.tag, Object.entries(e.attrs).filter(([k]) => !/^data-astro/.test(k)).map(([k, v]) => [k, (k === 'href' || k === 'src') && !v.startsWith('#') ? new URL(v, pageUrl(f)).href : k === 'srcset' ? v.split(/,\s+/).map((x) => { const [u, w] = x.trim().split(/\s+/); return [new URL(u, pageUrl(f)).href, w]; }) : v])]), squash(doc.text(undefined))]);
+    if (shape(root, 'index.html') !== shape(second, `${site.primary}/index.html`)) report('output-root', 'www-public/index.html', `differs from www-public/${site.primary}/index.html`);
+  }
+  if (errorPage) {
+    const doc = docs.get(errorPage);
+    if (!doc) report('output-error-page', `www-public/${errorPage}`, 'the page for unknown addresses is missing');
+    else {
+      if (!/noindex/.test(meta(doc, 'robots') ?? '')) report('output-error-page', `www-public/${errorPage}`, '"noindex" is missing');
+      for (const e of doc.elements) { const v = e.attrs.href ?? e.attrs.src; if (v && !/^(#|\/|[a-z][a-z0-9+.-]*:)/i.test(v)) { report('output-error-page', `www-public/${errorPage}`, `the link is relative: ${v}`); break; } }
+    }
+  }
+
+  // --- Structured data as described by the render module; of images only that there is a full address ---
+  const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)));
+  const kindOf = (x) => (x?.type === 'person' ? 'Person' : 'Organization');
+  const reference = (l, id) => { const a = site.authors[id] ?? {}; const person = a.type === 'person'; return clean({ '@type': kindOf(a), name: a.name, url: site.urlOf(site.authorAddress(l, id)), honorificPrefix: person ? a.honorificPrefix : undefined, jobTitle: person ? a.jobTitle?.[l] : undefined }); };
+  const publisher = (l) => {
+    const p = config.publisher ?? {};
+    const about = config.languages[l].aboutPage && site.byName[`${l}/${config.languages[l].aboutPage}`];
+    return clean({ '@type': kindOf(p), name: p.name, url: site.urlOf(about ? about.address : l), [p.type === 'person' ? 'image' : 'logo']: p.logo && 'image', sameAs: (p.profiles ?? []).map((x) => x.url) });
+  };
+  const organization = (name, url) => name && clean({ '@type': 'Organization', name, url });
+  const structured = {
+    Article: (page, s, cited) => clean({
+      headline: s.title, description: s.abstract, inLanguage: page.l, image: s.leadImage && ['image'], datePublished: s.displayPublished, author: (s.authors ?? []).map((id) => reference(page.l, id)), publisher: publisher(page.l),
+      mainEntityOfPage: clean({ '@type': 'WebPage', '@id': page.canonical, reviewedBy: (s.reviewedBy ?? []).map((id) => reference(page.l, id)), lastReviewed: s.reviewedAt }),
+      citation: [...new Map(cited.map((c) => [c.url ?? c.title, c])).values()].map((c) => clean({ '@type': 'CreativeWork', name: c.title, url: c.url, author: c.author?.split(',').map((n) => ({ '@type': 'Person', name: n.trim() })), publisher: organization(c.publisher) })),
+    }),
+    ProfilePage: (page, id) => {
+      const [a, l] = [site.authors[id], page.l];
+      const person = a.type === 'person';
+      return { url: page.canonical, inLanguage: l, mainEntity: clean({
+        ...reference(l, id), description: a.summary?.[l], image: a.image && 'image', sameAs: (a.profiles ?? []).map((p) => p.url), knowsAbout: (a.expertise ?? []).map((e) => e.label?.[l]), worksFor: person ? organization(a.affiliation?.name, a.affiliation?.url) : undefined,
+        hasCredential: person ? (a.credentials ?? []).map((c) => clean({ '@type': 'EducationalOccupationalCredential', name: c.name?.[l], url: c.url, recognizedBy: organization(c.issuer) })) : undefined,
+      }) };
+    },
+  };
+  // The first difference as [path, is, should]
+  const difference = (is, should, at = '') => {
+    if (/(^|\.)(image|logo)(\.0)?$/.test(at) && typeof is === 'string') return should === 'image' && /^https?:\/\//.test(is) ? null : [at, is, should ?? 'nothing'];
+    if (is === null || should === null || typeof is !== 'object' || typeof should !== 'object') return is === should ? null : [at, is, should];
+    for (const k of new Set([...Object.keys(should), ...Object.keys(is)])) { const d = difference(is[k], should[k], at ? `${at}.${k}` : k); if (d) return d; }
+    return null;
+  };
+  const compare = (where, data, type, should) => {
+    const { '@context': context, '@type': _, dateModified, ...is } = data.find((d) => d['@type'] === type) ?? {};
+    if (!context) return; // missing, reported already
+    const d = difference(is, should);
+    const show = (v) => (v === undefined ? 'nothing' : JSON.stringify(v).slice(0, 90));
+    if (d) report(/^author\b/.test(d[0]) ? 'output-byline' : 'output-structured-data', where, `"${d[0]}" of "${type}" is ${show(d[1])}, expected ${show(d[2])}`);
+  };
+
+  // --- Every page compared with its source ---
+  for (const [f, page] of expected) {
+    const doc = docs.get(f);
+    if (!doc) continue;
+    const where = `www-public/${f}`;
+    const own = page.source?.template ? note : report; // a template of the user may arrange things differently
+    const main = doc.first('main') ?? doc.first('body');
+    const text = letters(doc.text(main));
+    const { l, source: s } = page;
+    const absolute = (href) => new URL(href, pageUrl(f)).href;
+    const differs = (id, what, is, should) => { if (squash(is) !== squash(should)) report(id, where, `${what} is "${squash(is).slice(0, 90)}", expected "${squash(should).slice(0, 90)}"`); };
+    if (refresh(doc)) { report('output-pages', where, 'only forwards instead of showing the content'); continue; }
+    differs('output-lang', 'the language', doc.first('html')?.attrs.lang, l);
+    differs('output-metadata', '<title>', doc.first('title') && doc.text(doc.first('title')), page.seoTitle);
+    differs('output-metadata', 'the description', meta(doc, 'description'), page.description);
+    const h1 = doc.all('h1');
+    if (h1.length !== 1 || squash(doc.text(h1[0])) !== squash(page.title)) own('output-metadata', where, `there must be exactly one <h1> with the title "${page.title}"`);
+    for (const [key, value] of [['og:title', page.title], ['og:description', page.description], ['og:url', page.canonical], ['og:type', { article: 'article', author: 'profile' }[page.kind] ?? 'website']]) differs('output-metadata', key, meta(doc, key), value);
+    differs('output-canonical', 'the canonical URL', doc.first((e) => e.tag === 'link' && e.attrs.rel === 'canonical')?.attrs.href, page.canonical);
+    differs('output-robots', '"robots"', meta(doc, 'robots'), page.robots);
+
+    // language selection and alternates
+    const alternates = doc.all((e) => e.tag === 'link' && e.attrs.rel === 'alternate' && e.attrs.hreflang).map((e) => `${e.attrs.hreflang} ${e.attrs.href}`).sort();
+    const wanted = page.alternates.map((a) => a.join(' ')).sort();
+    if (alternates.join() !== wanted.join()) report('output-alternates', where, `hreflang: ${alternates.join(', ') || 'none'}; expected: ${wanted.join(', ') || 'none'}`);
+    const selection = doc.all((e) => e.tag === 'a' && e.attrs.hreflang && (!main || !doc.inside(e, main)));
+    if (languages.length < 2) { if (selection.length) report('output-languages', where, 'there is a language selection, but only one language'); } else for (const k of languages) {
+      const target = site.urlOf(page.variants[k] ?? k);
+      if (!selection.some((e) => e.attrs.hreflang === k && absolute(e.attrs.href) === target)) report('output-languages', where, `the language selection does not lead to ${target}`);
+    }
+
+    // breadcrumb and structured data
+    const data = [];
+    for (const e of doc.all((x) => x.tag === 'script' && x.attrs.type === 'application/ld+json')) { try { data.push(JSON.parse(e.raw)); } catch (error) { report('output-structured-data', where, `not valid JSON: ${error.message}`); } }
+    for (const type of page.data) if (!data.some((d) => d['@type'] === type)) report('output-structured-data', where, `"${type}" is missing`);
+    if (page.trail) {
+      const crumbs = doc.first((e) => e.tag === 'nav' && /\bbreadcrumb\b/.test(e.attrs.class ?? ''));
+      const shown = crumbs ? doc.all((e) => e.tag === 'li' && doc.inside(e, crumbs)).map((e) => squash(doc.text(e))) : [];
+      const names = page.trail.map((c) => c.name);
+      if (shown.join('|') !== names.join('|')) (crumbs ? report : own)('output-breadcrumb', where, `the breadcrumb is "${shown.join(' › ')}", expected "${names.join(' › ')}"`);
+      const list = data.find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
+      if (list.map((i) => `${i.name} ${i.item}`).join('|') !== page.trail.map((c) => `${c.name} ${c.url}`).join('|')) report('output-breadcrumb', where, 'the breadcrumb in the structured data differs');
+    }
+
+    if (page.kind === 'author') compare(where, data, 'ProfilePage', structured.ProfilePage(page, page.id));
+    if (s && page.data[0] === kindOf(config.publisher)) { const { '@type': _, ...should } = publisher(l); compare(where, data, page.data[0], should); }
+
+    // listed articles
+    if (page.items) {
+      const id = page.kind === 'author' ? 'output-authors' : 'output-overviews';
+      const linked = new Set(doc.all((e) => e.tag === 'a' && e.attrs.href && doc.inside(e, main)).map((e) => absolute(e.attrs.href)));
+      for (const p of page.items) if (!linked.has(site.urlOf(p.address))) report(id, where, `the article "${p.title}" is missing`);
+      for (const p of site.livePages) if (p.article && linked.has(site.urlOf(p.address)) && !page.items.includes(p)) report(id, where, `the article "${p.title}" does not belong here`);
+    }
+
+    // dates
+    for (const e of doc.all('time')) {
+      const value = e.attrs.datetime ?? '';
+      if (/^\d{4}-\d\d-\d\d$/.test(value)) continue; // customized fields and values of blocks
+      if (!TIME.test(value)) { report('output-dates', where, `"datetime" is not complete: ${value}`); continue; }
+      const custom = [...Object.values(s?.custom ?? {}), ...(s?.md.chunks ?? []).flatMap((c) => Object.values(c.block?.values ?? {}))].includes(value);
+      if (!custom && /\d[:.]\d\d\b(?!\.)/.test(doc.text(e).replace(/\d{1,2}\.\d{1,2}\.\d{2,4}/, '')) !== (config.showTime === true)) report('output-dates', where, `"${squash(doc.text(e))}" ${config.showTime ? 'must' : 'must not'} show the time`);
+    }
+
+    // images
+    const images = doc.all((e) => e.tag === 'img' && doc.inside(e, main));
+    images.forEach((e, i) => {
+      const first = i === 0;
+      if ((e.attrs.loading === 'lazy') === first) own('output-images', where, first ? 'the first image must not have loading="lazy"' : `loading="lazy" is missing: ${e.attrs.src}`);
+      if (site.requirement.images !== 'output') return;
+      for (const [address, width] of (e.attrs.srcset ?? '').split(/,\s+/).filter(Boolean).map((x) => x.trim().split(/\s+/))) {
+        const file = toFile(new URL(address, pageUrl(f)));
+        const size = file && files.has(file) && imageSize(at(file));
+        if (size && `${size.width}w` !== width) report('output-images', where, `${address} is ${size.width} pixels wide, not ${width}`);
+      }
+    });
+    if (!s) continue;
+
+    if (s.leadImage) {
+      const image = meta(doc, 'og:image');
+      const file = image && host(image) === host(base) && /^https?:/.test(image) ? toFile(new URL(image)) : null;
+      if (!/^https?:\/\//.test(image ?? '')) report('output-og-image', where, `"og:image" must be a full address: ${image ?? 'missing'}`);
+      else if (site.requirement.images !== 'url' && host(image) === host(base) && !files.has(file)) report('output-og-image', where, `the file of "og:image" does not exist: ${image}`);
+    }
+
+    // changes, article data
+    const newestChange = s.changes?.[0]?.date;
+    const info = s.changeInfo ?? config.changeInfo ?? 'date';
+    if (s.article) {
+      differs('output-changes', 'article:modified_time', meta(doc, 'article:modified_time'), newestChange);
+      const article = data.find((d) => d['@type'] === 'Article');
+      if (article) {
+        differs('output-changes', '"dateModified"', article.dateModified, newestChange);
+      }
+      const byline = doc.all((e) => /\bmeta\b/.test(e.attrs.class ?? '') && doc.inside(e, main));
+      for (const id of s.authors ?? []) if (!doc.all((e) => e.tag === 'a' && e.attrs.href && byline.some((b) => doc.inside(e, b))).some((e) => absolute(e.attrs.href) === site.urlOf(site.authorAddress(l, id)) && squash(doc.text(e)) === site.nameOf(id))) own('output-byline', where, `the byline does not link to the author ${site.nameOf(id)}`);
+    }
+    const list = doc.first((e) => e.attrs.id === 'changes');
+    if (Boolean(list) !== (info === 'list' && Boolean(newestChange))) own('output-changes', where, list ? 'the list of changes must not be visible' : 'the list of changes is missing');
+    const times = doc.all((e) => e.tag === 'time' && doc.inside(e, main)).map((e) => e.attrs.datetime);
+    if (newestChange && newestChange !== s.displayPublished && times.includes(newestChange) !== (info !== 'none')) own('output-changes', where, info === 'none' ? 'the date of a change is visible' : 'the date of the newest change is not visible');
+
+    // text, blocks, sources, marked links, in the order of the source
+    let position = 0;
+    const cited = [...(s.sources ?? [])];
+    const marked = [...s.md.links];
+    const find = (chunk, id, origin, tell = report) => {
+      const needle = letters(chunk);
+      if (!needle) return;
+      const found = text.indexOf(needle, position);
+      if (found >= 0) position = found + needle.length;
+      else tell(id, where, `${text.includes(needle) ? 'at a different place than in the source' : 'missing or different'}: "${squash(chunk).slice(0, 80)}" from ${origin}`);
+    };
+    const walk = (chunks, id, origin, values, stack) => {
+      for (const c of chunks) {
+        if (c.block) {
+          const b = site.blocks[`${l}/${c.block.name}`];
+          if (!b || stack.includes(c.block.name)) continue;
+          cited.push(...(b.sources ?? []));
+          const shown = existsSync(site.file(`design/src/blocks/${c.block.name}.astro`)) ? note : report; // an own template decides
+          if (b.show?.includes('title')) find(b.title, 'output-blocks', b.where, shown);
+          if (b.show?.includes('abstract') && b.abstract) find(b.abstract, 'output-blocks', b.where, shown);
+          const content = c.block.content !== null ? markdown(c.block.content) : b.md;
+          marked.push(...content.links);
+          walk(content.chunks, 'output-blocks', c.block.content !== null ? origin : b.where, b.mode === 'fields' ? { values: c.block.values, fields: b.fields ?? [] } : null, [...stack, c.block.name]);
+          continue;
+        }
+        let chunk = c.text;
+        if (values && !c.code) {
+          const used = [...chunk.matchAll(/(?<!\{)\{([a-z][A-Za-z0-9]*)(\.label)?\}(?!\})/g)];
+          const kind = (name) => values.fields.find((x) => x.name === name)?.type;
+          if (used.some((m) => !m[2] && (values.values[m[1]] === undefined || ['date', 'datetime'].includes(kind(m[1]))))) continue;
+          chunk = chunk.replace(/(?<!\{)\{([a-z][A-Za-z0-9]*)(\.label)?\}(?!\})/g, (_, name, label) => (label ? values.fields.find((x) => x.name === name)?.label : values.values[name]) ?? '');
+        }
+        find(chunk, id, origin);
+      }
+    };
+    if (s.article && s.abstract && !text.includes(letters(s.abstract))) own('output-text', where, 'the abstract is missing');
+    walk(s.md.chunks, 'output-text', page.where, null, []);
+    if (s.article) compare(where, data, 'Article', structured.Article(page, s, cited));
+    const anchors = doc.all((e) => e.tag === 'a' && doc.inside(e, main));
+    for (const c of cited) if (c?.title && (!text.includes(letters(c.title)) || (c.url && !anchors.some((e) => e.attrs.href === c.url)))) own('output-sources', where, `the source is missing: ${c.title}`);
+    for (const m of marked.filter((x) => x.rel && !x.target.includes('{'))) if (!anchors.some((e) => e.attrs.href === m.target && m.rel.split(',').every((r) => (e.attrs.rel ?? '').split(/\s+/).includes(r.trim())))) report('output-rel', where, `the link ${m.target} needs rel="${m.rel}"`);
+  }
+
+  // --- Images and CSS ---
+  if (site.requirement.images === 'output') for (const f of files) {
+    if (!/^media\/.*\.(jpe?g|png|webp)$/i.test(f)) continue;
+    const size = imageSize(at(f));
+    if (size?.width > 1600) report('output-images', `www-public/${f}`, `is ${size.width} pixels wide, at most 1600 are useful`);
+  } else if (!site.requirement.images) left('output-images');
+  const css = site.file('design/style.css');
+  if (existsSync(css) && (!files.has('style.css') || !readFileSync(css).equals(readFileSync(at('style.css'))))) report('output-css', 'www-public/style.css', 'is not identical to design/style.css');
+
+  // --- Sitemap, feeds, robots.txt ---
+  const xml = (f) => {
+    if (!files.has(f)) { report('output-xml', `www-public/${f}`, 'the file is missing'); return null; }
+    const text = readText(at(f));
+    const problem = xmlProblem(text);
+    if (problem) { report('output-xml', `www-public/${f}`, problem); return null; }
+    return text;
+  };
+  const tag = (text, name) => { const m = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`).exec(text); return m ? decode(m[1].trim()) : undefined; };
+  const changed = (p) => p.changes?.[0]?.date ?? p.displayPublished;
+  const map = xml('sitemap.xml');
+  if (map) {
+    const latest = (items) => items.map(changed).sort(newest)[0];
+    const should = new Map([...site.livePages.filter(listed).map((p) => [site.urlOf(p.address), changed(p)]), ...[...site.overviews, ...site.profiles].map((o) => [site.urlOf(o.address), latest(o.items)])]);
+    const is = new Map([...map.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [tag(m[1], 'loc'), tag(m[1], 'lastmod')]));
+    for (const [url, date] of should) {
+      if (!is.has(url)) report('output-sitemap', 'www-public/sitemap.xml', `${url} is missing`);
+      else if (date && is.get(url) !== date) report('output-changes', 'www-public/sitemap.xml', `<lastmod> of ${url} is ${is.get(url)}, expected ${date}`);
+    }
+    for (const url of is.keys()) if (!should.has(url)) report('output-sitemap', 'www-public/sitemap.xml', `${url} does not belong here`);
+  }
+  for (const l of languages) {
+    const f = `${l}/feed.xml`;
+    const feed = xml(f);
+    if (!feed) continue;
+    const should = [...site.articles(l)].sort((a, b) => newest(a.displayPublished, b.displayPublished) || a.title.localeCompare(b.title, l)).slice(0, astro.feedLength ?? 20);
+    const is = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+    if (is.map((i) => tag(i, 'link')).join() !== should.map((p) => site.urlOf(p.address)).join()) report('output-feeds', `www-public/${f}`, `must contain the ${should.length} latest articles of this language, newest first`);
+    else is.forEach((item, i) => {
+      const date = tag(item, 'pubDate') ?? '';
+      const right = /^(\w{3}), \d{1,2} \w{3} \d{4} \d\d:\d\d:\d\d ([+-]\d{4}|GMT)$/.exec(date);
+      const day = new Date(Date.parse(should[i].displayPublished.slice(0, 10))).toUTCString().slice(0, 3);
+      if (!right || Date.parse(date) !== Date.parse(should[i].displayPublished) || right[1] !== day) report('output-feeds', `www-public/${f}`, `"pubDate" of "${should[i].title}" is wrong: ${date}`);
+      if (tag(item, 'title') !== should[i].title || tag(item, 'guid') !== String(should[i].id)) report('output-feeds', `www-public/${f}`, `title or guid of "${should[i].title}" differs`);
+    });
+  }
+  if (!files.has('robots.txt') || !readText(at('robots.txt')).split('\n').some((x) => x.trim() === `Sitemap: ${base}/sitemap.xml`)) report('output-robots-txt', 'www-public/robots.txt', `must name ${base}/sitemap.xml`);
+
+  // --- Render module astro ---
+  if (config.render === 'astro') {
+    const given = path.join(site.plugin, 'render/astro/assets/design/nocms');
+    const current = config.pluginVersion === JSON.parse(readText(path.join(site.plugin, '.claude-plugin/plugin.json'))).version; // otherwise the update is still to come
+    const names = new Set([...listFiles(given), ...listFiles(site.file('design/nocms'))]);
+    for (const n of names) { const [a, b] = [path.join(given, n), site.file('design/nocms', n)]; if (!existsSync(a) || !existsSync(b) || readText(a) !== readText(b)) (current ? report : note)('astro-core', `design/nocms/${n}`, 'differs from the plugin'); }
+    if (existsSync(site.file('design/src/pages'))) report('astro-pages', 'design/src/pages', 'must not exist');
+    const mode = site.requirement.images;
+    if (mode && (astro.images?.mode ?? 'output') !== mode) report('astro-settings', 'design/nocms.json', `"images.mode" must be "${mode}"`);
+    if (site.requirement.pages && (astro.forwardingPages ?? true) !== (site.requirement.pages === 'yes')) report('astro-settings', 'design/nocms.json', `"forwardingPages" must be ${site.requirement.pages === 'yes'}`);
+    if (site.requirement.errorPage && (astro.errorPage ?? null) !== errorPage) report('astro-settings', 'design/nocms.json', `"errorPage" must be ${JSON.stringify(errorPage)}`);
+  }
+}

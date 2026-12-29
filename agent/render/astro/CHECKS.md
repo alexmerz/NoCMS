@@ -10,9 +10,10 @@ In addition:
 
 - [ ] `npm run build` in `design/` ends without a problem, and a second run changes no file
 - [ ] It names no files without a source, or the user knows them
-- [ ] `design/nocms/` is identical to `assets/design/nocms/` in the version `pluginVersion` names
-- [ ] `design/nocms.json` matches the requirements of the backend and routing module
-- [ ] Every layout contains `Head`, and `design/src/pages/` does not exist
+- [ ] `astro-core`: `design/nocms/` is identical to `assets/design/nocms/` in the version `pluginVersion` names
+- [ ] `astro-settings`: `design/nocms.json` matches the requirements of the backend and routing module
+- [ ] Every layout contains `Head`
+- [ ] `astro-pages`: `design/src/pages/` does not exist
 - [ ] Links and visible texts in `design/src/` come from `page`, not written by hand
 - [ ] `design/node_modules/` is not recorded by the store module
 - [ ] Without JavaScript, all content and links can be used

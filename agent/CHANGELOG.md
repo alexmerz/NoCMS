@@ -5,6 +5,15 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.7.0
+
+- The checks have a program. It compares settings, metadata, addresses, language versions, blocks and the complete output with the sources, in seconds and equally thorough every time. Claude reads fewer instructions and
+  concentrates on what needs judgement, such as content and comprehensible texts. The program changes nothing, needs no packages, and is used if Node.js 18 or newer is on the computer. Without it, Claude checks everything as before.
+- Together with the whole website, links to other websites are checked as well.
+- The items of the checklists have names, which the report of the program uses.
+
+**Websites:** nothing to do. The first check may find mistakes that were overlooked so far.
+
 ## 0.6.1
 
 - Claude reads fewer instructions for each task: the data format, the setup of a new website and the descriptions of the modules are divided, and rarely needed parts are read only when they matter. The rules are the same.
