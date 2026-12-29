@@ -49,7 +49,7 @@ Several domains: the items apply to the directory of each domain, with its addre
 - [ ] `output-byline`: Every author in the byline links to their page and is in the structured data. With `authorPages` set to `false`, there is only the name
 - [ ] `output-sources`: The list of sources matches `sources`
 - [ ] `output-error-page`: If the backend module names an `errorPage`, the file exists, has `noindex`, and none of its links is relative
-- [ ] `output-layout`: Pages with a layout from `config/layouts.json` show its elements as far as they have a value, and no others
+- [ ] `output-layout`: Pages with a layout from `config/layouts.json` show its elements as far as they have a value, and no others. Overview pages with an entry in `overviews` show its elements in its order
 - [ ] `output-placeholders`: No placeholder `{{…}}` is left
 
 ## Blocks

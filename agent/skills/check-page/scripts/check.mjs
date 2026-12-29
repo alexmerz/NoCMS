@@ -30,12 +30,14 @@ const site = loadSite(root, plugin, tools.report);
 if (site.broken.length) stop(site.broken);
 const { config } = site;
 if (args.includes('--layouts')) {
-  if (!site.layouts) stop(['config/layouts.json does not exist, so all pages have the normal layout, except those with a "template"']);
   if (site.layoutProblems.length) stop(site.layoutProblems.map((p) => `config/layouts.json: ${p}`));
+  const overviews = site.overviews.filter((o) => o.layout);
+  if (!site.layouts && !overviews.length) stop(['config/layouts.json does not exist, so all pages have the normal layout, except those with a "template"']);
   const groups = {};
-  for (const p of site.pages) (groups[p.layout.layout ?? 'Not clear, ask the user'] ??= []).push(`- ${p.where} (${p.layout.reason ?? p.layout.problem}${p.live ? '' : ', unpublished'})`);
+  if (site.layouts) for (const p of site.pages) (groups[p.layout.layout ?? 'Not clear, ask the user'] ??= []).push(`- ${p.where} (${p.layout.reason ?? p.layout.problem}${p.live ? '' : ', unpublished'})`);
   for (const [name, list] of Object.entries(groups)) console.log(`${name}: ${list.length}\n${list.join('\n')}\n`);
-  process.exit(site.pages.some((p) => p.layout.problem) ? 1 : 0);
+  if (overviews.length) console.log(`Overviews: ${overviews.length}\n${overviews.map((o) => `- ${o.kind} ${o.id}, ${o.l}: ${o.layout.problem ?? `${o.layout.elements.join(', ')}, order ${[o.layout.order].flat().join(', ')} (${o.layout.reason})`}`).join('\n')}\n`);
+  process.exit((site.layouts && site.pages.some((p) => p.layout.problem)) || overviews.some((o) => o.layout.problem) ? 1 : 0);
 }
 
 // --- Checklists ---

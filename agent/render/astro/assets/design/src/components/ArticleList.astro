@@ -5,8 +5,8 @@ const { articles, heading: Heading = 'h2' } = Astro.props;
   {articles.map((article) => (
     <li>
       <Heading><a href={article.href}>{article.title}</a></Heading>
-      <p class="meta" set:html={article.date} />
-      <p>{article.abstract}</p>
+      {article.date && <p class="meta" set:html={article.date} />}
+      {article.abstract && <p>{article.abstract}</p>}
     </li>
   ))}
 </ul>

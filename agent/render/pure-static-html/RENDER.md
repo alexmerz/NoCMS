@@ -23,7 +23,7 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 | A block, or its template in `design/blocks/` | All pages using it, also through other blocks |
 | `design/block.html` | All pages with blocks |
 | A template in `design/templates/` | All pages with this layout |
-| `config/layouts.json` | All pages whose layout, or its elements, changed |
+| `config/layouts.json` | All pages whose layout, or its elements, changed. Overview pages whose entry in `overviews` changed |
 | `data/block-categories.json` | Nothing |
 | `data/categories.json` or `data/tags.json` | The overview pages of the changed entry, its parents and children, all articles using them, their feeds and the sitemap |
 | `data/redirects.json`, or the routing module | The forwarding pages |
@@ -195,7 +195,9 @@ The `title` is the name as in the `<h1>`, `{{seo_description}}` is the `summary`
    overview page. Leave it out if there are none
 4. `<ul class="articles">` with all articles, sorted by `displayPublished`, newest first, then by `title`.
    Each `<li>` contains `<h2>` with the linked title, `<p class="meta">` with `displayPublished` and `<p>`
-   with the `abstract`
+   with the `abstract`. If an entry in `overviews` of `config/layouts.json` fits, it decides the order and which of these are there,
+   see "Overviews" in [layouts.md](../../skills/render/references/layouts.md). With the order `navigation`, a change of `navigation` in
+   `data/site.json` changes these pages too
 
 The `title` of an overview page is the `label`. `{{seo_description}}` is the `description`, otherwise the
 `overview` text from `strings`. Overview pages are always `index, follow` and have `og:type` `website`.

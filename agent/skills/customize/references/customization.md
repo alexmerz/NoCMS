@@ -8,7 +8,7 @@ the modules in `config/backend/` and `config/routing/` are no customizations, se
 | --- | --- |
 | `config/fields.json` | Additional metadata fields |
 | `config/rules.md` | Own rules in plain language |
-| `config/layouts.json` | Layouts of the user and which pages get them, see [layouts.md](../../render/references/layouts.md) |
+| `config/layouts.json` | Layouts of the user and which pages get them, and what overviews show, see [layouts.md](../../render/references/layouts.md) |
 
 ## Which rule wins
 

@@ -94,7 +94,7 @@ Every template gets `page`. The most important values:
 | `custom.<field>` | Customized field with `label`, `value` and `html`. Missing without a value. Authors and images have `custom` as well |
 | `navigation`, `languages`, `breadcrumb`, `homeUrl`, `feedUrl` | Entries with `label`, `href`, and `current` |
 | `terms`, `authors`, `sources`, `changes` | Parts of articles, see the supplied components |
-| `articles`, `subcategories`, `reviewed`, `profile` | Parts of overview and author pages |
+| `articles`, `subcategories`, `reviewed`, `profile` | Parts of overview and author pages. `articles` is already in the right order. `date` and `abstract` of an article are missing if `overviews` in `config/layouts.json` leaves them out, so test for them |
 | `link('about.md')`, `link('category:web')` | Address of a page, category (`category:`), tag (`tag:`) or author (`author:`) in the same language, or `link('de/ueber.md')` in another one. A full URL if it is at another domain |
 | `external('https://…')` | Attributes for a link to another website according to `externalLinksNewTab`: `<a {...page.external('…')}>` |
 | `image('logo.svg')` | An image from `data/media/`, for `<Image image={…} plain />`. Name it in `templateImages` |

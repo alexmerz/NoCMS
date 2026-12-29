@@ -1,7 +1,7 @@
 // The website as the data describes it: settings, content, addresses
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { STANDARD, layoutOf, layoutProblems } from './layouts.mjs';
+import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
 import { listFiles, markdown, names, readDocument, readText, tableAfter } from './read.mjs';
 
 export function loadSite(root, plugin, report) {
@@ -75,12 +75,13 @@ export function loadSite(root, plugin, report) {
   site.byName = Object.fromEntries(site.pages.map((p) => [p.name, p]));
   site.livePages = site.pages.filter((p) => p.live && p.inLanguage);
   // Layouts of the user. p.own: the page does not have the normal layout, p.layout.shows: which elements it has
-  site.layouts = json('config/layouts.json', null);
+  const layoutFile = json('config/layouts.json', null);
+  site.layouts = layoutFile?.layouts ? layoutFile : null;
   site.layoutProblems = [];
   if (broken.length) return site;
-  if (site.layouts) {
-    const known = (criterion, v) => ({ type: ['article', 'page'], language: site.languages, tag: Object.keys(site.tags), author: Object.keys(site.authors), category: Object.keys(site.categories), primaryCategory: Object.keys(site.categories) }[criterion] ?? site.fields.page?.[criterion.slice(7)]?.values ?? [v]).includes(v);
-    site.layoutProblems = layoutProblems(site.layouts, site.fields.page ?? {}, known);
+  if (layoutFile) {
+    const known = (criterion, v) => ({ type: ['article', 'page'], language: site.languages, tag: Object.keys(site.tags), author: Object.keys(site.authors), category: Object.keys(site.categories), primaryCategory: Object.keys(site.categories), article: site.pages.filter((p) => p.article).flatMap((p) => [p.id, p.variantGroup]) }[criterion] ?? site.fields.page?.[criterion.slice(7)]?.values ?? [v]).includes(v);
+    site.layoutProblems = layoutProblems(layoutFile, site.fields.page ?? {}, known);
   }
   for (const p of site.pages) {
     p.own = Boolean(p.template);
@@ -98,6 +99,15 @@ export function loadSite(root, plugin, report) {
     for (const id of Object.keys(site.categories)) { const items = articles(l).filter((p) => p.allCategories.some((c) => site.categories[c]?.path.includes(id))); if (items.length) site.overviews.push({ kind: 'category', l, id, entry: site.categories[id], items, address: site.categoryAddress(l, id) }); }
     for (const id of Object.keys(site.tags)) { const items = articles(l).filter((p) => p.tags?.includes(id)); if (items.length) site.overviews.push({ kind: 'tag', l, id, entry: site.tags[id], items, address: site.tagAddress(l, id) }); }
     for (const id of Object.keys(site.authors)) { const items = articles(l).filter((p) => p.authors?.includes(id) || p.reviewedBy?.includes(id)); if (site.authorPages && items.length) site.profiles.push({ kind: 'author', l, id, items, address: site.authorAddress(l, id) }); }
+  }
+  if (layoutFile?.overviews && !site.layoutProblems.length) {
+    for (const o of site.overviews) {
+      o.layout = overviewOf(layoutFile, { kind: o.kind, id: o.id, language: o.l }, (id) => site.categories[id]?.path ?? [id]);
+      if (o.layout.problem || o.layout.reason === 'normal') continue;
+      const navigation = (config.languages[o.l].navigation ?? []).map((entry) => entry.page && site.byName[`${o.l}/${entry.page}`]?.address);
+      const newest = [...o.items].sort((a, b) => Date.parse(b.displayPublished) - Date.parse(a.displayPublished) || a.title.localeCompare(b.title, o.l));
+      o.items = arrange(newest, o.layout.order, navigation, o.l);
+    }
   }
   site.addresses = new Map();
   for (const x of [...site.livePages, ...site.overviews, ...site.profiles]) {
