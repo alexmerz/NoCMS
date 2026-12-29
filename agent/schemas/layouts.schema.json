@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layouts and which pages get them: config/layouts.json",
+  "description": "Described in agent/skills/render/references/layouts.md",
+  "type": "object",
+  "properties": {
+    "default": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "layouts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/slug"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "title",
+                    "byline",
+                    "authorNames",
+                    "published",
+                    "review",
+                    "updated",
+                    "abstract",
+                    "leadImage",
+                    "text",
+                    "categories",
+                    "tags",
+                    "hashtags",
+                    "authors",
+                    "sources",
+                    "changes"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "^custom\\.[a-z][A-Za-z0-9]*$"
+                }
+              ]
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "purpose",
+          "elements"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "layout": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "when": {
+            "$ref": "#/$defs/criteria"
+          },
+          "not": {
+            "$ref": "#/$defs/criteria"
+          }
+        },
+        "required": [
+          "layout",
+          "when"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "layouts"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "criteria": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "anyOf": [
+          {
+            "enum": [
+              "type",
+              "primaryCategory",
+              "category",
+              "tag",
+              "author",
+              "language"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "^custom\\.[a-z][A-Za-z0-9]*$"
+          }
+        ]
+      },
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "article",
+                "page"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "article",
+                  "page"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "primaryCategory": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/slug"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/slug"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "category": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/slug"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/slug"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/slug"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/slug"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "author": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/slug"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/slug"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/slug"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/slug"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        ]
+      }
+    }
+  }
+}

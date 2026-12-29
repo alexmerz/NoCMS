@@ -11,6 +11,7 @@ const target = other > 0 && process.argv[other + 1] ? path.resolve(process.argv[
 const others = target === path.join(root, 'www-public') ? path.join(root, 'www-domains') : `${target}-domains`; // domains besides baseUrl
 const cache = path.join(design, 'node_modules', '.cache', 'nocms');
 const ASSETS = 'assets';
+const MARK = 'Made with Text-Centipede NoCMS'; // a comment in every generated file, see README.md of the render modules
 
 const fail = (text) => { console.error(text); process.exit(1); };
 
@@ -65,7 +66,7 @@ async function generate(domain, site, build) {
 
   const result = new Map(); // file -> content
   const pages = new Map(own.map((page) => [page.file.endsWith('index.html') ? page.file : `${page.file}/index.html`, page.file]));
-  for (const name of await files(out)) result.set(pages.get(name) ?? name, await readFile(path.join(out, name)));
+  for (const name of await files(out)) result.set(pages.get(name) ?? name, pages.has(name) ? marked(await readFile(path.join(out, name), 'utf8')) : await readFile(path.join(out, name)));
   const missing = [...pages.values()].filter((name) => !result.has(name));
   if (missing.length) throw new Error(`Astro did not create: ${missing.join(', ')}`);
   for (const [name, content] of domain.files) {
@@ -74,6 +75,12 @@ async function generate(domain, site, build) {
   }
   for (const [name, source] of site.images.of(domain.images)) result.set(`media/${name}`, await readFile(source));
   return result;
+}
+
+// After the doctype, which has to stay first. The templates of the user need not contain it
+function marked(html) {
+  const doctype = /^\s*<!doctype[^>]*>/i.exec(html)?.[0] ?? '';
+  return Buffer.from(`${doctype}<!-- ${MARK} -->${html.slice(doctype.length)}`);
 }
 
 async function update(target, result) {

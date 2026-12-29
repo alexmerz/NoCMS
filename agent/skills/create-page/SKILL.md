@@ -57,13 +57,14 @@ earlier states, use the `history` skill.
    [references/images.md](references/images.md) before inserting an image.
 5. **Links.** Check the text for internal links and find pages that should link to it, as described in
    [references/internal-links.md](references/internal-links.md).
-6. **Navigation.** Only if the page should appear there, add it to the `navigation` of its
+6. **Layout.** Only if there is a `config/layouts.json`: find out which layout the page gets, see `${CLAUDE_PLUGIN_ROOT}/skills/render/references/layouts.md`. If that is not clear, ask.
+7. **Navigation.** Only if the page should appear there, add it to the `navigation` of its
    language in `data/site.json`.
-7. **Generate** the affected pages with the `render` skill.
-8. **Check** with the `check-page` skill, limited to the changed pages.
-9. **Record** all changes of the task together with the store module, after fixing what the check found. If there is a
+8. **Generate** the affected pages with the `render` skill.
+9. **Check** with the `check-page` skill, limited to the changed pages.
+10. **Record** all changes of the task together with the store module, after fixing what the check found. If there is a
    `config/editors.json`, `${CLAUDE_PLUGIN_ROOT}/skills/setup/references/editors.md` says who is recorded.
-10. **Report** which sources were changed, which files were generated, which links were set or are suggested, and that the change
+11. **Report** which sources were changed, which files were generated, which links were set or are suggested, and that the change
    was recorded. For articles, end with their quality from the check. It changes nothing about the publication.
 
 ## Publish and change

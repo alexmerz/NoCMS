@@ -108,7 +108,7 @@ def two(site):
     head = (old / 'sitemap.xml').read_text('utf8').split('  <url>')[0]
     for root, base in ((old, 'example.com'), (new, 'example.de')):
         (root / 'sitemap.xml').write_text(head + ''.join(u for u in urls if f'https://{base}/' in u) + '</urlset>\n', 'utf8', newline='\n')
-        (root / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: https://{base}/sitemap.xml\n', 'utf8', newline='\n')
+        (root / 'robots.txt').write_text(f'# Made with Text-Centipede NoCMS\nUser-agent: *\nAllow: /\n\nSitemap: https://{base}/sitemap.xml\n', 'utf8', newline='\n')
 
 
 def domain(i, name, value): return key(SITE, 'domains', [{**d, name: value} if n == i else d for n, d in enumerate(TWO)])
@@ -166,7 +166,8 @@ CASES = [
     ('output-error-page', key(SITE, 'backendSettings', {'errorPage': '404.html'})), ('output-error-page', many(key(SITE, 'backendSettings', {'errorPage': '404.html'}), write(W + '404.html', '<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex"></head><body><a href="en/">x</a></body></html>'))),
     ('output-placeholders', sub(ART, 'MIT', '{{license}}')), ('output-blocks', sub(ART, 'License: MIT', '')), ('output-blocks', sub(ART, 'A template defines', 'A file defines')), ('output-rel', many(sub(EN, '../about.md)', '../about.md) [x](https://x.example){rel=sponsored}'), sub(ART, 'About this website</a>', 'About this website</a> <a href="https://x.example" target="_blank" rel="noopener">x</a>'))),
     ('output-xml', sub(W + 'sitemap.xml', '</url>', '')), ('output-xml', sub(W + 'en/feed.xml', 'made', 'made & done')), ('output-sitemap', sub(W + 'sitemap.xml', '/en/about/', '/en/about-us/')), ('output-sitemap', meta(ABOUT, 'robotsIndex: noindex')), ('output-feeds', sub(W + 'en/feed.xml', '<item>', '<item><link>https://example.com/</link>')), ('output-feeds', sub(W + 'en/feed.xml', '<pubDate>Thu', '<pubDate>Fri')),
-    ('output-robots-txt', write(W + 'robots.txt', 'User-agent: *\n')),
+    ('output-robots-txt', write(W + 'robots.txt', '# Made with Text-Centipede NoCMS\nUser-agent: *\n')),
+    ('output-mark', sub(ART, '<!-- Made with Text-Centipede NoCMS -->\n', '')), ('output-mark', sub(W + 'sitemap.xml', '<!-- Made with Text-Centipede NoCMS -->\n', '')), ('output-mark', sub(W + 'en/feed.xml', '<!-- Made with Text-Centipede NoCMS -->\n', '')), ('output-mark', sub(W + 'robots.txt', '# Made with Text-Centipede NoCMS\n', '')),
 ]
 DOMAIN_CASES = [  # with two()
     ('domains', key(SITE, 'domains', TWO[0])), ('domains', domain(0, 'url', 'https://example.de/de')), ('domains', domain(1, 'url', 'https://www.example.de')), ('domains', domain(1, 'url', 'https://example.com')), ('domains', domain(0, 'use', 'mirror')),
@@ -179,6 +180,32 @@ DOMAIN_CASES = [  # with two()
     ('output-sitemap', sub(D + 'sitemap.xml', 'example.de/de/ueber/', 'example.com/de/ueber/')), ('output-robots-txt', copy(W + 'robots.txt', D + 'robots.txt')), ('output-feeds', sub(D + 'de/feed.xml', 'https://example.de/de/web', 'https://example.com/de/web')), ('output-css', body(D + 'style.css', 'x')),
     ('output-structured-data', sub(DART, '"publisher": {"@type": "Organization", "name": "Example.com", "url": "https://example.de', '"publisher": {"@type": "Organization", "name": "Example.com", "url": "https://example.com')),
     ('output-gone', many(rules({'from': 'de/alt', 'status': 410}), copy(DART, D + 'de/alt/index.html'))), ('output-forwarding', rules({'from': 'de/alt', 'to': 'en/about'})), ('store-public', write(D + 'history/x', 'x')),
+]
+LAY = 'config/layouts.json'
+LAYOUTS = {'default': 'standard', 'layouts': {'guide': {'purpose': 'Explains something step by step', 'elements': ['title', 'byline', 'updated', 'abstract', 'leadImage', 'text', 'categories', 'tags', 'hashtags', 'sources', 'changes', 'custom.readingTime']}},
+           'rules': [{'layout': 'guide', 'when': {'primaryCategory': 'web', 'language': 'en'}}]}
+
+
+def guide(site):  # the article ART gets a layout of its own, without the boxes of the authors
+    write(LAY, LAYOUTS)(site)
+    write('design/templates/guide.html', (site / 'design/page.html').read_text('utf8').replace('{{content}}', '{{part.title}}'))(site)
+    page = (site / ART).read_text('utf8')
+    without = re.sub(r'\s*<section class="authors">[\s\S]*?</section>', '', page)
+    assert page != without
+    (site / ART).write_text(without, 'utf8', newline='\n')
+
+
+def elements(*names): return key(LAY, 'layouts/guide/elements', list(names))
+ALL = LAYOUTS['layouts']['guide']['elements']
+SECOND = {'layout': 'standard', 'when': {'type': 'article'}}
+LAYOUT_CASES = [
+    ('layouts', elements(*ALL, 'price')), ('layouts', elements('title', 'byline')), ('layouts', elements(*ALL, 'published')), ('layouts', key(LAY, 'default', 'normal')), ('layouts', key(LAY, 'layouts/article', {'purpose': 'x', 'elements': ['title', 'text']})),
+    ('layouts', key(LAY, 'rules/0/when/colour', 'red')), ('layouts', key(LAY, 'rules/0/when/primaryCategory', 'wob')), ('layouts', key(LAY, 'rules/0/when', {})), ('layouts', key(LAY, 'rules/0/layout', 'gide')), ('layouts', key(LAY, 'rules/0/when/language', 'de-de')),
+    ('layouts', key(LAY, 'rules', [])), ('layouts', elements(*[e for e in ALL if e != 'byline'])),
+    ('layout-choice', key(LAY, 'rules', [*LAYOUTS['rules'], SECOND])), ('layout-choice', key(LAY, 'default')), ('layout-choice', meta(ABOUT, 'template: landing')),
+    ('templates', remove('design/templates/guide.html')),
+    ('output-layout', elements(*[e for e in ALL if e != 'abstract'])), ('output-layout', elements(*[e for e in ALL if e != 'leadImage'])), ('output-layout', elements(*[e for e in ALL if e != 'byline'])), ('output-layout', elements(*ALL, 'authors')),
+    ('output-byline', sub(ART, 'Jane Doe', 'Jane Roe')),
 ]
 ASTRO_CASES = [('astro-core', body('design/nocms/site.mjs', '// x')), ('astro-pages', write('design/src/pages/x.astro', 'x')), ('astro-settings', key('design/nocms.json', 'forwardingPages', False)), ('astro-settings', key('design/nocms.json', 'errorPage', '404.html')), ('astro-settings', key('design/nocms.json', 'images', {'mode': 'url'}))]
 WITHOUT = {'online-sources', 'online-links', 'online-profiles', 'own-modules', 'own-rules', 'own-rules-fixed'}
@@ -195,13 +222,17 @@ def main():
     code = '\n'.join(f.read_text('utf8') for f in SCRIPTS.rglob('*.mjs'))
     used = {i for i in listed if f"'{i}'" in code}
     direct = set(re.findall(r"\b(?:report|note|left|own|link|differs)\(\s*'([a-z-]+)'", code)) | set(re.findall(r"'((?:output|store|astro|online)-[a-z-]+)'", code))
-    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + ASTRO_CASES})):
+    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + ASTRO_CASES})):
         if ids: ok = False; print(f'{text}: {", ".join(sorted(ids))}')
+    if (SCRIPTS / 'lib/layouts.mjs').read_bytes() != (AGENT / 'render/astro/assets/design/nocms/layouts.mjs').read_bytes(): ok = False; print('The two copies of layouts.mjs differ')
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         pair = Path(tmp) / 'two'
         shutil.copytree(ROOT / 'example.com', pair)
         two(pair)
-        cases = [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
+        laid = Path(tmp) / 'layouts'
+        shutil.copytree(ROOT / 'example.com', laid)
+        guide(laid)
+        cases = [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + [(laid, *c) for c in LAYOUT_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
         if args: cases = [c for c in cases if c[1] in args]
         for base in {c[0] for c in cases}:
             r = run(base)

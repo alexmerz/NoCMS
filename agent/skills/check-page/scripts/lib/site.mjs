@@ -1,6 +1,7 @@
 // The website as the data describes it: settings, content, addresses
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { STANDARD, layoutOf, layoutProblems } from './layouts.mjs';
 import { listFiles, markdown, names, readDocument, readText, tableAfter } from './read.mjs';
 
 export function loadSite(root, plugin, report) {
@@ -73,6 +74,21 @@ export function loadSite(root, plugin, report) {
   }
   site.byName = Object.fromEntries(site.pages.map((p) => [p.name, p]));
   site.livePages = site.pages.filter((p) => p.live && p.inLanguage);
+  // Layouts of the user. p.own: the page does not have the normal layout, p.layout.shows: which elements it has
+  site.layouts = json('config/layouts.json', null);
+  site.layoutProblems = [];
+  if (broken.length) return site;
+  if (site.layouts) {
+    const known = (criterion, v) => ({ type: ['article', 'page'], language: site.languages, tag: Object.keys(site.tags), author: Object.keys(site.authors), category: Object.keys(site.categories), primaryCategory: Object.keys(site.categories) }[criterion] ?? site.fields.page?.[criterion.slice(7)]?.values ?? [v]).includes(v);
+    site.layoutProblems = layoutProblems(site.layouts, site.fields.page ?? {}, known);
+  }
+  for (const p of site.pages) {
+    p.own = Boolean(p.template);
+    if (!site.layouts || site.layoutProblems.length) continue;
+    p.layout = layoutOf(site.layouts, { ...p, language: p.l, categories: p.allCategories }, (id) => site.categories[id]?.path ?? [id]);
+    p.own = Boolean(p.layout.layout) && p.layout.layout !== STANDARD;
+    p.elements = site.layouts.layouts[p.layout.layout]?.elements;
+  }
   const articles = (l) => site.livePages.filter((p) => p.article && p.l === l);
   site.articles = articles;
   site.overviews = [];

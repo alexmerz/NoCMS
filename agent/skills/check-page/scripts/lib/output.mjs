@@ -226,7 +226,9 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const doc = docs.get(f);
     if (!doc) continue;
     const where = `${W}/${f}`;
-    const own = page.source?.template ? note : report; // a template of the user may arrange things differently
+    const declared = page.source?.elements; // of a layout of the user
+    const shows = (...elements) => !declared || elements.some((e) => declared.includes(e));
+    const own = page.source?.own && !declared ? note : report; // it is not known what a template without a layout shows
     const main = doc.first('main') ?? doc.first('body');
     const text = letters(doc.text(main));
     const { l, source: s } = page;
@@ -316,13 +318,13 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
         differs('output-changes', '"dateModified"', article.dateModified, newestChange);
       }
       const byline = doc.all((e) => /\bmeta\b/.test(e.attrs.class ?? '') && doc.inside(e, main));
-      if (!site.authorPages) { for (const id of s.authors ?? []) if (!byline.some((b) => squash(doc.text(b)).includes(site.nameOf(id)))) own('output-byline', where, `the byline does not name the author ${site.nameOf(id)}`); }
+      if (!shows('byline', 'authorNames')) { /* not part of the layout */ } else if (!site.authorPages) { for (const id of s.authors ?? []) if (!byline.some((b) => squash(doc.text(b)).includes(site.nameOf(id)))) own('output-byline', where, `the byline does not name the author ${site.nameOf(id)}`); }
       else for (const id of s.authors ?? []) if (!doc.all((e) => e.tag === 'a' && e.attrs.href && byline.some((b) => doc.inside(e, b))).some((e) => absolute(e.attrs.href) === site.urlOf(site.authorAddress(l, id)) && squash(doc.text(e)) === site.nameOf(id))) own('output-byline', where, `the byline does not link to the author ${site.nameOf(id)}`);
     }
     const list = doc.first((e) => e.attrs.id === 'changes');
-    if (Boolean(list) !== (info === 'list' && Boolean(newestChange))) own('output-changes', where, list ? 'the list of changes must not be visible' : 'the list of changes is missing');
+    if (Boolean(list) !== (info === 'list' && Boolean(newestChange) && shows('changes'))) own('output-changes', where, list ? 'the list of changes must not be visible' : 'the list of changes is missing');
     const times = doc.all((e) => e.tag === 'time' && doc.inside(e, main)).map((e) => e.attrs.datetime);
-    if (newestChange && newestChange !== s.displayPublished && times.includes(newestChange) !== (info !== 'none')) own('output-changes', where, info === 'none' ? 'the date of a change is visible' : 'the date of the newest change is not visible');
+    if (newestChange && newestChange !== s.displayPublished && times.includes(newestChange) !== (info !== 'none' && shows('updated', ...(info === 'list' ? ['changes'] : [])))) own('output-changes', where, times.includes(newestChange) ? 'the date of a change is visible' : 'the date of the newest change is not visible');
 
     // text, blocks, sources, marked links, in the order of the source
     let position = 0;
@@ -359,11 +361,26 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
         find(chunk, id, origin);
       }
     };
-    if (s.article && s.abstract && !text.includes(letters(s.abstract))) own('output-text', where, 'the abstract is missing');
+    if (s.article && s.abstract && shows('abstract') && !text.includes(letters(s.abstract))) own('output-text', where, 'the abstract is missing');
     walk(s.md.chunks, 'output-text', page.where, null, []);
     if (s.article) compare(where, data, 'Article', structured.Article(page, s, cited));
     const anchors = doc.all((e) => e.tag === 'a' && doc.inside(e, main));
-    for (const c of cited) if (c?.title && (!text.includes(letters(c.title)) || (c.url && !anchors.some((e) => e.attrs.href === c.url)))) own('output-sources', where, `the source is missing: ${c.title}`);
+    if (shows('sources')) for (const c of cited) if (c?.title && (!text.includes(letters(c.title)) || (c.url && !anchors.some((e) => e.attrs.href === c.url)))) own('output-sources', where, `the source is missing: ${c.title}`);
+    if (declared) {
+      const differ = (element, visible) => { if (visible !== declared.includes(element)) report('output-layout', where, `the layout "${s.layout.layout}" ${visible ? 'does not have' : 'has'} the element "${element}", but it is ${visible ? 'visible' : 'missing'}`); };
+      const links = (address) => anchors.some((e) => absolute(e.attrs.href ?? '') === site.urlOf(address));
+      const source = letters(s.md.chunks.map((c) => c.text ?? '').join(' '));
+      if (s.displayPublished && s.displayPublished !== newestChange && !cited.some((c) => c.accessed === s.displayPublished)) differ(declared.includes('byline') ? 'byline' : 'published', times.includes(s.displayPublished));
+      if (s.abstract && !source.includes(letters(s.abstract))) differ('abstract', text.includes(letters(s.abstract)));
+      if (s.leadImage && !s.body.includes(s.leadImage)) { const stem = s.leadImage.replace(/\.\w+$/, ''); differ('leadImage', images.some((e) => decodeURI(`${e.attrs.src} ${e.attrs.srcset ?? ''}`).includes(stem))); }
+      if (declared.includes('authorNames')) for (const id of s.authors ?? []) if (!text.includes(letters(site.nameOf(id)))) differ('authorNames', false);
+      if (declared.includes('authors')) for (const id of s.authors ?? []) if (!text.includes(letters(site.authors[id]?.summary?.[l] ?? ''))) differ('authors', false);
+      if (declared.includes('review')) for (const id of s.reviewedBy ?? []) if (!text.includes(letters(site.nameOf(id)))) differ('review', false);
+      if (s.article && declared.includes('categories') && !s.allCategories.every((c) => links(site.categoryAddress(l, c)))) differ('categories', false);
+      if (declared.includes('tags') && !(s.tags ?? []).every((t) => links(site.tagAddress(l, t)))) differ('tags', false);
+      if (declared.includes('hashtags') && !(s.hashtags ?? []).every((h) => doc.text(main).includes(`#${h}`))) differ('hashtags', false);
+      for (const e of declared.filter((x) => x.startsWith('custom.'))) { const v = s.custom?.[e.slice(7)]; if (v !== undefined && v !== null && v !== '' && v !== false && !text.includes(letters(site.fields.page[e.slice(7)].label?.[l] ?? ''))) differ(e, false); }
+    }
     for (const m of marked.filter((x) => x.rel && !x.target.includes('{'))) if (!anchors.some((e) => e.attrs.href === m.target && m.rel.split(',').every((r) => (e.attrs.rel ?? '').split(/\s+/).includes(r.trim())))) report('output-rel', where, `the link ${m.target} needs rel="${m.rel}"`);
   }
 
@@ -415,6 +432,9 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   if (!files.has('robots.txt') || !readText(at('robots.txt')).split('\n').some((x) => x.trim() === `Sitemap: ${base}/sitemap.xml`)) report('output-robots-txt', `${W}/robots.txt`, `must name ${base}/sitemap.xml`);
 
   // --- Render module astro ---
+  const unmarked = [...files].filter((f) => (/\.html$/.test(f) || /(^|\/)feed\.xml$/.test(f) || ['sitemap.xml', 'robots.txt'].includes(f)) && !(f === 'robots.txt' ? /^# Made with Text-Centipede NoCMS$/m : /<!-- Made with Text-Centipede NoCMS -->/).test(readText(at(f))));
+  if (unmarked.length) note('output-mark', W, `the comment "Made with Text-Centipede NoCMS" is missing in ${unmarked.length} ${unmarked.length === 1 ? 'file' : 'files'}: ${unmarked.slice(0, 5).join(', ')}${unmarked.length > 5 ? ' …' : ''}. Generate the website again`);
+
   if (config.render === 'astro' && domain === outputs[0]) {
     const given = path.join(site.plugin, 'render/astro/assets/design/nocms');
     const current = config.pluginVersion === JSON.parse(readText(path.join(site.plugin, '.claude-plugin/plugin.json'))).version; // otherwise the update is still to come

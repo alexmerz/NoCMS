@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.9.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.10.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -36,6 +36,8 @@ writes the source, generates the pages, checks the result and records the change
 - **Upload to Firebase Hosting** in the Google Cloud, for small websites normally free of charge. New, and not yet tried out with a real project
 - **Checks** of links, metadata, accessibility and content. With Node.js on your computer, a program does the part that needs no judgement in a few seconds. Without it, Claude does everything
 - **Quality:** for every article, Claude says how it does against Google's advice for helpful content, and what would improve it. This never keeps you from publishing
+- **A mark:** every generated page contains the comment "Made with Text-Centipede NoCMS" in its source. Visitors do not see it
+- **[Several layouts](docs/layouts.md)**, for example for blog articles and products. Claude shows what a page can contain and gives advice, you decide. It never guesses which page gets which layout
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
 
@@ -94,6 +96,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | --- | --- |
 | [Bring the website online](docs/going-online.md) | How do I upload the website with SFTP, what does Claude ask before, and how do I undo an upload? |
 | [Redirects and removed pages](docs/redirects.md) | What happens to old addresses, and what can my server do? |
+| [Several layouts](docs/layouts.md) | How do products get another layout than blog articles, and who decides which page gets which? |
 | [Several languages and domains](docs/languages.md) | How do I add a translation, what does "synchronized" mean, and how do I use more than one domain? |
 | [Pages with Astro](docs/astro.md) | When is it worth it, what do I have to install, and how do I switch? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |
