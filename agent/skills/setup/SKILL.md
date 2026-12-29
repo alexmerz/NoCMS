@@ -22,7 +22,7 @@ the directory of an existing one.
    | --- | --- |
    | Name and topic of the website, in one sentence | – |
    | Domain | If it is not known yet, use `https://example.com` and say that the website must not go online like this |
-   | Languages and the default language | The language of the user |
+   | Languages. With several: which one is the primary language, shown at the address of the website itself | The language of the user. With several languages, the primary one always needs an answer |
    | Publisher: organization or person | – |
    | First author, with one sentence about them | An organization such as the editorial team, if nobody should be named |
    | Editors, if several people work on the website | Leave out if there is only the user |
@@ -43,7 +43,9 @@ the directory of an existing one.
    - `assets/editors.json` → `config/editors.json`, only if there are editors
 
    Replace all placeholders in capital letters. Enter the version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` as `pluginVersion`. Follow the setup in the `RENDER.md` of the render module.
-5. **Create the start page** `data/pages/<language>/index.md` in every language. It is `published`, because a website needs one.
+5. **Create the start page** `data/pages/<language>/index.md` in every language. It is `published`, because a website needs one. That of the primary
+   language is also what visitors see at the domain itself, without a language in the address. Leave `rootPage` at `primary` unless the user wants something else, see "The top level" in
+   `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/addresses.md`.
 6. **Generate** with the `render` skill and check with `check-page`.
 7. **Do the setup** of the store module, the backend module and the routing module.
 8. **Report** the settings, what you decided yourself, and what is still open before the website can go online, such as the domain or legal pages. Suggest a next
@@ -83,6 +85,7 @@ Sync with the store module before and record afterwards, as described in the `cr
 | --- | --- |
 | Name, publisher, time zone | Texts that contain the old name: name them and ask |
 | Domain | See below |
+| Primary language, or what is at the top level `/` | "The top level" in `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/addresses.md`. Explain what changes, and ask |
 | Author, language, navigation | Use the `create-page` skill |
 | Render module | Use the `render` skill |
 | Store module | Use the `history` skill |
