@@ -13,6 +13,7 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 | `imageInfo` | Which details of images are visible | Description and credit | "Do not show image descriptions." |
 | `changeInfo` | What visitors see of changes: nothing, the date, the number or a list | Date | "Show a list of the changes under articles." |
 | `externalLinksNewTab` | Whether links to other websites open in a new tab | Yes | "Open external links in the same tab." |
+| `authorPages` | Whether authors have pages of their own | Yes | "I do not want author pages." |
 | `urlStyle` | Whether addresses end in `/` or in `.html` | `/` | "The addresses should end in .html." |
 | `defaultCategory` | Category for articles without one | "General" | "New articles belong to 'News' by default." |
 | `render` | How the pages are made, see [astro.md](astro.md) | Claude writes them | "Switch the website to Astro." |

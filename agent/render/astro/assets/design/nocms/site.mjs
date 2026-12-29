@@ -42,6 +42,7 @@ export async function loadSite(root) {
   const primary = config.defaultLanguage;
   const rootPage = config.rootPage ?? 'primary';
   const asDirectory = config.urlStyle !== 'file';
+  const authorPages = config.authorPages !== false;
   if (!languages.includes(primary)) problem(`data/site.json: defaultLanguage "${primary}" is not one of the languages`);
   if (!['primary', 'copy', 'redirect'].includes(rootPage)) problem(`data/site.json: rootPage "${rootPage}" is not known`);
 
@@ -231,7 +232,7 @@ export async function loadSite(root) {
     for (const id of Object.keys(authors)) {
       const wrote = articles(l).filter((s) => s.authors.includes(id));
       const reviewed = articles(l).filter((s) => s.reviewedBy?.includes(id));
-      if (wrote.length || reviewed.length) profiles.push({ l, id, wrote, reviewed, address: authorAddress(l, id) });
+      if (authorPages && (wrote.length || reviewed.length)) profiles.push({ l, id, wrote, reviewed, address: authorAddress(l, id) });
     }
   }
   const titles = new Map(); // every address in use
@@ -270,7 +271,7 @@ export async function loadSite(root) {
     problem(`${source}: the link ${href} leads to nothing`);
     return { href };
   };
-  const people = (page, ids) => ids.map((id) => anchor({ href: linkTo(page, authorAddress(page.l, id)) }, nameOf(id))).join(', ');
+  const people = (page, ids) => ids.map((id) => (authorPages ? anchor({ href: linkTo(page, authorAddress(page.l, id)) }, nameOf(id)) : esc(nameOf(id)))).join(', ');
   const bylineOf = (page, source) => fill(strings(page.l).byline, { authors: people(page, source.authors), date: time(page.l, source.displayPublished) });
   const reviewOf = (page, source) => source.reviewedBy && fill(strings(page.l).review, { reviewers: people(page, source.reviewedBy), date: time(page.l, source.reviewedAt) });
   const changesOf = (page, source, info) => {
@@ -331,7 +332,8 @@ export async function loadSite(root) {
   // --- Structured data and metadata -----------------------------------------------------------------
 
   const reference = (l, id) => clean({
-    '@type': TYPES[authors[id].type], name: authors[id].name, url: urlOf(authorAddress(l, id)), honorificPrefix: authors[id].honorificPrefix, jobTitle: authors[id].jobTitle?.[l],
+    '@type': TYPES[authors[id].type], name: authors[id].name, url: authorPages ? urlOf(authorAddress(l, id)) : undefined, honorificPrefix: authors[id].honorificPrefix, jobTitle: authors[id].jobTitle?.[l],
+    sameAs: authorPages ? undefined : (authors[id].profiles ?? []).map((p) => p.url),
   });
   const publisher = (page) => {
     const p = config.publisher;
@@ -439,7 +441,7 @@ export async function loadSite(root) {
         { label: t.hashtags, items: (s.hashtags ?? []).map((h) => ({ label: `#${h}` })) },
       ].filter((group) => group.items.length);
       page.authors = s.authors.map((id) => ({
-        id, name: nameOf(id), href: linkTo(page, authorAddress(l, id)), jobTitle: authors[id].jobTitle?.[l], summary: authors[id].summary?.[l],
+        id, name: nameOf(id), href: authorPages ? linkTo(page, authorAddress(l, id)) : undefined, jobTitle: authors[id].jobTitle?.[l], summary: authors[id].summary?.[l],
         image: authors[id].image ? imageFor(page, authors[id].image, 'none', 'portrait') : undefined, custom: customOf('author', authors[id].custom, l, `data/authors/${id}.json`),
       }));
       const data = clean({

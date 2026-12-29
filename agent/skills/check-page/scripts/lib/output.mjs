@@ -184,7 +184,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   // --- Structured data as described by the render module; of images only that there is a full address ---
   const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)));
   const kindOf = (x) => (x?.type === 'person' ? 'Person' : 'Organization');
-  const reference = (l, id) => { const a = site.authors[id] ?? {}; const person = a.type === 'person'; return clean({ '@type': kindOf(a), name: a.name, url: site.urlOf(site.authorAddress(l, id)), honorificPrefix: person ? a.honorificPrefix : undefined, jobTitle: person ? a.jobTitle?.[l] : undefined }); };
+  const reference = (l, id) => { const a = site.authors[id] ?? {}; const person = a.type === 'person'; return clean({ '@type': kindOf(a), name: a.name, url: site.authorPages ? site.urlOf(site.authorAddress(l, id)) : undefined, honorificPrefix: person ? a.honorificPrefix : undefined, jobTitle: person ? a.jobTitle?.[l] : undefined, sameAs: site.authorPages ? undefined : (a.profiles ?? []).map((p) => p.url) }); };
   const publisher = (l) => {
     const p = config.publisher ?? {};
     const about = config.languages[l].aboutPage && site.byName[`${l}/${config.languages[l].aboutPage}`];
@@ -316,7 +316,8 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
         differs('output-changes', '"dateModified"', article.dateModified, newestChange);
       }
       const byline = doc.all((e) => /\bmeta\b/.test(e.attrs.class ?? '') && doc.inside(e, main));
-      for (const id of s.authors ?? []) if (!doc.all((e) => e.tag === 'a' && e.attrs.href && byline.some((b) => doc.inside(e, b))).some((e) => absolute(e.attrs.href) === site.urlOf(site.authorAddress(l, id)) && squash(doc.text(e)) === site.nameOf(id))) own('output-byline', where, `the byline does not link to the author ${site.nameOf(id)}`);
+      if (!site.authorPages) { for (const id of s.authors ?? []) if (!byline.some((b) => squash(doc.text(b)).includes(site.nameOf(id)))) own('output-byline', where, `the byline does not name the author ${site.nameOf(id)}`); }
+      else for (const id of s.authors ?? []) if (!doc.all((e) => e.tag === 'a' && e.attrs.href && byline.some((b) => doc.inside(e, b))).some((e) => absolute(e.attrs.href) === site.urlOf(site.authorAddress(l, id)) && squash(doc.text(e)) === site.nameOf(id))) own('output-byline', where, `the byline does not link to the author ${site.nameOf(id)}`);
     }
     const list = doc.first((e) => e.attrs.id === 'changes');
     if (Boolean(list) !== (info === 'list' && Boolean(newestChange))) own('output-changes', where, list ? 'the list of changes must not be visible' : 'the list of changes is missing');

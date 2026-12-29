@@ -19,7 +19,7 @@ const { page } = Astro.props;
     {page.authors.map((author) => (
       <div class="author">
         {author.image && <Image image={author.image} plain />}
-        <p class="author-name"><a href={author.href}>{author.name}</a>{author.jobTitle && `, ${author.jobTitle}`}</p>
+        <p class="author-name">{author.href ? <a href={author.href}>{author.name}</a> : author.name}{author.jobTitle && `, ${author.jobTitle}`}</p>
         <p>{author.summary}</p>
       </div>
     ))}

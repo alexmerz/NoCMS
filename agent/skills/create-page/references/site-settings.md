@@ -24,6 +24,7 @@ Part of the [data format](data-format.md).
 | `imageInfo` | Which metadata of images is visible by default, see [images.md](images.md) |
 | `changeInfo` | What visitors see of `changes` by default: `none`, `date`, `count` or `list`, see [public-changes.md](public-changes.md). Default: `date` |
 | `externalLinksNewTab` | `true` or `false`: whether links to other websites open in a new tab. Default: `true`, also if the field is missing |
+| `authorPages` | `true` or `false`: whether authors have pages of their own, see [authors.md](authors.md). Default: `true`, also if the field is missing |
 | `defaultLanguage` | The primary language. Its start page is the content of the top level `/`, see `rootPage`. With several languages, the user decides it, never Claude |
 | `rootPage` | What is at the top level `/`: `primary`, `copy` or `redirect`, see [addresses.md](addresses.md). Default: `primary`, also if the field is missing |
 | `defaultCategory` | Id of the category for articles for which the user names none |

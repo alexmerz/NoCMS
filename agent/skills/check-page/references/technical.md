@@ -43,6 +43,7 @@ Pages existing in only one language are not an error.
       the future
 - [ ] `change-info`: `changeInfo` is `none`, `date`, `count` or `list`
 - [ ] `external-links-setting`: `externalLinksNewTab`, if present, is `true` or `false`
+- [ ] `author-pages-setting`: `authorPages`, if present, is `true` or `false`
 - [ ] `lead-image`: The lead image is a JPEG, PNG or WebP file of at least 1200 × 800 pixels. Read the size from the
       file, not only from its description. Articles without a lead image are a note
 - [ ] `duplicate-titles`: No duplicate titles, `seoTitle` or `seoDescription` within a language

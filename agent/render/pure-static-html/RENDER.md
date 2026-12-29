@@ -116,6 +116,7 @@ normal pages, it is empty.
    pages, and `displayPublished`. Authors are always shown with their `honorificPrefix` before the name. For the
    format, see Dates.
    With a review, a second `<p class="meta">` with the `review` text, reviewers linked in the same way.
+   With `authorPages` set to `false` in `data/site.json`, there are no author pages: leave out all links to them, and `url` in the structured data. `sameAs` with the `profiles` takes its place
    For articles and pages with `changes`, unless `changeInfo` is `none`, another `<p class="meta">` with the `updated` text and the date of
    the newest entry, or the `corrected` text if that is a `correction`. With `count` and `list`, followed by ` · ` and
    the `changeCount` text. With `list`, this text links to `#changes`

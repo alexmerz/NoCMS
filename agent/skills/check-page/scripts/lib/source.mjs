@@ -61,6 +61,7 @@ export function checkSource(site, { report, note, left }) {
   if (config.routingNotices !== undefined && !['always', 'once'].includes(config.routingNotices)) report('routing-notices', S, '"routingNotices" must be "always" or "once"');
   if (config.changeInfo !== undefined && !['none', 'date', 'count', 'list'].includes(config.changeInfo)) report('change-info', S, `"changeInfo" cannot be "${config.changeInfo}"`);
   if (config.externalLinksNewTab !== undefined && !flag(config.externalLinksNewTab)) report('external-links-setting', S, '"externalLinksNewTab" must be true or false');
+  if (config.authorPages !== undefined && !flag(config.authorPages)) report('author-pages-setting', S, '"authorPages" must be true or false');
   const version = JSON.parse(readText(path.join(site.plugin, '.claude-plugin/plugin.json'))).version;
   if (config.pluginVersion !== version) note('plugin-version', S, `the website was brought in line with version ${config.pluginVersion ?? '(none)'}, the plugin is ${version}. The setup skill brings it up to date`);
   let zone = true;
