@@ -35,6 +35,7 @@ writes the source, generates the pages, checks the result and records the change
 - **Upload over SFTP**, with a plan beforehand, separate consent for overwriting and deleting, and a backup of everything that is replaced
 - **Upload to Firebase Hosting** in the Google Cloud, for small websites normally free of charge. New, and not yet tried out with a real project
 - **Checks** of links, metadata, accessibility and content. With Node.js on your computer, a program does the part that needs no judgement in a few seconds. Without it, Claude does everything
+- **Quality:** for every article, Claude says how it does against Google's advice for helpful content, and what would improve it. This never keeps you from publishing
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
 

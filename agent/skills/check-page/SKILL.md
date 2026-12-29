@@ -23,12 +23,13 @@ This skill finds and reports problems. Apart from its report, it changes nothing
    - It needs no packages, changes nothing and always checks the whole website. `--only <part of a path>`, also several times, shows only the findings for these files and counts the others.
    - `--online` also opens the links to other websites. Use it when the whole website is checked. Otherwise they are "Not checked".
    - Its findings are facts about the files, but rules in `config/` can explain them, for example a shorter feed. Leave those out and say why.
-   - Do what it lists under "Left for you". Then work through [references/accessibility.md](references/accessibility.md) and [references/content.md](references/content.md), and leave out the lists under 4.
+   - Do what it lists under "Left for you". Then work through [references/accessibility.md](references/accessibility.md), [references/content.md](references/content.md) and, for articles, [references/quality.md](references/quality.md), and leave out the lists under 4.
 4. **Only if the program is not possible,** or stops without a result, work through all checklists:
    - [references/technical.md](references/technical.md), which refers to
      `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/` for the data format, including the files it names under "Read only when needed", and addresses
    - [references/accessibility.md](references/accessibility.md)
    - [references/content.md](references/content.md)
+   - [references/quality.md](references/quality.md) for articles
    - `${CLAUDE_PLUGIN_ROOT}/render/<render>/CHECKS.md` for the output. `render` in `data/site.json`
      names the render module. Its `RENDER.md` describes how the output should look. If the module
      does not exist, report an error and list the output under "Not checked"
@@ -40,7 +41,7 @@ This skill finds and reports problems. Apart from its report, it changes nothing
 5. **Write a report** if the whole website was checked or the user wants one:
    `reports/YYYY-MM-DD.md`. If the file exists, append `-2`, `-3` …
 6. **Summarize:** errors first, then ask whether they should be fixed. Fixing is the job of
-   `create-page`.
+   `create-page`. The quality of articles comes last. It is never a reason to hold back a publication.
 
 Write the report and the summary in the user's language.
 
@@ -62,6 +63,8 @@ Result: X errors, Y notes
 - `data/pages/en/file.md`: what is wrong, what to do
 
 ## Notes
+
+## Quality
 
 ## Not checked
 

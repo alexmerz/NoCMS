@@ -16,6 +16,7 @@ versions can no longer read it, `formatVersion` goes up as well, and "Websites" 
 - Header, navigation, footer and the width of the page are now expressly the same on all pages, with every render module. Templates of their own only change the content in between, unless the user wants something else. The check
   looks at it.
 - The files Astro creates in `design/.astro/` are ignored by Git.
+- Every check of an article includes its quality as Google describes it: own contribution, experience, completeness, trust. The result is an assessment with at most three suggestions. It never prevents publishing.
 - A routing module can state that a kind of rule depends on a setting. The check program then mentions affected rules if the setting is missing.
 
 **Websites:** with Astro, `design/nocms/` is replaced as usual. Add `.astro/` to `design/.gitignore`. To use `authorPages`, take over the condition for `author.href` from `article.astro`. The first check may find

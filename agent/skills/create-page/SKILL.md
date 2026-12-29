@@ -64,7 +64,7 @@ earlier states, use the `history` skill.
 9. **Record** all changes of the task together with the store module, after fixing what the check found. If there is a
    `config/editors.json`, `${CLAUDE_PLUGIN_ROOT}/skills/setup/references/editors.md` says who is recorded.
 10. **Report** which sources were changed, which files were generated, which links were set or are suggested, and that the change
-   was recorded.
+   was recorded. For articles, end with their quality from the check. It changes nothing about the publication.
 
 ## Publish and change
 
