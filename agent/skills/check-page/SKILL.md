@@ -14,7 +14,17 @@ This skill finds and reports problems. Apart from its report, it changes nothing
 2. **Read the customizations.** If the website has a `config/` directory, read its files and
    `${CLAUDE_PLUGIN_ROOT}/skills/customize/references/customization.md`. Its rules are part of the
    check and replace the defaults they contradict.
-3. **Work through the checklists:**
+3. **Run the check program** if Node.js 18 or newer is there. Without it, the checklists below do the same, so do not ask the user to install it.
+
+   ```text
+   node "${CLAUDE_PLUGIN_ROOT}/skills/check-page/scripts/check.mjs" <directory of the website>
+   ```
+
+   - It needs no packages, changes nothing and always checks the whole website. `--only <part of a path>`, also several times, shows only the findings for these files and counts the others.
+   - `--online` also opens the links to other websites. Use it when the whole website is checked. Otherwise they are "Not checked".
+   - Its findings are facts about the files, but rules in `config/` can explain them, for example a shorter feed. Leave those out and say why.
+   - Do what it lists under "Left for you". Then work through [references/accessibility.md](references/accessibility.md) and [references/content.md](references/content.md), and leave out the lists under 4.
+4. **Only if the program is not possible,** or stops without a result, work through all checklists:
    - [references/technical.md](references/technical.md), which refers to
      `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/` for the data format, including the files it names under "Read only when needed", and addresses
    - [references/accessibility.md](references/accessibility.md)
@@ -26,10 +36,10 @@ This skill finds and reports problems. Apart from its report, it changes nothing
      `data/site.json` names the store module
 
    Check everything that can be counted or compared (links, required fields, file lists) with a
-   short script outside the website instead of by reading.
-4. **Write a report** if the whole website was checked or the user wants one:
+   short script outside the website instead of by reading. The names at the beginning of the items are only for the program.
+5. **Write a report** if the whole website was checked or the user wants one:
    `reports/YYYY-MM-DD.md`. If the file exists, append `-2`, `-3` …
-5. **Summarize:** errors first, then ask whether they should be fixed. Fixing is the job of
+6. **Summarize:** errors first, then ask whether they should be fixed. Fixing is the job of
    `create-page`.
 
 Write the report and the summary in the user's language.

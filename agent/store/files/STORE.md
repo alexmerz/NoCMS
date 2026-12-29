@@ -85,7 +85,7 @@ check `reason` for the information to be removed. Backups and other copies of th
 
 ## Checks
 
-- [ ] Every change has a valid `change.json` with a known `kind`, and its name fits `time`
-- [ ] Every `added` or `changed` file is in `files/`, unless it is in `notStored`, and there are no others
-- [ ] The working copy matches the recorded state. Differences are a note: they are recorded with the next change
-- [ ] `www-public/` contains no `history/`
+- [ ] `store-changes`: Every change has a valid `change.json` with a known `kind`, and its name fits `time`
+- [ ] `store-files`: Every `added` or `changed` file is in `files/`, unless it is in `notStored`, and there are no others
+- [ ] `store-state`: The working copy matches the recorded state. Differences are a note: they are recorded with the next change
+- [ ] `store-public`: `www-public/` contains no `history/`

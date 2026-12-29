@@ -1,0 +1,103 @@
+// The website as the data describes it: settings, content, addresses
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { listFiles, markdown, names, readDocument, readText, tableAfter } from './read.mjs';
+
+export function loadSite(root, plugin, report) {
+  const file = (...p) => path.join(root, ...p);
+  const broken = [];
+  const json = (name, fallback) => {
+    if (!existsSync(file(name))) return fallback;
+    try { return JSON.parse(readText(file(name))); } catch (error) { broken.push(`${name}: not valid JSON, ${error.message}`); return fallback; }
+  };
+  const config = json('data/site.json');
+  if (!config) return { broken: broken.length ? broken : ['data/site.json is missing'] };
+  if (!config.baseUrl || !config.languages || !config.languages[config.defaultLanguage]) return { broken: ['data/site.json: "baseUrl", "languages" or "defaultLanguage" is missing or does not fit'] };
+  const site = { root, plugin, file, json, config, broken, languages: Object.keys(config.languages), primary: config.defaultLanguage, rootPage: config.rootPage ?? 'primary', base: config.baseUrl.replace(/\/$/, '') };
+  site.fields = json('config/fields.json', {});
+  site.tags = json('data/tags.json', {});
+  site.redirects = json('data/redirects.json', []);
+  site.blockCategories = json('data/block-categories.json', {});
+  site.categories = {};
+  const walk = (tree, parents) => {
+    for (const [id, category] of Object.entries(tree ?? {})) {
+      if (site.categories[id]) report('category-texts', 'data/categories.json', `the id "${id}" appears more than once`);
+      site.categories[id] = { ...category, id, path: [...parents, id], parent: parents.at(-1) };
+      walk(category.children, [...parents, id]);
+    }
+  };
+  walk(json('data/categories.json', {}), []);
+  site.authors = {};
+  for (const name of listFiles(file('data/authors')).filter((n) => n.endsWith('.json'))) site.authors[name.slice(0, -5)] = json(`data/authors/${name}`, {});
+  site.media = {};
+  for (const name of listFiles(file('data/media'))) if (name.endsWith('.json')) site.media[name.slice(0, -5)] = json(`data/media/${name}`, {});
+  site.mediaFiles = listFiles(file('data/media')).filter((n) => !n.endsWith('.json'));
+
+  const documents = (directory) => listFiles(file(directory)).filter((n) => n.endsWith('.md')).flatMap((name) => {
+    const where = `${directory}/${name}`;
+    try {
+      const { meta, body } = readDocument(file(where));
+      return [{ ...meta, meta, body, md: markdown(body), name, where, l: name.split('/')[0], live: meta.status === 'published', article: meta.type === 'article' }];
+    } catch (error) { broken.push(`${where}: ${error.message}`); return []; }
+  });
+  site.pages = documents('data/pages');
+  site.blocks = {};
+  for (const b of documents('data/blocks')) site.blocks[b.name.slice(0, -3)] = { ...b, block: b.name.slice(b.l.length + 1, -3) };
+  if (broken.length) return site;
+
+  // --- Addresses ---
+  site.isStart = (address) => site.languages.includes(address);
+  const slug = (thing, l) => thing?.slug?.[l] ?? '?';
+  site.categoryAddress = (l, id) => [l, ...(site.categories[id]?.path ?? ['?']).map((c) => slug(site.categories[c], l))].join('/');
+  site.tagAddress = (l, id) => `${l}/${config.languages[l].tagPath}/${slug(site.tags[id], l)}`;
+  site.authorAddress = (l, id) => `${l}/${config.languages[l].authorPath}/${site.authors[id]?.slug ?? '?'}`;
+  const flat = (address) => config.urlStyle === 'file' && !site.isStart(address);
+  site.fileOf = (address) => (flat(address) ? `${address}.html` : `${address}/index.html`);
+  site.urlOf = (address) => (address === site.primary && site.rootPage === 'primary' ? `${site.base}/` : flat(address) ? `${site.base}/${address}.html` : `${site.base}/${address}/`);
+  site.nameOf = (id) => [site.authors[id]?.honorificPrefix, site.authors[id]?.name].filter(Boolean).join(' ');
+  for (const p of site.pages) {
+    p.inLanguage = site.languages.includes(p.l);
+    p.allCategories = p.article ? [p.primaryCategory, ...(p.categories ?? [])].filter(Boolean) : [];
+    p.address = !p.inLanguage ? null : p.article ? `${site.categoryAddress(p.l, p.primaryCategory)}/${p.slug}` : p.name.slice(0, -3).replace(/\/index$/, '');
+  }
+  site.byName = Object.fromEntries(site.pages.map((p) => [p.name, p]));
+  site.livePages = site.pages.filter((p) => p.live && p.inLanguage);
+  const articles = (l) => site.livePages.filter((p) => p.article && p.l === l);
+  site.articles = articles;
+  site.overviews = [];
+  site.profiles = [];
+  for (const l of site.languages) {
+    for (const id of Object.keys(site.categories)) { const items = articles(l).filter((p) => p.allCategories.some((c) => site.categories[c]?.path.includes(id))); if (items.length) site.overviews.push({ kind: 'category', l, id, entry: site.categories[id], items, address: site.categoryAddress(l, id) }); }
+    for (const id of Object.keys(site.tags)) { const items = articles(l).filter((p) => p.tags?.includes(id)); if (items.length) site.overviews.push({ kind: 'tag', l, id, entry: site.tags[id], items, address: site.tagAddress(l, id) }); }
+    for (const id of Object.keys(site.authors)) { const items = articles(l).filter((p) => p.authors?.includes(id) || p.reviewedBy?.includes(id)); if (items.length) site.profiles.push({ kind: 'author', l, id, items, address: site.authorAddress(l, id) }); }
+  }
+  site.addresses = new Map();
+  for (const x of [...site.livePages, ...site.overviews, ...site.profiles]) {
+    const where = x.where ?? `${x.kind} ${x.id} (${x.l})`;
+    if (site.addresses.has(x.address)) report('address-unique', where, `the address ${x.address} is also used by ${site.addresses.get(x.address)}`);
+    else site.addresses.set(x.address, where);
+  }
+
+  // --- Modules ---
+  site.module = (kind, name, document) => [file('config', kind, name ?? '?', document), path.join(plugin, kind, name ?? '?', document)].find((f) => name && existsSync(f));
+  const values = (f) => Object.fromEntries((f ? readText(f) : '').split('\n').filter((l) => /^\| `/.test(l)).map((l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim())).flatMap(([key, ...rest]) => names(key).map((k) => [k, rest])));
+  site.backend = values(site.module('backend', config.backend, 'BACKEND.md'));
+  site.routing = values(site.module('routing', config.routing, 'ROUTING.md'));
+  const only = (cell) => { const n = names(cell ?? ''); return n.length === 1 ? n[0] : null; };
+  site.requirement = { images: only(site.backend.images?.[0]), errorPage: /backendSettings/.test(site.backend.errorPage?.[0] ?? '') ? config.backendSettings?.errorPage ?? 'none' : only(site.backend.errorPage?.[0]), serverFiles: only(site.backend.serverFiles?.[0]), pages: only(site.routing.pages?.[0]), delivery: only(site.routing.delivery?.[0]) };
+
+  // --- Fields, from the descriptions of the plugin ---
+  const doc = (name) => readText(path.join(plugin, 'skills', name));
+  const rows = (name, header) => tableAfter(doc(name), header).flatMap(([cell, ...rest]) => names(cell).map((n) => [n, rest]));
+  site.defined = {
+    page: Object.fromEntries(rows('create-page/references/data-format.md', 'Field | Article | Page | Meaning')),
+    author: Object.fromEntries(rows('create-page/references/authors.md', 'Field | Required | Meaning')),
+    block: Object.fromEntries(rows('blocks/references/block-format.md', 'Field | Required | Meaning')),
+    media: Object.fromEntries(rows('create-page/references/images.md', 'Field | Required | Meaning')),
+    site: Object.fromEntries(rows('create-page/references/site-settings.md', 'Field | Meaning')),
+    editor: Object.fromEntries(rows('setup/references/editors.md', 'Field | Required | Meaning')),
+  };
+  const sync = tableAfter(doc('create-page/references/variants.md'), 'Property | In the other variants').find((r) => r[1] === 'Same value' && r[0].includes('`type`'));
+  site.sameValue = [...names(sync[0]).filter((n) => !n.startsWith('{')), 'lastModified'];
+  return site;
+}
