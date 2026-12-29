@@ -1,5 +1,5 @@
 ---
-// Every page of the website. Which template it uses: "template" of the page, otherwise its kind
+// Every page of the website. Which template it uses: that of its layout, otherwise that of its kind
 const templates = import.meta.glob('/src/templates/*.astro', { eager: true });
 
 export function getStaticPaths() {

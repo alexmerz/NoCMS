@@ -106,6 +106,19 @@ export function checkSource(site, { report, note, left }) {
   if (config.defaultCategory && !categories[config.defaultCategory]) report('primary-category', S, `"defaultCategory" does not exist: ${config.defaultCategory}`);
 
   // --- Pages and blocks ---
+  const templateFor = (name) => [`design/templates/${name}.html`, `design/src/templates/${name}.astro`].some((x) => existsSync(site.file(x)));
+  const LAYOUTS = 'config/layouts.json';
+  for (const text of site.layoutProblems) report('layouts', LAYOUTS, text);
+  if (site.layouts && !site.layoutProblems.length) {
+    for (const [name, layout] of Object.entries(site.layouts.layouts)) {
+      if (!templateFor(name)) report('templates', LAYOUTS, `there is no template for the layout "${name}" in design/`);
+      const users = pages.filter((p) => p.layout.layout === name);
+      if (!users.length) note('layouts', LAYOUTS, `no page has the layout "${name}"`);
+      const without = [['author', ['byline', 'authorNames', 'authors']], ['date', ['byline', 'published']]].filter(([, any]) => !any.some((e) => layout.elements.includes(e))).map(([what]) => what);
+      if (without.length && users.some((p) => p.article && p.live)) note('layouts', LAYOUTS, `articles with the layout "${name}" do not show their ${without.join(' and ')}, but search engines get this as data. Ask whether they should be of the type "page"`);
+    }
+    for (const p of pages) if (p.layout.problem) (p.live ? report : note)('layout-choice', p.where, `${p.layout.problem}. Ask the user which layout is meant`);
+  }
   const ids = new Map();
   const blocks = Object.values(site.blocks);
   const format = zone && new Intl.DateTimeFormat('en', { timeZone: config.timeZone, timeZoneName: 'longOffset' });
@@ -226,7 +239,7 @@ export function checkSource(site, { report, note, left }) {
       }
     }
     // template
-    if (meta.template) { const f = [`design/templates/${meta.template}.html`, `design/src/templates/${meta.template}.astro`]; if (!f.some((x) => existsSync(site.file(x)))) report('templates', where, `there is no template "${meta.template}" in design/`); }
+    if (meta.template && !site.layouts && !templateFor(meta.template)) report('templates', where, `there is no template "${meta.template}" in design/`);
     if (!isBlock) {
       const parts = p.name.slice(0, -3).split('/').slice(1);
       if (parts.some((x) => !SLUG.test(x))) report('address-characters', where, 'file names consist of lower-case letters, digits and hyphens');

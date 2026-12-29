@@ -8,6 +8,7 @@ the modules in `config/backend/` and `config/routing/` are no customizations, se
 | --- | --- |
 | `config/fields.json` | Additional metadata fields |
 | `config/rules.md` | Own rules in plain language |
+| `config/layouts.json` | Layouts of the user and which pages get them, see [layouts.md](../../render/references/layouts.md) |
 
 ## Which rule wins
 
@@ -17,7 +18,7 @@ the modules in `config/backend/` and `config/routing/` are no customizations, se
    - The required fields and the format of `site.json`, pages, blocks, authors and media stay as they are.
    - `check-page` changes nothing except its report.
    - Whatever needs the user's confirmation still needs it.
-2. **`config/rules.md` and `config/fields.json`** come next. They may add to, tighten or replace any
+2. **`config/rules.md`, `config/fields.json` and `config/layouts.json`** come next. They may add to, tighten or replace any
    other default of the plugin, such as the length of descriptions or the number of articles in a feed.
 3. **Defaults of the skills and the render module** apply to everything else.
 

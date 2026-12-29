@@ -5,6 +5,7 @@ const { page } = Astro.props;
 ---
 <h1>{page.title}</h1>
 {page.byline && <p class="meta" set:html={page.byline} />}
+{(page.authorNames || page.published) && <p class="meta" set:html={[page.authorNames, page.published].filter(Boolean).join(' · ')} />}
 {page.review && <p class="meta" set:html={page.review} />}
 {page.updated && <p class="meta" set:html={page.updated} />}
 {page.abstract && <p class="abstract">{page.abstract}</p>}

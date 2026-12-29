@@ -65,6 +65,7 @@ Run `npm run build` in `design/`. It always generates everything, which takes se
   them except names beginning with a dot, such as `.htaccess`. If only some should go, delete these one by one. Files needed by the server may be among them.
 - With `npm run build -- --out <directory>`, the result goes to another directory, for example to compare it with the present one before changing something.
 - With `domains` in `data/site.json`, it generates one directory per domain in `www-domains/` in the same run. With `--out <directory>`, they are in `<directory>-domains/`. It names directories of domains that no longer exist. Remove them after confirmation.
+- The program adds the comment `Made with Text-Centipede NoCMS` to every page, the sitemap, the feeds and `robots.txt`. The templates need not contain it.
 - `config/rules.md` is not read by the program. Rules about the output are implemented in `design/src/` or `nocms.json`. If a rule contradicts the core, say so.
 
 To view the website, use a local web server for `www-public/`.
@@ -75,7 +76,7 @@ To view the website, use a local web server for `www-public/`.
 
 | Directory | Content |
 | --- | --- |
-| `templates/` | One file per kind of page: `page`, `article`, `category`, `tag`, `author`, `notFound`, `redirect`. A page with `template: product` uses `product.astro` |
+| `templates/` | One file per kind of page: `page`, `article`, `category`, `tag`, `author`, `notFound`, `redirect`, and one for each layout of the user: `product.astro` for the layout `product`, see "Layouts" |
 | `layouts/`, `components/`, `styles/` | What the templates are made of. All templates share the frame in `layouts/Base.astro`, see "One frame for all pages" in the `render` skill |
 | `blocks/` | `default.astro` for reusable blocks, `<name>.astro` for a single one |
 
@@ -101,7 +102,18 @@ Every template gets `page`. The most important values:
 
 `Head`, `Image` and `Content` are in `design/nocms/components/`.
 
-- Texts belong into the content, not into templates, so that they can be translated, checked and restored. A template for a product page arranges the text, the blocks and the lead image of the page.
+### Layouts
+
+[layouts.md](../../skills/render/references/layouts.md) says how the user decides on a layout. The program reads `config/layouts.json`, chooses the layout, and stops with the names of the pages if the choice is not clear. `standard` is `article.astro` or
+`page.astro`. Without the file, `template` in a page names its template.
+
+Start the template of a new layout as a copy of `article.astro` and arrange it. The program passes on only the `elements` of the layout: `title`, `byline`, `review`, `updated`, `abstract`, `leadImage`, `authors`, `sources` and `changes` are
+values of `page` with the same name, `text` is `<Content page={page} />`, and `categories`, `tags` and `hashtags` are the groups in `page.terms`. Two values exist only with such a layout, as finished HTML: `authorNames` and `published`. Everything can be missing
+or empty, so test for it. `page.layout` is the name of the layout, for example for a class on an element within the frame. Check that every element of the layout is in the template, including `custom.<field>`.
+
+### Rules
+
+- Texts belong into the content, not into templates, so that they can be translated, checked and restored. The template of a layout for products arranges the text, the blocks and the lead image of the page.
 - Always create links with these values, never by hand. They are then right with every `urlStyle` and `rootPage`.
 - JavaScript only if the user wants something that needs it. Everything important has to work without it. Components of a framework such as React or Vue need further packages and an entry in `design/astro.config.mjs`. Ask before installing.
 - CSS in a component applies only there. Put general rules into `styles/style.css`.

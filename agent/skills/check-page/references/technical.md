@@ -103,7 +103,7 @@ A block used nowhere, or missing in a language of the website, is not an error.
 
 ## Design
 
-- [ ] Header, navigation, footer and the width of the page are the same on all pages, including the start page, pages with a `template` and the error page. Only the marking
+- [ ] Header, navigation, footer and the width of the page are the same on all pages, including the start page, pages with a layout of their own and the error page. Only the marking
       of the current page and the links of the page itself differ, such as those to other languages. Look at the CSS too: a class on `<body>` or a rule for one template can change the frame. Exceptions the user wants are in `config/rules.md`
 
 ## Customizations
@@ -115,7 +115,10 @@ Only if the website has a `config/` directory.
 - [ ] `custom-values`: Values match the `type` and the allowed `values`
 - [ ] `custom-names`: Every name under `custom` is defined in `fields.json` and applies to this type of page
 - [ ] `design-fields`: Custom placeholders in `design/` refer to defined fields
-- [ ] `templates`: Every `template` of a page exists in `design/`
+- [ ] `templates`: Every `template` of a page and every layout in `config/layouts.json` has its template in `design/`
+- [ ] `layouts`: `config/layouts.json`, if present, is valid as described in [layouts.md](../../render/references/layouts.md), and all values in its rules exist. Report a note for layouts
+      no page has, and for articles whose layout shows no author or no date
+- [ ] `layout-choice`: With `config/layouts.json`, exactly one layout results for every page. Otherwise, the user has to decide, never you
 - [ ] `own-rules`: Every rule in `rules.md` is followed. Report violations with the rule. If a rule cannot be checked,
       list it under "Not checked"
 - [ ] `own-rules-fixed`: No rule contradicts a fixed rule

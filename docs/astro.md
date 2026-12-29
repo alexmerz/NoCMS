@@ -24,7 +24,7 @@ If you cannot install anything on your computer, stay with the first way.
 When you switch, Claude transfers your present design and shows what is different. The old one stays in the history. In `design/`, everything in `src/` belongs to you. The directory `nocms/` belongs to the plugin and is replaced
 by updates, so do not change anything there.
 
-Pages can have a layout of their own: "Make a separate template for the product page, with a large image at the top and three columns." Header, footer and page width stay the same.
+Pages can have a layout of their own: "I want a layout for product pages, with a large image at the top and three columns." Header, footer and page width stay the same. See [Several layouts](layouts.md).
 
 ## Can I generate the website myself?
 

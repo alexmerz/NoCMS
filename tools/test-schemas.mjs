@@ -7,6 +7,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CRITERIA, ELEMENTS } from '../agent/skills/check-page/scripts/lib/layouts.mjs';
 import { listFiles, names, readDocument, readText, tableAfter } from '../agent/skills/check-page/scripts/lib/read.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,6 +93,8 @@ if (problems.length) finish();
 const P = 'skills/create-page/references/';
 const FORMAT = 'Field | Required | Meaning';
 const SETTING = 'Name | Required | Meaning';
+const PROPERTY = 'Property | Required | Meaning';
+const LAYOUTS = 'skills/render/references/layouts.md';
 // file, header of the table, schema, path in it, column that says what is required, fields the table leaves out
 const TABLES = [
   [P + 'site-settings.md', 'Field | Meaning', 'schemas/site.schema.json', '', null],
@@ -103,6 +106,9 @@ const TABLES = [
   [P + 'data-format.md', 'Field | Article | Page | Meaning', 'schemas/page.schema.json', '', null],
   ['skills/blocks/references/block-format.md', FORMAT, 'schemas/block.schema.json', '', 0],
   ['skills/setup/references/editors.md', FORMAT, 'schemas/editors.schema.json', '/additionalProperties', 0],
+  [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '', 0],
+  [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '/properties/layouts/additionalProperties', 0, [], 1],
+  [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '/properties/rules/items', 0, [], 2],
   ['backend/sftp/BACKEND.md', SETTING, 'backend/sftp/schemas/settings.schema.json', '', 0],
   ['backend/gcp-simple-firebase/BACKEND.md', SETTING, 'backend/gcp-simple-firebase/schemas/settings.schema.json', '', 0],
   ['routing/htaccess/ROUTING.md', SETTING, 'routing/htaccess/schemas/settings.schema.json', '', 0],
@@ -135,6 +141,17 @@ for (const [file, header, name, pointer, column, extra = [], n = 0] of TABLES) {
     done('fields');
   }
 }
+// elements and criteria of layouts: description, schema and program
+{
+  const schema = load('schemas/layouts.schema.json');
+  const compare = (what, header, inSchema, inProgram) => {
+    const described = tableAfter(doc(LAYOUTS), header).flatMap(([cell]) => names(cell)).filter((n) => !n.startsWith('custom.')).sort().join();
+    for (const [place, list] of [['the schema', inSchema], ['layouts.mjs', inProgram]]) if ([...list].sort().join() !== described) bad(`${LAYOUTS} and ${place}: the ${what} differ`);
+    done('fields');
+  };
+  compare('elements', 'Element | What visitors see | Advice', at(schema, '/properties/layouts/additionalProperties/properties/elements/items/anyOf/0').enum, ELEMENTS);
+  compare('criteria', 'Criterion | Fits if', at(schema, '/$defs/criteria/propertyNames/anyOf/0').enum, CRITERIA);
+}
 // pages: required and allowed depend on the type and the status
 {
   const base = { id: '20261224-1', title: 'x', lastModified: '2026-12-24T15:26:00+01:00' };
@@ -158,7 +175,7 @@ const fit = (value, name, where) => { for (const e of errorsOf(value, name)) bad
 function website(root) {
   const json = (f) => JSON.parse(readText(path.join(root, f)));
   const label = (f) => `${path.basename(root)}/${f}`;
-  for (const [f, s] of [['data/site.json', 'site'], ['data/categories.json', 'categories'], ['data/tags.json', 'tags'], ['data/redirects.json', 'redirects'], ['data/block-categories.json', 'block-categories'], ['config/fields.json', 'fields'], ['config/editors.json', 'editors']])
+  for (const [f, s] of [['data/site.json', 'site'], ['data/categories.json', 'categories'], ['data/tags.json', 'tags'], ['data/redirects.json', 'redirects'], ['data/block-categories.json', 'block-categories'], ['config/fields.json', 'fields'], ['config/layouts.json', 'layouts'], ['config/editors.json', 'editors']])
     if (existsSync(path.join(root, f))) fit(json(f), `schemas/${s}.schema.json`, label(f));
   for (const f of listFiles(path.join(root, 'data')).map((x) => `data/${x}`)) {
     if (/^data\/authors\/.*\.json$/.test(f)) fit(json(f), 'schemas/author.schema.json', label(f));
@@ -187,6 +204,7 @@ const EXAMPLES = [
   [P + 'addresses.md', '[ { "from"', 'schemas/redirects.schema.json'],
   ['skills/blocks/references/block-format.md', '{ "legal"', 'schemas/block-categories.schema.json'],
   ['skills/customize/references/customization.md', '{ "page"', 'schemas/fields.schema.json'],
+  [LAYOUTS, '{ "default"', 'schemas/layouts.schema.json'],
   ['skills/setup/references/editors.md', '{ "maria"', 'schemas/editors.schema.json'],
   ['store/files/STORE.md', '{ "time"', 'store/files/schemas/change.schema.json'],
 ];
@@ -224,6 +242,8 @@ const H = 'a'.repeat(64);
 for (const [name, value] of [['schemas/redirects', [{ from: 'en/a' }]], ['schemas/redirects', [{ from: 'en/a', to: 'en', status: 410 }]], ['schemas/redirects', [{ from: '/en/a/', to: 'en' }]], ['schemas/redirects', [{ from: 'en/a', to: 'en', status: 303 }]],
   ['schemas/categories', { a: { label: { en: 'A' }, slug: { en: 'a' }, children: { b: { label: { en: 'B' } } } } }], ['schemas/tags', { a: { label: { en: 'A' }, slug: { en: 'a' }, children: {} } }], ['schemas/block-categories', { a: {} }],
   ['schemas/fields', { page: { x: { type: 'text', label: { en: 'x' }, localized: true } } }], ['schemas/fields', { site: {} }], ['schemas/editors', { a: { name: 'A', email: 'x' } }],
+  ['schemas/layouts', { rules: [] }], ['schemas/layouts', { layouts: {} }], ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'price'] } } }], ['schemas/layouts', { layouts: { a: { elements: ['title', 'text'] } } }],
+  ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'text'] } }, rules: [{ layout: 'a', when: {} }] }], ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'text'] } }, rules: [{ layout: 'a', when: { colour: 'red' } }] }],
   ['store/files/schemas/change', { time: TIME, kind: 'edit', reason: 'x', content: [], files: {} }], ['backend/sftp/schemas/settings', { host: 'x', path: '/x', storage: 'x', password: 'x' }], ['backend/sftp/schemas/record', { host: 'x', path: '/x', files: [{ path: 'a', hash: 'x' }], directories: [] }],
   ['backend/sftp/schemas/backup', { host: 'x', path: '/x', files: [{ path: 'a', before: null, after: H, copy: 'a.html', known: null }] }], ['backend/gcp-simple-firebase/schemas/settings', { project: 'x', site: 'x', plan: 'free', storage: 'x' }],
   ['backend/gcp-simple-firebase/schemas/record', { project: 'x', sites: { x: { time: TIME, files: { a: 'x' }, rules: [] } } }], ['routing/firebase/schemas/settings', { gone: { service: 'x' } }], ['routing/manual/schemas/settings', { statuses: [404], mainAddress: true }],

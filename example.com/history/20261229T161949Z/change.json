@@ -1,0 +1,11 @@
+{
+  "time": "2026-12-29T17:19:49+01:00",
+  "kind": "change",
+  "reason": "Version 0.10.0 of the plugin, with the comment that marks generated files",
+  "content": [],
+  "files": {
+    "data/site.json": "changed",
+    "design/page.html": "changed",
+    "design/redirect.html": "changed"
+  }
+}

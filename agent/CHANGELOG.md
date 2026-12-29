@@ -5,6 +5,15 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.10.0
+
+- Every render module marks what it generates with the comment `Made with Text-Centipede NoCMS`: pages, sitemap, feeds and `robots.txt`. Visitors do not see it. The check notes files without it.
+- Several layouts for one website: the user chooses the elements of each layout, and Claude explains what is possible and gives advice. `config/layouts.json` says which pages get which layout, by type, category, tag, author, language or an own field.
+  If this is not clear for a page, it is not generated and Claude asks. A standard layout for all others is possible. The check program lists the layout of every page with `--layouts`.
+
+**Websites:** generate the whole website once. With Astro, `design/nocms/` is replaced as usual and adds the comment on its own. With `pure-static-html`, add it to the templates in `design/` first. A render module of your own needs the
+same comment, see "Rules for modules" in its README. Nothing changes without own layouts. If pages already use `template`, this keeps working. Offer the user to describe these templates as layouts in `config/layouts.json`, with elements and criteria the user confirms.
+
 ## 0.9.0
 
 - New backend module `gcp-simple-firebase`: uploads the website to Firebase Hosting in the Google Cloud, with a plan beforehand, a preview if wanted, and the way back to an earlier release. The domain stays with its provider. During

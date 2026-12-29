@@ -22,7 +22,8 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 | An image | Its sizes and all pages using it. For images in `design/page.html`, all pages |
 | A block, or its template in `design/blocks/` | All pages using it, also through other blocks |
 | `design/block.html` | All pages with blocks |
-| A template in `design/templates/` | All pages with this `template` |
+| A template in `design/templates/` | All pages with this layout |
+| `config/layouts.json` | All pages whose layout, or its elements, changed |
 | `data/block-categories.json` | Nothing |
 | `data/categories.json` or `data/tags.json` | The overview pages of the changed entry, its parents and children, all articles using them, their feeds and the sitemap |
 | `data/redirects.json`, or the routing module | The forwarding pages |
@@ -34,6 +35,18 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 
 When a page is removed or unpublished, remove its HTML file and generate everything again that the table
 names for it. If a category, tag or author has no published article left, remove its page.
+
+## Mark
+
+Every generated file contains the comment `Made with Text-Centipede NoCMS`, invisible to visitors and with exactly this text:
+
+| File | Comment |
+| --- | --- |
+| HTML, including forwarding pages and the error page | `<!-- Made with Text-Centipede NoCMS -->` in a line of its own directly after `<!DOCTYPE html>`. If a template in `design/` lacks it, add it there |
+| `sitemap.xml`, `feed.xml` | `<!-- Made with Text-Centipede NoCMS -->` in a line of its own directly after the XML declaration, which has to stay first |
+| `robots.txt` | `# Made with Text-Centipede NoCMS` as the first line |
+
+`style.css` and images are only copied and stay as they are.
 
 ## HTML pages
 
@@ -52,7 +65,7 @@ primary language, generated a second time for this place: the same content, meta
 everywhere: in links, `canonical`, `og:url`, `hreflang` including `x-default`, breadcrumbs, structured data, sitemap and feed. With `copy` and `redirect`, it is `<baseUrl>/<language>/`, as for the other languages.
 It is in the sitemap once, with its URL.
 
-All pages are based on `design/page.html`, those with a `template` on `design/templates/<template>.html`, for which the same applies. They repeat its header, navigation, footer and page width, see "One frame for all pages" in the `render` skill. Copy everything outside the placeholders unchanged:
+All pages are based on `design/page.html`, those with a layout of their own on `design/templates/<layout>.html`, see Layouts below. They repeat its header, navigation, footer and page width, see "One frame for all pages" in the `render` skill. Copy everything outside the placeholders unchanged:
 
 | Placeholder | Content |
 | --- | --- |
@@ -74,6 +87,7 @@ All pages are based on `design/page.html`, those with a `template` on `design/te
 | `{{language_selection}}` | See below |
 | `{{strings.…}}` | Text from the `strings` of this language |
 | `{{content}}` | The content, see below |
+| `{{part.<element>}}` | A single element instead of `{{content}}`, only in `design/templates/`, see Layouts |
 | `{{image.<file name>}}` | An image from `data/media/`, such as a logo, see Images in templates |
 | `{{custom.<field>}}`, `{{custom.<field>.label}}` | Value and label of a customized page field, see below |
 
@@ -140,6 +154,20 @@ normal pages, it is empty.
    `correction` `<strong>` with the `correction` text and a colon, and the `note`:
    `<li><time …>December 25, 2026</time>, version 1.1: <strong>Correction:</strong> …</li>`
 
+**Layouts:** If the website has a `config/layouts.json`, [layouts.md](../../skills/render/references/layouts.md) says which layout a page gets. If that is not clear, do not generate the page and ask. Without this file, `template` in a page names its template.
+`standard` is `design/page.html` with `{{content}}`. The template of any other layout is a complete page with the frame of `design/page.html`. Instead of `{{content}}`, it contains one `{{part.<element>}}` for each of its `elements`, arranged as the user wants:
+
+| Placeholder | Output as in the list above |
+| --- | --- |
+| `{{part.title}}`, `{{part.abstract}}`, `{{part.leadImage}}`, `{{part.text}}`, `{{part.authors}}`, `{{part.sources}}`, `{{part.changes}}` | 1, 3, 4, 5, 7, 8 and 9 |
+| `{{part.byline}}`, `{{part.review}}`, `{{part.updated}}` | The three `<p class="meta">` of 2. If the layout has no `changes`, `updated` never links to them |
+| `{{part.authorNames}}`, `{{part.published}}` | `<p class="meta">` with only the names, linked as in the byline, or only `displayPublished` |
+| `{{part.categories}}`, `{{part.tags}}`, `{{part.hashtags}}` | The `<div>` of this group from 6. Place them together in one `<dl class="terms">` |
+| `{{custom.<field>}}` | Customized field, see below |
+
+With such a layout, pages show authors and dates as well, if they have them. Names link to author pages only if there is one. Leave out elements without a value, together with an element around them that would be empty. The first image on the page is
+the one without `loading="lazy"`, whatever its place. Metadata and structured data do not depend on the layout.
+
 **Content of author pages:** In this order, each part only if there is a value:
 
 1. `<h1>` with `honorificPrefix` and `name`
@@ -186,7 +214,7 @@ Write the visible text in the usual form of the language, in the `timeZone` of t
 seconds or a leading zero in the hour (`9:30`, not `09:30`). With `showTime`, insert date and time into `dateTime` from `strings`. In metadata and the sitemap,
 output the full value unchanged, regardless of `showTime`.
 
-**Customized fields:** Fields from `config/fields.json` appear only where `design/page.html` contains
+**Customized fields:** Fields from `config/fields.json` appear only where `design/page.html` or the template of a layout contains
 their placeholder. Leave out every line containing a placeholder of a field that has no value on the
 page. Therefore each field, with its HTML, is on one line of its own, for example:
 

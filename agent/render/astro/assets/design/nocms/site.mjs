@@ -4,6 +4,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'yaml';
 import { Images } from './images.mjs';
+import { STANDARD, layoutOf, layoutProblems } from './layouts.mjs';
 import { esc, render } from './markdown.mjs';
 
 const DETAILS = ['title', 'description', 'credit'];
@@ -207,13 +208,29 @@ export async function loadSite(root) {
     for (const id of source.categories) if (id && !categories[id]) problem(`${where}: there is no category "${id}"`);
     for (const id of source.tags ?? []) if (!tags[id]) problem(`${where}: there is no tag "${id}"`);
     for (const id of [...(source.authors ?? []), ...(source.reviewedBy ?? [])]) if (!authors[id]) problem(`${where}: there is no author "${id}"`);
-    if (source.template && !existsSync(file('design/src/templates', `${source.template}.astro`))) problem(`${where}: there is no template "${source.template}" in design/src/templates/`);
     sources.push({ ...source, name, l, article });
   }
   stop();
   const pages = sources.filter((s) => !s.draft);
   for (const s of pages) s.address = s.article ? `${categoryAddress(s.l, s.primaryCategory)}/${s.slug}` : s.name.slice(0, -3).replace(/\/index$/, '');
   const byName = Object.fromEntries(sources.map((s) => [s.name, s]));
+
+  // Layouts. Without config/layouts.json, "template" of a page names a template directly
+  const layouts = await json('config/layouts.json', null);
+  if (layouts) {
+    const known = (criterion, v) => ({ type: ['article', 'page'], language: languages, tag: Object.keys(tags), author: Object.keys(authors), category: Object.keys(categories), primaryCategory: Object.keys(categories) }[criterion] ?? fieldTypes.page?.[criterion.slice(7)]?.values ?? [v]).includes(v);
+    for (const text of layoutProblems(layouts, fieldTypes.page ?? {}, known)) problem(`config/layouts.json: ${text}`);
+    stop();
+  }
+  for (const s of pages) {
+    if (layouts) {
+      const { layout, problem: unclear } = layoutOf(layouts, { ...s, language: s.l }, (id) => categories[id].path);
+      if (unclear) { problem(`${s.source}: it is not clear which layout this page gets, ${unclear}`); continue; }
+      s.template = layout === STANDARD ? undefined : layout;
+      s.elements = layouts.layouts[layout]?.elements;
+    }
+    if (s.template && !existsSync(file('design/src/templates', `${s.template}.astro`))) problem(`${s.source}: there is no template "${s.template}" in design/src/templates/`);
+  }
   const articles = (l) => pages.filter((s) => s.article && s.l === l);
   const sorted = (items) => [...items].sort((a, b) => newest(a.displayPublished, b.displayPublished) || a.title.localeCompare(b.title, a.l));
   for (const l of languages) if (!byName[`${l}/index.md`] || byName[`${l}/index.md`].draft) problem(`data/pages/${l}/index.md: the start page is missing or not published`);
@@ -271,7 +288,7 @@ export async function loadSite(root) {
     problem(`${source}: the link ${href} leads to nothing`);
     return { href };
   };
-  const people = (page, ids) => ids.map((id) => (authorPages ? anchor({ href: linkTo(page, authorAddress(page.l, id)) }, nameOf(id)) : esc(nameOf(id)))).join(', ');
+  const people = (page, ids) => ids.map((id) => (titles.has(authorAddress(page.l, id)) ? anchor({ href: linkTo(page, authorAddress(page.l, id)) }, nameOf(id)) : esc(nameOf(id)))).join(', ');
   const bylineOf = (page, source) => fill(strings(page.l).byline, { authors: people(page, source.authors), date: time(page.l, source.displayPublished) });
   const reviewOf = (page, source) => source.reviewedBy && fill(strings(page.l).review, { reviewers: people(page, source.reviewedBy), date: time(page.l, source.reviewedAt) });
   const changesOf = (page, source, info) => {
@@ -399,13 +416,14 @@ export async function loadSite(root) {
   const buildPage = (s, output) => {
     const { l } = s;
     const t = strings(l);
+    const shows = (element) => !s.elements || s.elements.includes(element);
     const description = s.seoDescription ?? s.abstract ?? '';
     const page = frame(s.address, l, output, s.source, {
       kind: s.article ? 'article' : 'page', id: s.id, title: s.title, template: s.template,
       variants: Object.fromEntries(groupOf(s).map((x) => [x.l, x.address])),
       crumbs: s.article ? categories[s.primaryCategory].path.map((c) => ({ label: categories[c].label[l], address: categoryAddress(l, c) })) : undefined,
       seoTitle: s.seoTitle ?? `${s.title} – ${config.name}`, description, canonical: canonicalOf(s),
-      robots: `${s.robotsIndex ?? 'index'}, ${s.robotsFollow ?? 'follow'}`, abstract: s.abstract,
+      robots: `${s.robotsIndex ?? 'index'}, ${s.robotsFollow ?? 'follow'}`, abstract: shows('abstract') ? s.abstract : undefined,
     });
     page.custom = customOf('page', s.custom, l, s.source);
     page.social = social(s.article ? 'article' : 'website', s.title, description, page.canonical);
@@ -416,43 +434,59 @@ export async function loadSite(root) {
       if (main) page.alternates.push({ lang: 'x-default', href: urlOf(main.address) });
     }
     if (s.article) {
-      page.byline = bylineOf(page, s);
-      page.review = reviewOf(page, s);
+      if (shows('byline')) page.byline = bylineOf(page, s);
+      if (shows('review')) page.review = reviewOf(page, s);
       page.social.push(property('article:published_time', s.displayPublished));
       if (s.changes?.length) page.social.push(property('article:modified_time', s.changes[0].date));
     }
-    Object.assign(page, changesOf(page, s, s.changeInfo ?? config.changeInfo ?? 'date'));
-    if (s.leadImage) {
-      page.leadImage = imageFor(page, s.leadImage, s.leadImageShow, 'content');
-      socialImage(page, page.leadImage, true);
+    if (s.elements) {
+      // a layout can show these on pages as well, and the names or the date alone
+      page.layout = s.template;
+      if (!s.article && shows('byline') && s.authors?.length) page.byline = bylineOf(page, s);
+      if (shows('authorNames') && s.authors?.length) page.authorNames = people(page, s.authors);
+      if (shows('published')) page.published = time(l, s.displayPublished);
+      page.terms = [];
+      page.authors = [];
+    }
+    const info = s.changeInfo ?? config.changeInfo ?? 'date';
+    Object.assign(page, changesOf(page, s, info === 'list' && !shows('changes') ? 'count' : info)); // no link to a list that is not there
+    if (!shows('updated')) delete page.updated;
+    const lead = s.leadImage && imageFor(page, s.leadImage, s.leadImageShow, shows('leadImage') ? 'content' : 'template');
+    if (lead) {
+      if (shows('leadImage')) page.leadImage = lead;
+      socialImage(page, lead, true);
     }
     const cited = [...(s.sources ?? [])];
     page.parts = contentOf(page, s.body, s.source, cited, {});
     const seen = new Set();
     const unique = cited.filter((c) => { const key = c.url ?? c.title; if (seen.has(key)) return false; seen.add(key); return true; });
-    page.sources = unique.map((c) => clean({
+    page.sources = (shows('sources') ? unique : []).map((c) => clean({
       title: c.title, link: c.url && external(c.url), details: [c.author, c.publisher, c.year].filter(Boolean).map((x) => esc(x)).concat(c.accessed ? [fill(t.accessed, { date: time(l, c.accessed) })] : []).join(', '),
     }));
     if (s.address === l) page.structuredData.push(publisher(page));
     if (s.article) {
       page.terms = [
-        { label: t.categories, items: s.categories.map((c) => ({ label: categories[c].path.map((p) => categories[p].label[l]).join(' › '), href: linkTo(page, categoryAddress(l, c)) })) },
-        { label: t.tags, items: (s.tags ?? []).map((g) => ({ label: tags[g].label[l], href: linkTo(page, tagAddress(l, g)) })) },
-        { label: t.hashtags, items: (s.hashtags ?? []).map((h) => ({ label: `#${h}` })) },
-      ].filter((group) => group.items.length);
-      page.authors = s.authors.map((id) => ({
-        id, name: nameOf(id), href: authorPages ? linkTo(page, authorAddress(l, id)) : undefined, jobTitle: authors[id].jobTitle?.[l], summary: authors[id].summary?.[l],
+        shows('categories') && { label: t.categories, items: s.categories.map((c) => ({ label: categories[c].path.map((p) => categories[p].label[l]).join(' › '), href: linkTo(page, categoryAddress(l, c)) })) },
+        shows('tags') && { label: t.tags, items: (s.tags ?? []).map((g) => ({ label: tags[g].label[l], href: linkTo(page, tagAddress(l, g)) })) },
+        shows('hashtags') && { label: t.hashtags, items: (s.hashtags ?? []).map((h) => ({ label: `#${h}` })) },
+      ].filter((group) => group?.items?.length);
+    }
+    if (s.article || s.elements) {
+      page.authors = (shows('authors') ? s.authors ?? [] : []).map((id) => ({
+        id, name: nameOf(id), href: titles.has(authorAddress(l, id)) ? linkTo(page, authorAddress(l, id)) : undefined, jobTitle: authors[id].jobTitle?.[l], summary: authors[id].summary?.[l],
         image: authors[id].image ? imageFor(page, authors[id].image, 'none', 'portrait') : undefined, custom: customOf('author', authors[id].custom, l, `data/authors/${id}.json`),
       }));
+    }
+    if (s.article) {
       const data = clean({
-        '@type': 'Article', headline: s.title, description: s.abstract, inLanguage: l, image: page.leadImage ? [''] : undefined, datePublished: s.displayPublished, dateModified: s.changes?.[0]?.date,
+        '@type': 'Article', headline: s.title, description: s.abstract, inLanguage: l, image: lead ? [''] : undefined, datePublished: s.displayPublished, dateModified: s.changes?.[0]?.date,
         author: s.authors.map((id) => reference(l, id)), publisher: publisher(page),
         mainEntityOfPage: clean({ '@type': 'WebPage', '@id': page.canonical, reviewedBy: (s.reviewedBy ?? []).map((id) => reference(l, id)), lastReviewed: s.reviewedAt }),
         citation: unique.map((c) => clean({
           '@type': 'CreativeWork', name: c.title, url: c.url, author: c.author?.split(',').map((name) => ({ '@type': 'Person', name: name.trim() })), publisher: c.publisher && { '@type': 'Organization', name: c.publisher },
         })),
       });
-      if (page.leadImage) later.push(() => { data.image = [page.leadImage.url]; });
+      if (lead) later.push(() => { data.image = [lead.url]; });
       page.structuredData.push(data);
     }
     if (page.crumbData) page.structuredData.push(page.crumbData);
@@ -550,7 +584,7 @@ export async function loadSite(root) {
   const nested = (page, parts) => { for (const part of parts) { if (part.type === 'html') part.html = part.html.replace(/<!--nocms-image-(\d+)-->/g, (_, i) => figure(page.nested[i])); if (part.parts) nested(page, part.parts); } };
   for (const page of result) nested(page, page.parts);
 
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Made with Text-Centipede NoCMS -->\n';
   const latest = (items) => items.map(changed).sort(newest)[0];
   const inside = (d) => (x) => d.languages.includes(x.l);
   const entriesOf = (d) => [
@@ -559,7 +593,7 @@ export async function loadSite(root) {
   ].sort((a, b) => (a[0] < b[0] ? -1 : 1));
   for (const d of domains) {
     d.files.set('sitemap.xml', `${xml}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entriesOf(d).map(([url, date]) => `  <url>\n    <loc>${esc(url)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ''}\n  </url>\n`).join('')}</urlset>\n`);
-    d.files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${d.base}/sitemap.xml\n`);
+    d.files.set('robots.txt', `# Made with Text-Centipede NoCMS\nUser-agent: *\nAllow: /\n\nSitemap: ${d.base}/sitemap.xml\n`);
   }
   const feedDate = (value) => {
     const [, y, m, d, clock, offset] = /^(\d{4})-(\d\d)-(\d\d)T([\d:]{8})(Z|[+-]\d\d:\d\d)$/.exec(value) ?? [];

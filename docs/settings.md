@@ -39,5 +39,5 @@ Updates of the plugin never overwrite them. See [customization.md](../agent/skil
 
 ## Design
 
-NoCMS brings no finished layout, only bare templates and a little CSS as a starting point. Both are in `design/` and belong to you. A single page can have a layout of its own: "Make a separate template for the product page." Header, footer and page width stay the same on all pages, unless you want something else. Describe what should look different: "Make the header smaller." "Show a small symbol after links that open in a new tab, with a text for screen readers."
+NoCMS brings no finished layout, only bare templates and a little CSS as a starting point. Both are in `design/` and belong to you. Some pages can have a layout of their own, such as products, see [Several layouts](layouts.md). Header, footer and page width stay the same on all pages, unless you want something else. Describe what should look different: "Make the header smaller." "Show a small symbol after links that open in a new tab, with a text for screen readers."
 The [example website](../example.com) has such a symbol.

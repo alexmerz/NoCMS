@@ -15,6 +15,7 @@ and they decide if both ever differ.
 | `data/block-categories.json` | [block-categories](block-categories.schema.json) | [block-format.md](../skills/blocks/references/block-format.md) |
 | `data/redirects.json` | [redirects](redirects.schema.json) | [addresses.md](../skills/create-page/references/addresses.md) |
 | `config/fields.json` | [fields](fields.schema.json) | [customization.md](../skills/customize/references/customization.md) |
+| `config/layouts.json` | [layouts](layouts.schema.json) | [layouts.md](../skills/render/references/layouts.md) |
 | `config/editors.json` | [editors](editors.schema.json) | [editors.md](../skills/setup/references/editors.md) |
 
 `common.schema.json` contains what several of them share. All files have to stay next to each other.
