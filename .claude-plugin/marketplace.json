@@ -1,6 +1,6 @@
 {
   "name": "nocms",
-  "description": "The CMS framework without a CMS: maintain small static websites by talking to Claude",
+  "description": "The CMS framework without a CMS: maintain static websites by talking to Claude",
   "owner": {
     "name": "Alexander Merz"
   },
@@ -8,7 +8,7 @@
     {
       "name": "nocms",
       "source": "./agent",
-      "description": "The CMS framework without a CMS, for small static websites: content model, workflows and exchangeable modules for output, history and hosting"
+      "description": "The CMS framework without a CMS, for static websites: content model, workflows and exchangeable modules for output, history and hosting"
     }
   ]
 }

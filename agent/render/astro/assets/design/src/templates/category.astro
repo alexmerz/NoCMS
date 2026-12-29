@@ -1,0 +1,11 @@
+---
+import ArticleList from '../components/ArticleList.astro';
+import Base from '../layouts/Base.astro';
+const { page } = Astro.props;
+---
+<Base page={page}>
+  <h1>{page.title}</h1>
+  {page.abstract && <p class="abstract">{page.abstract}</p>}
+  {page.subcategories.length > 0 && <ul class="subcategories">{page.subcategories.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>}
+  <ArticleList articles={page.articles} />
+</Base>

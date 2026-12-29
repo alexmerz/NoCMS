@@ -15,7 +15,7 @@ date alone.
 | `baseUrl` | Address without a trailing slash, e.g. `https://example.com` |
 | `formatVersion` | Version of this data format, currently `1`. Never change it by hand |
 | `pluginVersion` | Version of the plugin with which the website was last brought in line. Set by the `setup` skill |
-| `render` | Name of the render module, e.g. `pure-static-html` |
+| `render` | Name of the render module, e.g. `pure-static-html` or `astro` |
 | `store` | Name of the store module, which keeps the history, e.g. `files` |
 | `backend` | Name of the backend module, which brings the website online, e.g. `manual`. From `config/backend/` or the plugin |
 | `backendSettings` | Optional: settings of the backend module. Never passwords or keys |
@@ -98,6 +98,7 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `leadImage` | optional | optional | File name from `data/media/`, see below |
 | `leadImageShow` | optional | optional | Which metadata of the lead image is visible, see [images.md](images.md) |
 | `blocksDeclined` | optional | optional | List of names of reusable blocks the user does not want on this page |
+| `template` | optional | optional | Name of a template in `design/` this page uses instead of the normal one, such as `product`. In lower-case letters, digits and hyphens. The render module describes where it is |
 | `custom` | optional | optional | Values of the fields defined in `config/fields.json` |
 
 Write lists in square brackets: `tags: [html, markdown]`. Leave out optional fields without a value.

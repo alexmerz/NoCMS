@@ -1,0 +1,12 @@
+---
+import Content from '../../nocms/components/Content.astro';
+import Intro from '../components/Intro.astro';
+import Sources from '../components/Sources.astro';
+import Base from '../layouts/Base.astro';
+const { page } = Astro.props;
+---
+<Base page={page}>
+  <Intro page={page} />
+  <Content page={page} />
+  <Sources page={page} />
+</Base>

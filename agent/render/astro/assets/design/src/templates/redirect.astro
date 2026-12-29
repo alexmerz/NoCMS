@@ -1,0 +1,17 @@
+---
+// Forwards from an earlier address
+const { page } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={page.lang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content={`0; url=${page.target}`}>
+  <title>{page.siteName}</title>
+  <link rel="canonical" href={page.canonical}>
+</head>
+<body>
+  <p><a href={page.target}>{page.siteName} – {page.title}</a></p>
+</body>
+</html>

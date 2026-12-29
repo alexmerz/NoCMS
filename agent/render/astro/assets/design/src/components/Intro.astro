@@ -1,0 +1,11 @@
+---
+// Heading, byline, dates, summary and lead image
+import Image from '../../nocms/components/Image.astro';
+const { page } = Astro.props;
+---
+<h1>{page.title}</h1>
+{page.byline && <p class="meta" set:html={page.byline} />}
+{page.review && <p class="meta" set:html={page.review} />}
+{page.updated && <p class="meta" set:html={page.updated} />}
+{page.abstract && <p class="abstract">{page.abstract}</p>}
+{page.leadImage && <Image image={page.leadImage} />}

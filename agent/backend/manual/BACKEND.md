@@ -7,7 +7,7 @@ The user copies the website to the web server. Any server that delivers files wi
 | Name | Value |
 | --- | --- |
 | `urlStyle` | `directory` if the server delivers `index.html` in directories, which almost all do. Otherwise `file` |
-| `errorPage` | `none` |
+| `errorPage` | `errorPage` in `backendSettings`, such as `404.html`, if the user knows which file the hosting delivers for unknown addresses. Otherwise `none` |
 | `images` | `output` |
 | `serverFiles` | `user` |
 

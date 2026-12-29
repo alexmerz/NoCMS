@@ -42,7 +42,7 @@ Comparing and restoring build on these and are the same for all modules. The `hi
 
 ## Rules for modules
 
-- Record everything in `data/`, `design/` and `config/`. The output can be generated again, and reports are not
+- Record everything in `data/`, `design/` and `config/`. Leave out `node_modules/` at any level: a program can restore it. The output can be generated again, and reports are not
   part of the content. A module may record them too.
 - Never lose anything silently. If `Sync` finds unrecorded changes, record them first, as a change of their
   own of the kind `external`. If the store and the working copy were both changed, stop, show

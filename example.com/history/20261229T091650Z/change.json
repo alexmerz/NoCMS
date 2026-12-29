@@ -1,0 +1,9 @@
+{
+  "time": "2026-12-29T10:16:50+01:00",
+  "kind": "change",
+  "reason": "Brought in line with plugin version 0.6.0: texts for the page for unknown addresses",
+  "content": [],
+  "files": {
+    "data/site.json": "changed"
+  }
+}

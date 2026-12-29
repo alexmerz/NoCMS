@@ -1,0 +1,15 @@
+---
+// Every reusable block without a file of its own name in this directory
+import Content from '../../nocms/components/Content.astro';
+import Image from '../../nocms/components/Image.astro';
+const { block, page } = Astro.props;
+---
+<aside class={`block block-${block.name}`} aria-label={block.title}>
+  {block.showTitle && <p class="block-title">{block.title}</p>}
+  {block.byline && <p class="meta" set:html={block.byline} />}
+  {block.review && <p class="meta" set:html={block.review} />}
+  {block.abstract && <p class="abstract">{block.abstract}</p>}
+  {block.updated && <p class="meta" set:html={block.updated} />}
+  {block.leadImage && <Image image={block.leadImage} />}
+  <Content page={page} parts={block.parts} />
+</aside>

@@ -26,13 +26,14 @@ the directory of an existing one.
    | Publisher: organization or person | – |
    | First author, with one sentence about them | An organization such as the editorial team, if nobody should be named |
    | Editors, if several people work on the website | Leave out if there is only the user |
+   | How the pages are made | See "How the pages are made" below |
    | How the website gets to the web server | The user copies the finished files themselves |
    | How earlier versions of the content are kept | See "Earlier versions" below |
    | What happens to old addresses, and how often Claude should say that something does not work | See "Old addresses" below |
    | Text for the start page | The sentence about the topic |
 
-   Decide the following yourself and only name it: time zone of the system, the only render module,
-   `urlStyle` `directory` if the backend supports it, and a default category "General" in the languages of the website. If there are several render modules, ask.
+   Decide the following yourself and only name it: time zone of the system,
+   `urlStyle` `directory` if the backend supports it, and a default category "General" in the languages of the website.
    Ask about the purpose and the consequences, never only about the name of a module or a setting. "Which store module, `files` or `git`?" is a question nobody can answer who does not
    know NoCMS. You may add the name in brackets. Do the same in the summary and the report.
 3. **Show a summary** and ask whether it is right, unless the user has already given all the answers in the request. It always contains how earlier versions are kept.
@@ -50,6 +51,15 @@ the directory of an existing one.
 7. **Do the setup** of the store module, the backend module and the routing module.
 8. **Report** the settings, what you decided yourself, and what is still open before the website can go online, such as the domain or legal pages. Suggest a next
    step, such as the first article.
+
+### How the pages are made
+
+| Situation | Suggest | Explain |
+| --- | --- | --- |
+| A small website, or nothing is known | `pure-static-html` | "I write the pages directly. Nothing has to be installed." |
+| Many articles are expected, pages need very different layouts, such as a product website, or single parts need JavaScript | `astro` | "A program makes the pages, which is faster and always gives the same result. It needs Node.js and some packages on your computer. I check what is missing and tell you what to do." |
+
+Texts and addresses are the same with both, and changing later is possible. If the user does not answer, use `pure-static-html`. For `astro`, look at "What it needs" in its `RENDER.md` before creating anything.
 
 ### Earlier versions
 
@@ -110,10 +120,11 @@ An update never changes the website by itself. `pluginVersion` in `data/site.jso
 2. Compare, even if the changelog names nothing:
    - `strings` of every language with those the render module needs. Translate missing ones.
    - `data/site.json` with `assets/site.json`: missing settings get the value that keeps the previous behavior, unless the changelog names another one.
+   - With the render module `astro`: `design/nocms/` and the versions of the packages, as described under "After an update of the plugin" in its `RENDER.md`. This directory belongs to the plugin and is replaced.
    - `design/` with the templates of the render module: missing files, placeholders, and CSS rules for classes the module outputs.
    - `config/backend/` and `config/routing/` with the modules of the plugin. If a name is in both, the local one hides the one of the plugin. Compare them, including the names of the settings. Suggest
      removing the local one and adjusting `backendSettings` or `routingSettings`, and name what only the local one can do. Keep it if the user wants to continue developing it.
-3. Show what you would add and why. **Never overwrite `design/`:** add only what is missing, and keep everything the user has changed. If it is unclear whether something was removed on purpose, ask.
+3. Show what you would add and why. **Never overwrite `design/`**, except for `design/nocms/`: add only what is missing, and keep everything the user has changed. If it is unclear whether something was removed on purpose, ask.
 4. After confirmation, change it, set `pluginVersion`, generate the whole website, check and record.
 
 If only strings are missing, or nothing at all, no confirmation is needed: do it and report it. Removing a local module always needs one.
