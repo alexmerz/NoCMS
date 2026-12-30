@@ -5,6 +5,15 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.15.0
+
+- Planned publications: an unpublished page or article can go online at a set time. The new field `publishAt` stores it, and the new skill `publish-later` plans, shows, moves and cancels it. The user agrees in advance to exactly this content and what changes because of it. If anything else would change, nothing is uploaded.
+- Backend modules say with `schedule` whether the server or service can do this without the computer of the user: `sftp` with a job at the hosting, `gcp-simple-firebase` with a job in the Google Cloud and the plan Blaze. Neither has been tried out for real yet. Otherwise, and always as an alternative,
+  a scheduled task lets Claude publish at that time.
+- The check program names content whose time has passed, and checks a prepared state with `--at <time>`.
+
+**Websites:** nothing to do. A backend module of your own without `schedule` counts as `no`, so Claude publishes at that time.
+
 ## 0.14.1
 
 - Corrections to the documentation.

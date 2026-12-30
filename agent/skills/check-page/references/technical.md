@@ -33,6 +33,8 @@ Pages existing in only one language are not an error.
 - [ ] `time-zone`: `timeZone` is a valid IANA name, `showTime` is `true` or `false`
 - [ ] `time-order`: Compared as points in time, `firstPublished` is not after `lastModified`, `displayPublished` not after
       any date in `changes`, and none of them is in the future
+- [ ] `publish-at`: `publishAt` is only in unpublished pages and articles
+- [ ] `publish-due`: Content whose `publishAt` has passed is a note. Publishing it is the job of the `publish-later` skill
 - [ ] `changes`: Entries in `changes` have `date`, a `type` of `update` or `correction` and `note`, newest first. The newest
       `version` in them is the `version` of the page
 - [ ] `sources`: Every entry in `sources` has a `title` and a `url` or `publisher`, only known fields and no duplicates. `accessed` is not in the future

@@ -11,6 +11,7 @@ The user copies the website to the web server. Any server that delivers files wi
 | `images` | `output` |
 | `serverFiles` | `user` |
 | `domains` | `user` |
+| `schedule` | `no` |
 
 ## Setup
 
@@ -24,6 +25,8 @@ Recommend copying the whole contents if in doubt.
 
 If the routing module wants a part of a file on the server to be changed, give the user this part including the lines `# BEGIN NoCMS` and `# END NoCMS`, and explain where it belongs: at the beginning of the
 file, or in place of the part that is already there. Everything else in the file has to stay. Recommend keeping a copy of the file. New pages come first, then this file, and old files are deleted last.
+
+For a planned publication, Claude can generate the files at that time and name them, but the user has to copy them. Say this when it is planned.
 
 ## Verify
 

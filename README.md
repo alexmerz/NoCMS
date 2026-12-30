@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.14.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.15.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -31,6 +31,7 @@ writes the source, generates the pages, checks the result and records the change
 - **Images** in several sizes, created automatically
 - **History:** every change can be traced and undone. You decide which changes visitors see
 - **Rechecks:** a date or a period after which an article should be looked at again
+- **[Planned publications](docs/publish-later.md):** an article goes online at a time you set, by your hosting if it can do that, otherwise by Claude. New, and not yet tried out with a real hosting
 - **Redirects and removed pages:** when an address changes or disappears, Claude remembers what visitors should get instead, and says what your server can do with it
 - **Upload over SFTP**, with a plan beforehand, separate consent for overwriting and deleting, and a backup of everything that is replaced
 - **Upload to Firebase Hosting** in the Google Cloud, for small websites normally free of charge. New, and not yet tried out with a real project
@@ -48,7 +49,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 
 If you want a finished system with themes, an editor in the browser and plugins to click together, a classic CMS is the better choice.
 
-There is no search, no forms and no comments. Overview pages list all their articles on one page, which gets long with hundreds of articles in one category. Nothing goes online on its own: every upload needs your consent.
+There is no search, no forms and no comments. Overview pages list all their articles on one page, which gets long with hundreds of articles in one category. Nothing goes online without your consent. For a [planned publication](docs/publish-later.md), you give it in advance.
 
 ### Small and large websites
 
@@ -97,6 +98,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | --- | --- |
 | [Bring the website online](docs/going-online.md) | How do I upload the website with SFTP, what does Claude ask before, and how do I undo an upload? |
 | [Redirects and removed pages](docs/redirects.md) | What happens to old addresses, and what can my server do? |
+| [Publish later](docs/publish-later.md) | How does an article go online at a set time, and does my computer have to be on? |
 | [Several layouts](docs/layouts.md) | How do products get another layout than blog articles, and who decides which page gets which? |
 | [Rules for your texts](docs/texts.md) | How do I import a style guide, how does an author get their own voice, and who checks the texts? |
 | [Several languages and domains](docs/languages.md) | How do I add a translation or a version for another country, what does "synchronized" mean, and how do I use more than one domain? |
@@ -117,6 +119,7 @@ Just describe your task. Claude chooses the right skill, but you can also call i
 | `/nocms:editorial` | Rules for texts | "Import this style guide." |
 | `/nocms:review-text` | Have texts read by an independent agent | "Have someone proofread this article." |
 | `/nocms:recheck` | Keep content current | "Show me this article again in 6 months." |
+| `/nocms:publish-later` | Publish at a set time | "Publish this article on Monday at 9." |
 | `/nocms:history` | Show, compare and restore earlier states | "What has changed since October?" |
 | `/nocms:customize` | Own fields and rules | "Every article needs a reading time." |
 | `/nocms:deploy` | Put the website online and check it there | "Bring the website online." |

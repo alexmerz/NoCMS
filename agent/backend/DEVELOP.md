@@ -65,9 +65,22 @@ Every module states these values:
 | `images` | Who creates the smaller versions of images, see below |
 | `serverFiles` | Whether a part of a file that is not in the output, such as a configuration of the server, can be changed on the server. `yes`: the module does it. `user`: the user does it. `no`: not possible, also if the value is missing |
 | `domains` | Whether several domains can have different files, see [domains.md](../skills/create-page/references/domains.md). `yes`, `user` (the user does it) or `no`, also if the value is missing |
+| `schedule` | Whether a prepared state can go online at a set time without the computer of the user, see below. `yes`, `user` (the user sets up a part of it) or `no`, also if the value is missing |
 
 Redirects and statuses such as 410 are not the job of a backend module, but of the [routing modules](../routing/README.md), because the same server can offer several ways for them. Up to 0.3.1, backend
 modules stated `redirects`. In a module of a website, the value `server` applies as long as `routing` is missing in `data/site.json`.
+
+### Planned publications
+
+With `schedule` `yes` or `user`, the module has a section "Schedule". It describes what has to be achieved, for the steps of the [publish-later](../skills/publish-later/SKILL.md) skill:
+
+- how the prepared state gets to the server without being public, and how it is found there again. The server is what counts, not a note on the computer
+- what switches it at the time, exactly once, without a password or key in the website, and in which time zone
+- that it does nothing if the live website has changed since it was prepared, or how else this is prevented
+- how to verify it, take it back, and clean up afterwards
+- what it costs, and what happens if it fails
+
+If the server cannot do this reliably, state `no`. Then Claude publishes at that time.
 
 ### Images
 

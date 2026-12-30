@@ -75,6 +75,8 @@ example "publish" or "put it online", set it to `published` directly. This makes
 after the files are on the server, see the `deploy` skill. Handle ids, dates and the version as
 described in the data format. In the report, name the status, and any display date you set.
 
+If the user names a future time for the publication, use the `publish-later` skill. If you change, publish or remove content with `publishAt`, see "Show, move and cancel" there, because something may be waiting to publish it.
+
 Changes to published content are silent: visitors see no sign of them, unless the user wants it. If a change matters to
 readers, suggest an entry in `changes` with its wording in the report. If a published statement was wrong, recommend a
 `correction`. Never add an entry unasked. See [references/public-changes.md](references/public-changes.md).

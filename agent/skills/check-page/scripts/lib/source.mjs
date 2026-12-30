@@ -11,10 +11,10 @@ const oneOf = (list) => (v) => list.includes(v);
 const flag = (v) => typeof v === 'boolean';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-export function checkSource(site, { report, note, left }) {
+export function checkSource(site, { report, note, left, now: time }) {
   const { config, languages, pages, authors, categories, tags } = site;
   const S = 'data/site.json';
-  const now = Date.now() + 60000;
+  const now = time + 60000;
 
   // --- Settings ---
   if (config.formatVersion > 1) report('format-version', S, `formatVersion ${config.formatVersion} is newer than this plugin supports`);
@@ -193,6 +193,11 @@ export function checkSource(site, { report, note, left }) {
     if (good.firstPublished > good.lastModified) report('time-order', where, '"firstPublished" is after "lastModified"');
     for (const c of changes) if (good.displayPublished > c.t) report('time-order', where, `the change of ${c.date} is before "displayPublished"`);
     for (const [key, t] of [...Object.entries(good), ...changes.map((c) => ['date in changes', c.t])]) if (t > now && !['recheckFrom', 'reviewedAt'].includes(key)) report('time-order', where, `"${key}" is in the future`);
+    // planned publication
+    if (!isBlock && !empty('publishAt')) {
+      if (p.live) report('publish-at', where, '"publishAt" belongs only to unpublished content');
+      if (checkTime(meta.publishAt, where, 'publishAt') && !p.live && Date.parse(meta.publishAt) <= time) note('publish-due', where, `should have been published at ${meta.publishAt}`);
+    }
     // changes
     changes.forEach((c, i) => {
       if (!c.date || !['update', 'correction'].includes(c.type) || !c.note) report('changes', where, `entry ${i + 1} needs "date", "type" (update or correction) and "note"`);

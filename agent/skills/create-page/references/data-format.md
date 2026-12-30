@@ -48,6 +48,7 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `recheckFrom` | with a period | with a period | Time at which the period starts. Internal |
 | `recheckNote` | optional | optional | What to look at, in one sentence. Internal |
 | `status` | required | required | `published` or `unpublished`. Unpublished content is not generated |
+| `publishAt` | while unpublished | while unpublished | Optional. When the content should be published, see the `publish-later` skill. It does nothing by itself. Internal |
 | `version` | required | optional | Version set by the user, as text, e.g. `"1.0"` |
 | `lastModified` | required | required | Actual time of the last change. Internal |
 | `changes` | optional | optional | Changes shown to the public, see [public-changes.md](public-changes.md) |
@@ -94,7 +95,7 @@ and is never used again after a page was removed.
 - `displayPublished` is the same as `firstPublished` unless the user wants a different date.
 - `version` changes only when the user asks for it.
 
-Only `displayPublished` and the dates in `changes` may appear in the output. The two internal dates stay in the source.
+Only `displayPublished` and the dates in `changes` may appear in the output. The internal dates stay in the source.
 
 `showTime` changes only what visitors see. The source always contains the time, and machine-readable
 output such as feeds always contains the full value.

@@ -1,6 +1,7 @@
 // Checks a NoCMS website for everything that can be decided without judgement. Changes nothing, needs no packages.
 //
 //   node check.mjs <directory of the website> [--only <part of a path>]… [--online] [--no-output]
+//   node check.mjs <directory of the website> --at <time>     checks as if it were this time, for a state prepared for a later publication
 //   node check.mjs <directory of the website> --layouts        only lists which layout every page gets, and why
 //   node check.mjs <directory of the website> --addresses      only lists all published addresses, for example to compare them after a change
 //
@@ -17,15 +18,18 @@ import { checkOutput } from './lib/output.mjs';
 const plugin = fileURLToPath(new URL('../../..', import.meta.url));
 const args = process.argv.slice(2);
 const only = args.flatMap((a, i) => (a === '--only' ? [args[i + 1]] : []));
-const root = path.resolve(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--only') ?? '.');
+const root = path.resolve(args.find((a, i) => !a.startsWith('--') && !['--only', '--at'].includes(args[i - 1])) ?? '.');
 const online = args.includes('--online');
 const stop = (lines) => { console.log(`The check was not possible:\n${lines.map((l) => `- ${l}`).join('\n')}\n\nCorrect this first. If that does not help, use the checklists instead of this program.`); process.exit(2); };
+
+const at = args.includes('--at') ? args[args.indexOf('--at') + 1] : undefined;
+if (args.includes('--at') && !(/^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:\d\d)$/.test(at ?? '') && Date.parse(at))) stop([`--at needs a time with an offset, such as 2027-01-04T09:00:00+01:00, not ${at}`]);
 
 const found = [];
 const open = new Set();
 const seen = new Set();
 const add = (level) => (id, where, text) => { const key = `${id}|${where}|${text}`; if (!seen.has(key)) { seen.add(key); found.push({ level, id, where, text }); } };
-const tools = { report: add('error'), note: add('note'), left: (id) => open.add(id) };
+const tools = { report: add('error'), note: add('note'), left: (id) => open.add(id), now: at ? Date.parse(at) : Date.now() };
 
 const site = loadSite(root, plugin, tools.report);
 if (site.broken.length) stop(site.broken);

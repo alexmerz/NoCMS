@@ -59,6 +59,9 @@
     "displayPublished": {
       "$ref": "common.schema.json#/$defs/time"
     },
+    "publishAt": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
     "leadImage": {
       "$ref": "common.schema.json#/$defs/mediaFile"
     },
@@ -236,7 +239,10 @@
         "required": [
           "firstPublished",
           "displayPublished"
-        ]
+        ],
+        "properties": {
+          "publishAt": false
+        }
       }
     }
   ]

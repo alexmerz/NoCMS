@@ -97,7 +97,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const publicTimes = new Set([...site.pages, ...Object.values(site.blocks)].flatMap((p) => [p.displayPublished, p.reviewedAt, ...(p.changes ?? []).map((c) => c?.date), ...(p.sources ?? []).map((s) => s?.accessed)]).filter(Boolean));
   for (const p of [...site.pages, ...Object.values(site.blocks)]) {
     for (const key of ['searchIntent', 'recheckNote', 'useWhen']) if (letters(p[key] ?? '').length > 14) hiddenTexts.push([letters(p[key]), `"${key}" of ${p.where}`]);
-    for (const key of ['lastModified', 'firstPublished']) if (p[key] && !publicTimes.has(p[key])) hiddenTimes.set(p[key], `"${key}" of ${p.where}`);
+    for (const key of ['lastModified', 'firstPublished', 'publishAt']) if (p[key] && !publicTimes.has(p[key])) hiddenTimes.set(p[key], `"${key}" of ${p.where}`);
     if (p.mode === 'generated') for (const c of p.md.chunks) if (c.text && letters(c.text).length > 14) hiddenTexts.push([letters(c.text), `the instruction of ${p.where}`]);
   }
   for (const [id, c] of Object.entries(site.blockCategories)) for (const d of Object.values(c.description ?? {})) if (letters(d).length > 14) hiddenTexts.push([letters(d), `the description of the block category "${id}"`]);
