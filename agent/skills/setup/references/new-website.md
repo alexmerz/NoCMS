@@ -10,6 +10,7 @@
    | Domain | If it is not known yet, use `https://example.com` and say that the website must not go online like this |
    | Further domains for the same website, such as `example.de` next to `example.com`, and what visitors should see there | None. If there are any, see "Several domains" below |
    | Languages. With several: which one is the primary language, shown at the address of the website itself | The language of the user. With several languages, the primary one always needs an answer |
+   | For each language: one version for all countries, or versions for several countries, such as Germany, Austria and Switzerland? With several: which one is the default version | One for all countries. See "Countries" below |
    | Publisher: organization or person | – |
    | First author, with one sentence about them | An organization such as the editorial team, if nobody should be named |
    | Editors, if several people work on the website | Leave out if there is only the user |
@@ -33,13 +34,24 @@
    - `../assets/editors.json` → `config/editors.json`, only if there are editors
 
    Replace all placeholders in capital letters. Enter the version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` as `pluginVersion`. Follow the setup in the `RENDER.md` of the render module.
-5. **Create the start page** `data/pages/<language>/index.md` in every language. It is `published`, because a website needs one. That of the primary
+5. **Create the start page** `data/pages/<language>/index.md` in every language. Country versions with a `fallback` need one only if the user has a text for it. It is `published`, because a website needs one. That of the primary
    language is also what visitors see at the domain itself, without a language in the address. Leave `rootPage` at `primary` unless the user wants something else, see "The top level" in
    `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/addresses.md`.
 6. **Generate** with the `render` skill and check with `check-page`.
 7. **Do the setup** of the store module, the backend module and the routing module.
 8. **Report** the settings, what you decided yourself, and what is still open before the website can go online, such as the domain or legal pages. Suggest a next
    step, such as the first article.
+
+## Countries
+
+Always ask, also with a single language, because the answer decides the addresses, and changing them later needs redirects for all of them: "Is one German version enough for all readers, or do you want versions of their own for Germany,
+Austria and Switzerland, for example with other prices, contacts or words?" Name countries that fit the language, for Spanish for example Spain, Mexico and Argentina.
+
+- **One for all:** the key is the language alone, such as `de`. Countries can be added later without changing these addresses.
+- **Several countries:** read `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/country-versions.md`. Always ask which version is the default, and explain: its texts are shown wherever a country has none. Then ask whether the default version is for its
+  country (`/de-de/`) or for all other countries as well (`/de/`), and whether countries have domains of their own.
+
+Show the addresses that result from it in the summary.
 
 ## Several domains
 

@@ -15,7 +15,8 @@ Two fields connect them. They are the same in all variants and missing if there 
 - **`synchronized: false`:** The variants are deliberately different, even if their content is the same. A
   change affects only the variant the user means.
 
-There is at most one variant per language, and not every language needs one.
+There is at most one variant per language, and not every language needs one. Versions for countries, such as `de-at` next to `de-de`, are variants as well. Read
+[country-versions.md](country-versions.md) for them: where they have no text, that of the default version is shown.
 
 ## Changing a variant
 
@@ -33,6 +34,7 @@ other variants right away, without asking, as part of the same task:
 | `reviewedBy`, `reviewedAt` | Only if the user says that this variant was reviewed too, see [authors.md](authors.md). Otherwise unchanged, and mention it in the report |
 | `id`, `firstPublished`, `canonical`, `slug`, file name | Belongs to each variant, stays as it is |
 
+- Between country versions of a language, take over the change in the words of the country instead of translating it.
 - Translate only what changed. Leave the other sentences of the other variants alone, because someone may
   have polished them.
 - `slug` does not follow the title. Change it only if the user wants it, see [addresses.md](addresses.md).

@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { decode, imageSize, letters, listFiles, markdown, parseHtml, readText, xmlProblem } from './read.mjs';
+import { generalCode } from './regions.mjs';
 import { safeDecode } from './source.mjs';
 
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/;
@@ -27,15 +28,15 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const astro = config.render === 'astro' ? site.json('design/nocms.json', {}) : {};
 
   // --- What there should be ---
-  const canonical = (p) => p.canonical ?? site.urlOf(p.address);
+  const canonical = site.canonicalOf;
   const listed = (p) => p.robotsIndex !== 'noindex' && canonical(p) === site.urlOf(p.address);
   const home = (l) => ({ name: config.languages[l].strings?.home, url: site.urlOf(l) });
   const crumb = (l, id) => ({ name: site.categories[id]?.label?.[l], url: site.urlOf(site.categoryAddress(l, id)) });
   const expected = new Map();
   for (const p of pagesHere) {
-    const group = p.variantGroup ? site.livePages.filter((x) => x.variantGroup === p.variantGroup) : [p];
+    const group = site.groupOf(p);
     const variants = group.filter(listed);
-    const alternates = variants.length > 1 && listed(p) ? [...variants.map((x) => [x.l, site.urlOf(x.address)]), ...variants.filter((x) => x.l === site.primary).map((x) => ['x-default', site.urlOf(x.address)])] : [];
+    const alternates = variants.length > 1 && listed(p) ? [...variants.flatMap((x) => [x.l, generalCode(x.l, config.languages)].filter(Boolean).map((code) => [code, site.urlOf(x.address)])), ...variants.filter((x) => x.l === site.primary).map((x) => ['x-default', site.urlOf(x.address)])] : [];
     const page = {
       kind: p.type, source: p, where: p.where, l: p.l, title: p.title, seoTitle: p.seoTitle ?? `${p.title} – ${config.name}`, description: p.seoDescription ?? p.abstract, canonical: canonical(p), url: site.urlOf(p.address),
       robots: `${p.robotsIndex ?? 'index'}, ${p.robotsFollow ?? 'follow'}`, variants: Object.fromEntries(group.map((x) => [x.l, x.address])), alternates, address: p.address,
@@ -50,7 +51,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const title = o.entry.label?.[o.l];
     const description = o.entry.description?.[o.l] ?? config.languages[o.l].strings?.overview?.replace('{name}', title);
     expected.set(site.fileOf(o.address), {
-      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.items, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: site.urlOf(o.address), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
+      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.items, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: canonical(o), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
       variants: Object.fromEntries(site.overviews.filter((x) => x.kind === o.kind && x.id === o.id).map((x) => [x.l, x.address])), data: [...(config.defaultImage ? ['CollectionPage'] : []), 'BreadcrumbList'],
       trail: [home(o.l), ...(o.kind === 'category' ? o.entry.path.slice(0, -1).map((c) => crumb(o.l, c)) : []), { name: title, url: site.urlOf(o.address) }],
     });
@@ -58,7 +59,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   for (const a of site.profiles.filter(here)) {
     const title = site.nameOf(a.id);
     expected.set(site.fileOf(a.address), {
-      kind: 'author', id: a.id, l: a.l, where: `data/authors/${a.id}.json`, items: a.items, title, seoTitle: `${title} – ${config.name}`, description: site.authors[a.id].summary?.[a.l], canonical: site.urlOf(a.address), url: site.urlOf(a.address), robots: 'index, follow', alternates: [],
+      kind: 'author', id: a.id, l: a.l, where: `data/authors/${a.id}.json`, items: a.items, title, seoTitle: `${title} – ${config.name}`, description: site.authors[a.id].summary?.[a.l], canonical: canonical(a), url: site.urlOf(a.address), robots: 'index, follow', alternates: [],
       address: a.address, variants: Object.fromEntries(site.profiles.filter((x) => x.id === a.id).map((x) => [x.l, x.address])), data: ['ProfilePage', 'BreadcrumbList'], trail: [home(a.l), { name: title, url: site.urlOf(a.address) }],
     });
   }
@@ -356,7 +357,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const walk = (chunks, id, origin, values, stack) => {
       for (const c of chunks) {
         if (c.block) {
-          const b = site.blocks[`${l}/${c.block.name}`];
+          const b = site.blockOf(l, c.block.name);
           if (!b || stack.includes(c.block.name)) continue;
           cited.push(...(b.sources ?? []));
           const shown = existsSync(site.file(`design/src/blocks/${c.block.name}.astro`)) ? note : report; // an own template decides
@@ -422,7 +423,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const map = xml('sitemap.xml');
   if (map) {
     const latest = (items) => items.map(changed).sort(newest)[0];
-    const should = new Map([...pagesHere.filter(listed).map((p) => [site.urlOf(p.address), changed(p)]), ...[...site.overviews, ...site.profiles].filter(here).map((o) => [site.urlOf(o.address), latest(o.items)])]);
+    const should = new Map([...pagesHere.filter(listed).map((p) => [site.urlOf(p.address), changed(p)]), ...[...site.overviews, ...site.profiles].filter((x) => here(x) && canonical(x) === site.urlOf(x.address)).map((o) => [site.urlOf(o.address), latest(o.items)])]);
     const is = new Map([...map.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [tag(m[1], 'loc'), tag(m[1], 'lastmod')]));
     for (const [url, date] of should) {
       if (!is.has(url)) report('output-sitemap', `${W}/sitemap.xml`, `${url} is missing`);

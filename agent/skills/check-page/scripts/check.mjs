@@ -2,6 +2,7 @@
 //
 //   node check.mjs <directory of the website> [--only <part of a path>]… [--online] [--no-output]
 //   node check.mjs <directory of the website> --layouts        only lists which layout every page gets, and why
+//   node check.mjs <directory of the website> --addresses      only lists all published addresses, for example to compare them after a change
 //
 // What is checked is defined by the checklists of the plugin: `- [ ] \`id\`: text`. Items without an id, and those this program
 // could not decide for this website, are printed at the end. Exit code: 0 no errors, 1 errors, 2 the check was not possible.
@@ -29,15 +30,16 @@ const tools = { report: add('error'), note: add('note'), left: (id) => open.add(
 const site = loadSite(root, plugin, tools.report);
 if (site.broken.length) stop(site.broken);
 const { config } = site;
+if (args.includes('--addresses')) { console.log([...site.addresses].map(([address, where]) => `${address}  (${where})`).sort().join('\n')); process.exit(0); }
 if (args.includes('--layouts')) {
   if (site.layoutProblems.length) stop(site.layoutProblems.map((p) => `config/layouts.json: ${p}`));
   const overviews = site.overviews.filter((o) => o.layout);
   if (!site.layouts && !overviews.length) stop(['config/layouts.json does not exist, so all pages have the normal layout, except those with a "template"']);
   const groups = {};
-  if (site.layouts) for (const p of site.pages) (groups[p.layout.layout ?? 'Not clear, ask the user'] ??= []).push(`- ${p.where} (${p.layout.reason ?? p.layout.problem}${p.live ? '' : ', unpublished'})`);
+  if (site.layouts) for (const p of [...site.pages, ...site.borrowed]) (groups[p.layout.layout ?? 'Not clear, ask the user'] ??= []).push(`- ${p.where}${p.origin ? ` in ${p.l}` : ''} (${p.layout.reason ?? p.layout.problem}${p.live ? '' : ', unpublished'})`);
   for (const [name, list] of Object.entries(groups)) console.log(`${name}: ${list.length}\n${list.join('\n')}\n`);
   if (overviews.length) console.log(`Overviews: ${overviews.length}\n${overviews.map((o) => `- ${o.kind} ${o.id}, ${o.l}: ${o.layout.problem ?? `${o.layout.elements.join(', ')}, order ${[o.layout.order].flat().join(', ')} (${o.layout.reason})`}`).join('\n')}\n`);
-  process.exit((site.layouts && site.pages.some((p) => p.layout.problem)) || overviews.some((o) => o.layout.problem) ? 1 : 0);
+  process.exit((site.layouts && [...site.pages, ...site.borrowed].some((p) => p.layout.problem)) || overviews.some((o) => o.layout.problem) ? 1 : 0);
 }
 
 // --- Checklists ---
@@ -93,7 +95,7 @@ const relevant = found.filter((f) => active.has(f.id));
 const wanted = [...only];
 for (const p of site.livePages) if (only.some((o) => p.where.includes(o))) { const { directory, primary } = site.domainOf(p.address); wanted.push(`${directory}/${site.fileOf(p.address)}`, site.urlOf(p.address), ...(p.address === primary ? [`${directory}/index.html`] : [])); };
 const shown = relevant.filter((f) => !only.length || wanted.some((o) => f.where.includes(o) || f.text.includes(o)));
-console.log(`${site.livePages.length} published and ${site.pages.length - site.livePages.length} unpublished pages, ${Object.keys(site.blocks).length} blocks, ${site.languages.length} languages`);
+console.log(`${site.livePages.length - site.borrowed.length} published and ${site.pages.length - site.livePages.length + site.borrowed.length} unpublished pages, ${site.borrowed.length ? `${site.borrowed.length} shown in country versions without a text of their own, ` : ''}${Object.keys(site.blocks).length} blocks, ${site.languages.length} languages`);
 if (!generated) console.log('Only the source was checked, because www-public/ or the render module does not exist');
 for (const [level, title] of [['error', 'Errors'], ['note', 'Notes']]) {
   const list = shown.filter((f) => f.level === level);

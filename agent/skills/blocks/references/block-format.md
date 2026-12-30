@@ -77,7 +77,7 @@ Always in a paragraph of its own, in pages and articles:
 
 - `{{/block}}` closes the reference directly before it. Generated content contains no references to other blocks.
 - Write a quotation mark in a value as `\"`.
-- The version in the language of the page is used. If it does not exist, never use another language.
+- The version in the language of the page is used. If it does not exist, never use another language. Only country versions with a `fallback` use the block of their default version, see [country-versions.md](../../create-page/references/country-versions.md).
 - Only `published` blocks are output. A reference to another one is an error.
 - Blocks may contain references to other blocks, but never to themselves, not even through others.
 - The content of a `generated` block is part of the page. It is not written again when the website is generated. When the text of the page changes,

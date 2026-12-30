@@ -17,6 +17,8 @@ stays the same with every render module. The render module turns it into files a
 - Only `primaryCategory` counts for the address of an article. In its other categories it is listed, but
   never generated a second time.
 
+`<language>` is the key from `languages` in `data/site.json`. For a country version it contains the country, such as `de-at`. If one of them has a `fallback`, it also has pages without a source of its own. Read [country-versions.md](country-versions.md) then.
+
 ## Overview pages
 
 Categories and tags have an overview page in every language in which at least one published article
@@ -69,7 +71,8 @@ The address of published content changes when
 - an article gets another `slug` or `primaryCategory`,
 - a category gets another slug or parent, which also affects its subcategories and all articles below,
 - a tag or an author gets another slug, or `tagPath` or `authorPath` changes,
-- the file of a page is moved or renamed.
+- the file of a page is moved or renamed,
+- a language gets another key, see [country-versions.md](country-versions.md).
 
 In these cases:
 

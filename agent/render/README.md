@@ -48,6 +48,7 @@ Rules for modules:
   exactly this text without a version, and stands as early as the format permits. Leave it out of formats without comments, such as JSON, and of files that are only copied, such as images and the CSS of the user.
 - If `errorPage` in the section "Requirements" of the backend module names a file, generate a page for unknown addresses there.
 - If a module needs programs, its `RENDER.md` has a section "What it needs" that says how to find out what is missing and what to tell the user.
+- Country versions with a `fallback` show the content of their default version where they have none, as described in [country-versions.md](../skills/create-page/references/country-versions.md).
 - The top level `/` has the content of the start page in the primary language, as described under "The top level" in [addresses.md](../skills/create-page/references/addresses.md). It only forwards if `rootPage`
   is `redirect`.
 - If `data/site.json` has `domains`, follow "Which address counts" and "Output" in [domains.md](../skills/create-page/references/domains.md).

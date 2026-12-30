@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { baseOf, regionOf, undecided } from './regions.mjs';
 import { imageSize, letters, listFiles, readText } from './read.mjs';
 
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/;
@@ -21,6 +22,10 @@ export function checkSource(site, { report, note, left }) {
   for (const [key, [meaning]] of Object.entries(site.defined.site)) if (config[key] === undefined && ['name', 'baseUrl', 'render', 'store', 'backend', 'urlStyle', 'timeZone', 'defaultLanguage', 'defaultCategory', 'publisher', 'languages'].includes(key)) report('settings', S, `"${key}" is missing (${meaning})`);
   for (const key of Object.keys(config)) if (!site.defined.site[key]) report('settings', S, `there is no setting "${key}"`);
   if (/\/$/.test(config.baseUrl) || !/^https?:\/\/[^/]+/.test(config.baseUrl)) report('settings', S, '"baseUrl" must be a full address without a slash at the end');
+  for (const text of site.regionProblems) report('country-versions', S, text);
+  for (const group of undecided(site.settings.languages)) note('country-versions', S, `${group.join(' and ')} are versions of one language, but none is the default version. Ask the user which one it is, and set "fallback" in the others`);
+  for (const l of languages) if (/^(uk|eu|un|\d+)$/.test(regionOf(l) ?? '')) note('country-versions', S, `search engines do not know the country in "${l}". ${l.endsWith('-uk') ? 'The code for the United Kingdom is "gb"' : 'They need the code of a country, or the language alone'}`);
+  for (const { base, primary } of site.domains) if (site.byName[`${primary}/index.md`]?.origin) note('country-versions', S, `the start page of ${base} only shows the text of ${config.languages[primary].fallback}, so search engines list the other address. It needs an index.md of its own`);
   if (config.domains !== undefined) {
     const list = Array.isArray(config.domains) ? config.domains : [];
     if (!Array.isArray(config.domains)) report('domains', S, '"domains" must be a list');
@@ -132,6 +137,7 @@ export function checkSource(site, { report, note, left }) {
     }
     for (const p of pages) if (p.layout.problem) (p.live ? report : note)('layout-choice', p.where, `${p.layout.problem}. Ask the user which layout is meant`);
   }
+  for (const p of site.borrowed) if (p.layout?.problem) report('layout-choice', p.where, `shown in ${p.l}: ${p.layout.problem}. Ask the user which layout is meant`);
   for (const o of site.overviews) if (o.layout?.problem) report('layout-choice', LAYOUTS, `overview of the ${o.kind} "${o.id}" (${o.l}): ${o.layout.problem}. Ask the user which one is meant`);
   const ids = new Map();
   const blocks = Object.values(site.blocks);
@@ -173,6 +179,7 @@ export function checkSource(site, { report, note, left }) {
     if (!empty('version') && typeof meta.version !== 'string') report('values', where, '"version" must be in quotation marks');
     if (meta.changeInfo !== undefined && !['none', 'date', 'count', ...(isBlock ? [] : ['list'])].includes(meta.changeInfo)) report('change-info', where, `"changeInfo" cannot be "${meta.changeInfo}"`);
     for (const key of ['authors', 'reviewedBy', 'categories', 'tags', 'hashtags', 'blocksDeclined', 'blockCategories', 'show', 'sources', 'changes']) if (!empty(key) && !Array.isArray(meta[key])) { report('values', where, `"${key}" must be a list`); p[key] = undefined; }
+    if (p.notShownIn !== undefined && (!Array.isArray(p.notShownIn) || !p.notShownIn.length || p.notShownIn.some((l) => !config.languages[l] || config.languages[l].fallback !== p.l))) report('country-versions', where, `"notShownIn" must be a list of country versions with the "fallback" ${p.l}`);
     // references
     for (const id of [...(p.authors ?? []), ...(p.reviewedBy ?? [])]) if (!authors[id]) report('references', where, `there is no author "${id}"`);
     for (const id of p.allCategories ?? []) if (!categories[id]) report('references', where, `there is no category "${id}"`);
@@ -287,7 +294,7 @@ export function checkSource(site, { report, note, left }) {
       for (const key of site.sameValue) { const [a, b] = key === 'blocksDeclined' ? [without(first), without(o)] : [first.meta[key], o.meta[key]]; if (!same(a, b)) report('variant-values', o.where, `"${key}" differs from ${first.where}`); }
       const change = (p) => (p.changes ?? []).map(({ date, type, version: v }) => ({ date, type, v }));
       if (!same(change(first), change(o))) report('variant-values', o.where, `"changes" differs from ${first.where}`);
-      const used = (p) => p.md.chunks.filter((c) => c.block && !site.blocks[`${p.l}/${c.block.name}`]?.perLanguage).map((c) => c.block.name);
+      const used = (p) => p.md.chunks.filter((c) => c.block && !site.blockOf(p.l, c.block.name)?.perLanguage).map((c) => c.block.name);
       if (!same(used(first), used(o))) report('block-synchronized-pages', o.where, `the blocks differ from ${first.where}: ${used(o).join(', ') || 'none'} / ${used(first).join(', ') || 'none'}`);
     }
   }
@@ -361,7 +368,7 @@ export function checkSource(site, { report, note, left }) {
   const valueOk = { number: (v) => /^-?\d+([.,]\d+)?$/.test(v), date: (v) => /^\d{4}-\d\d-\d\d$/.test(v), datetime: (v) => TIME.test(v), url: (v) => /^(https?:\/\/|mailto:|tel:)/.test(v), text: () => true };
   for (const p of [...pages, ...blocks]) {
     for (const { block } of p.md.chunks.filter((c) => c.block)) {
-      const b = site.blocks[`${p.l}/${block.name}`];
+      const b = site.blockOf(p.l, block.name);
       if (!b || (p.live && !b.live)) { report('block-references', p.where, `the block "${block.name}" does not exist in the language ${p.l}${b ? ', or is not published' : ''}`); continue; }
       if (block.rest) report('block-values', p.where, `the reference to "${block.name}" cannot be read: ${block.rest}`);
       if ((b.mode === 'generated') !== (block.content !== null)) report('block-generated', p.where, b.mode === 'generated' ? `the block "${block.name}" needs content and {{/block}}` : `the block "${block.name}" must not have content`);
@@ -374,7 +381,7 @@ export function checkSource(site, { report, note, left }) {
     }
   }
   const inside = (key, stack) => {
-    const b = site.blocks[key];
+    const b = site.blockOf(...key.split('/'));
     if (!b) return;
     if (stack.includes(key)) { report('block-references', b.where, `the block contains itself: ${[...stack, key].join(' → ')}`); return; }
     for (const c of b.md.chunks) if (c.block) inside(`${b.l}/${c.block.name}`, [...stack, key]);
@@ -392,7 +399,7 @@ export function checkSource(site, { report, note, left }) {
   }
   for (const f of listFiles(site.file(E)).filter((x) => x !== 'types.json')) {
     const [, l, , type, author, , authorType] = /^([^/]+)\/(general|types\/([^/]+)|authors\/([^/]+?)(\/([^/]+))?)\.md$/.exec(f) ?? [];
-    const wrong = !l ? 'nobody follows rules in this place' : !languages.includes(l) ? `"${l}" is not a language of this website` : author && !authors[author] ? `there is no author "${author}"`
+    const wrong = !l ? 'nobody follows rules in this place' : !languages.some((x) => x === l || baseOf(x) === l) ? `"${l}" is not a language of this website` : author && !authors[author] ? `there is no author "${author}"`
       : (type ?? authorType) && !Object.hasOwn(kinds, type ?? authorType) ? `the kind of text "${type ?? authorType}" is not defined in types.json` : !letters(readText(site.file(E, f))) ? 'the file is empty' : null;
     if (wrong) report('editorial', `${E}/${f}`, wrong);
   }

@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.13.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.14.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -100,7 +100,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | [Redirects and removed pages](docs/redirects.md) | What happens to old addresses, and what can my server do? |
 | [Several layouts](docs/layouts.md) | How do products get another layout than blog articles, and who decides which page gets which? |
 | [Rules for your texts](docs/texts.md) | How do I import a style guide, how does an author get their own voice, and who checks the texts? |
-| [Several languages and domains](docs/languages.md) | How do I add a translation, what does "synchronized" mean, and how do I use more than one domain? |
+| [Several languages and domains](docs/languages.md) | How do I add a translation or a version for another country, what does "synchronized" mean, and how do I use more than one domain? |
 | [Pages with Astro](docs/astro.md) | When is it worth it, what do I have to install, and how do I switch? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |
 
@@ -184,6 +184,7 @@ Backend and routing modules can live in the website itself, in `config/backend/`
 | Fields of articles and pages, with links to sources, rechecks and public changes | [data-format.md](agent/skills/create-page/references/data-format.md) |
 | Settings of the website | [site-settings.md](agent/skills/create-page/references/site-settings.md) |
 | Addresses, categories and redirects | [addresses.md](agent/skills/create-page/references/addresses.md) |
+| Versions of a language for countries | [country-versions.md](agent/skills/create-page/references/country-versions.md) |
 | Languages and synchronization | [variants.md](agent/skills/create-page/references/variants.md) |
 | Authors, reviews and publisher | [authors.md](agent/skills/create-page/references/authors.md) |
 | Images and their metadata | [images.md](agent/skills/create-page/references/images.md) |

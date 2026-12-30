@@ -185,6 +185,9 @@
             "type": "string",
             "minLength": 1
           },
+          "fallback": {
+            "$ref": "common.schema.json#/$defs/language"
+          },
           "description": {
             "type": "string",
             "minLength": 1
@@ -258,12 +261,23 @@
           }
         },
         "required": [
-          "label",
-          "description",
-          "navigation",
-          "tagPath",
-          "authorPath",
-          "strings"
+          "label"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "fallback"
+            ]
+          },
+          {
+            "required": [
+              "description",
+              "navigation",
+              "tagPath",
+              "authorPath",
+              "strings"
+            ]
+          }
         ],
         "additionalProperties": false
       }

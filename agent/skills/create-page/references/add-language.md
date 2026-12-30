@@ -1,5 +1,8 @@
 # Add a language
 
+If the website has the same language already, or the user names a country, such as Austria, follow "Add or change" in [country-versions.md](country-versions.md) instead. Otherwise ask whether the language is for all countries or whether versions for several countries are planned.
+That decides its key, which is part of every address.
+
 1. Ask which language is the primary one, unless the user has already said so when the website got its second language. It is shown at `/`, see "The top level" in
    [addresses.md](addresses.md). Suggest the existing `defaultLanguage`.
 2. Add an entry under `languages` in `data/site.json`, with all `strings` translated. Translate the

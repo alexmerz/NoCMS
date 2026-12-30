@@ -1,6 +1,6 @@
 ---
 name: create-page
-description: Writes, changes or removes the pages and articles of a NoCMS website. Also use it to change the navigation, to add sources or links between articles, to translate content, to synchronize or separate its language versions, to create or change author profiles and the publisher, to add a language. To start a new website or change its settings, use setup. Recognizable by a directory with data/site.json, design/ and www-public/.
+description: Writes, changes or removes the pages and articles of a NoCMS website. Also use it to change the navigation, to add sources or links between articles, to translate content, to synchronize or separate its language versions, to create or change author profiles and the publisher, to add a language or versions of it for countries. To start a new website or change its settings, use setup. Recognizable by a directory with data/site.json, design/ and www-public/.
 ---
 
 # Create or change a page
@@ -109,6 +109,8 @@ before changing anything.
 - When switching to `true`, always ask which variant is the source of truth, unless the user has named it.
 
 Do not translate a page unasked if it has no variants.
+
+If a language in `data/site.json` has a `fallback`, or the user wants different versions for countries, such as Austria and Germany, read [references/country-versions.md](references/country-versions.md).
 
 ## Authors
 

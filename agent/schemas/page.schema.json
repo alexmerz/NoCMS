@@ -103,6 +103,14 @@
     "canonical": {
       "$ref": "common.schema.json#/$defs/url"
     },
+    "notShownIn": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/language"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "robotsIndex": {
       "enum": [
         "index",

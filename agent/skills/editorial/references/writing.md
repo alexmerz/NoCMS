@@ -4,7 +4,7 @@ Read this before writing, changing or translating any text visitors see: pages, 
 
 ## The rules that apply
 
-The rules of the website are in `config/editorial/<language>/`. Read those of these files that exist, in this order, and no others:
+The rules of the website are in `config/editorial/<language>/`. For a country version such as `de-at`, look for each file first in the directory of the language alone (`de/`), then in that of the country (`de-at/`), and read both. Read those of these files that exist, in this order, and no others:
 
 1. `general.md`: every text in this language
 2. `types/<textType>.md`: texts of this kind, see `textType` of the page
@@ -27,7 +27,7 @@ These are the only rules NoCMS brings. They apply in every language.
 
 - [ ] **Fixed:** Facts, quotes, names, figures and experience are not invented
 - [ ] **Fixed:** The user's own text is not rewritten unasked
-- [ ] The text is in the language of the page, with correct spelling, grammar and punctuation, and uses one variant of the language throughout
+- [ ] The text is in the language of the page, with correct spelling, grammar and punctuation, and uses one variant of the language throughout. In a country version, it is the one of this country
 - [ ] The title says what the text is about and fits it. It promises nothing the text does not give
 - [ ] The abstract summarizes the text
 - [ ] The description for search engines (`seoDescription`, otherwise `abstract`) has about 50 to 160 characters and fits the page

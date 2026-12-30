@@ -4,6 +4,7 @@ How texts are written, such as language, style, title and abstract, is checked w
 
 - [ ] Synchronized language variants say the same: no paragraph, figure or link is missing or different.
       Differences between variants that are not synchronized are intended and not reported
+- [ ] Country versions: pages shown from the default version fit the country. Name prices, laws, contacts and offers that do not, and suggest a text or block of its own, or `notShownIn`
 - [ ] The notes in `changes` are understandable for readers and fit the content
 - [ ] Categories, tags and hashtags fit the article
 - [ ] No placeholders such as "TODO", "Lorem ipsum" or capital letters from the templates

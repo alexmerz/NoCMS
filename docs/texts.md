@@ -13,7 +13,7 @@ from an agency or from another tool.
 
 They build on each other. If two rules contradict, the more specific one wins: the voice of an author before the kind of text, and this before the language.
 
-The rules are written in the language of the texts they are for. What is right in German can be wrong in English, so every language has its own. Rules for single countries are not possible yet, unless the country is part of the language, such as `pt-br`.
+The rules are written in the language of the texts they are for. What is right in German can be wrong in English, so every language has its own. If your website has [versions for countries](languages.md#versions-for-countries), a rule can apply to the language in all countries, or only to one of them.
 
 ## Import rules
 

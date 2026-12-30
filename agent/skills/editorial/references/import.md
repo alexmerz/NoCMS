@@ -13,7 +13,7 @@ The user brings rules from a person, an agency, a style guide or another tool. T
    | For which language is it? | The directory. Ask if the source does not say. The language it is written in is only a hint |
    | Only for one kind of text? | `types/`. If the kind is not defined yet, suggest an id, `label` and `useWhen` |
    | Only for one author? | `authors/`. If there is no profile, ask who it is |
-   | Only for one country? | See "Countries" in [rulebook.md](rulebook.md) |
+   | Only for one country? | The directory of the country version, such as `de-at/`. If the website has none for this country, ask, see "Countries" in [rulebook.md](rulebook.md) |
    | Is it not about text? | `config/rules.md`, `config/fields.json` or `config/layouts.json`, with the `customize` or `render` skill |
    | For all texts of the language? | `general.md`. Only if the source says so or it is evident |
 

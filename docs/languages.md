@@ -53,6 +53,26 @@ If you have more than one domain, such as `example.com` and `example.de`, Claude
 - **Changing it later changes addresses.** The old ones have to redirect for a long time, so it is best to decide before the website goes online.
 - A country domain such as `.de` tells search engines that the pages are made for this country. That can be a disadvantage if you have readers of the same language elsewhere.
 
+## Versions for countries
+
+German in Vienna is not German in Berlin, and Spanish has many homes. If you want pages of their own for several countries, say it during the setup or later:
+
+> Add a version for Austria. Our German pages stay the default version.
+
+One version of each language is the **default version**. You decide which one. The other countries show its texts wherever they have none of their own, so you only write what differs: a price, a contact, a legal page, or a whole article.
+If a page is not meant for a country, say "Do not show this page in Switzerland."
+
+| You want | Addresses | Consequence |
+| --- | --- | --- |
+| One version for all countries | `/de/` | Nothing to do. You can add countries later |
+| Countries next to the present language | `/de/`, `/de-at/`, `/de-ch/` | No present address changes. Suggested if your website is online already |
+| Every version with its country | `/de-de/`, `/de-at/`, `/de-ch/` | If `/de/` is online already, all its addresses change and have to redirect for a long time |
+
+- **Search engines list the default version** as long as a country only shows its texts. If you want to be found in a country, it needs texts of its own, at least on the most important pages.
+- **Visitors choose their version themselves.** They are not redirected by their location, because search engines advise against it.
+- **A country can have its own domain**, such as `example.at`, see above.
+- **Latin America as a whole** is not a country for search engines. Use single countries, or Spanish without a country as the default version.
+
 ## Synchronized or independent
 
 You decide this for each article:

@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
+import { borrow, fillTexts, groupKey, inherit, regionProblems } from './regions.mjs';
 import { listFiles, markdown, names, readDocument, readText, tableAfter } from './read.mjs';
 
 export function loadSite(root, plugin, report) {
@@ -11,10 +12,12 @@ export function loadSite(root, plugin, report) {
     if (!existsSync(file(name))) return fallback;
     try { return JSON.parse(readText(file(name))); } catch (error) { broken.push(`${name}: not valid JSON, ${error.message}`); return fallback; }
   };
-  const config = json('data/site.json');
+  const settings = json('data/site.json');
+  const config = settings && inherit(settings);
   if (!config) return { broken: broken.length ? broken : ['data/site.json is missing'] };
   if (!config.baseUrl || !config.languages || !config.languages[config.defaultLanguage]) return { broken: ['data/site.json: "baseUrl", "languages" or "defaultLanguage" is missing or does not fit'] };
-  const site = { root, plugin, file, json, config, broken, languages: Object.keys(config.languages), primary: config.defaultLanguage, rootPage: config.rootPage ?? 'primary' };
+  const texts = (name, fallback) => fillTexts(json(name, fallback), config.languages); // country versions get the texts of their default version
+  const site = { settings, regionProblems: regionProblems(settings), root, plugin, file, json, config, broken, languages: Object.keys(config.languages), primary: config.defaultLanguage, rootPage: config.rootPage ?? 'primary' };
   // Every language belongs to one domain, each domain has a directory. Wrong entries are reported by the checks of the source
   const listed = (Array.isArray(config.domains) ? config.domains : []).filter((d) => /^https?:\/\/[^/]+$/.test(d?.url ?? ''));
   const others = [];
@@ -25,11 +28,11 @@ export function loadSite(root, plugin, report) {
   const rest = site.languages.filter((l) => l !== site.primary && !others.some((o) => o.languages.includes(l)));
   site.domains = [{ base: config.baseUrl.replace(/\/$/, ''), directory: 'www-public', languages: [site.primary, ...rest], primary: site.primary }, ...others];
   site.forwarded = listed.filter((d) => d.use === 'redirect').map((d) => d.url);
-  site.fields = json('config/fields.json', {});
-  site.textTypes = json('config/editorial/types.json', null);
-  site.tags = json('data/tags.json', {});
+  site.fields = texts('config/fields.json', {});
+  site.textTypes = texts('config/editorial/types.json', null);
+  site.tags = texts('data/tags.json', {});
   site.redirects = json('data/redirects.json', []);
-  site.blockCategories = json('data/block-categories.json', {});
+  site.blockCategories = texts('data/block-categories.json', {});
   site.categories = {};
   const walk = (tree, parents) => {
     for (const [id, category] of Object.entries(tree ?? {})) {
@@ -38,11 +41,11 @@ export function loadSite(root, plugin, report) {
       walk(category.children, [...parents, id]);
     }
   };
-  walk(json('data/categories.json', {}), []);
+  walk(texts('data/categories.json', {}), []);
   site.authors = {};
-  for (const name of listFiles(file('data/authors')).filter((n) => n.endsWith('.json'))) site.authors[name.slice(0, -5)] = json(`data/authors/${name}`, {});
+  for (const name of listFiles(file('data/authors')).filter((n) => n.endsWith('.json'))) site.authors[name.slice(0, -5)] = texts(`data/authors/${name}`, {});
   site.media = {};
-  for (const name of listFiles(file('data/media'))) if (name.endsWith('.json')) site.media[name.slice(0, -5)] = json(`data/media/${name}`, {});
+  for (const name of listFiles(file('data/media'))) if (name.endsWith('.json')) site.media[name.slice(0, -5)] = texts(`data/media/${name}`, {});
   site.mediaFiles = listFiles(file('data/media')).filter((n) => !n.endsWith('.json'));
 
   const documents = (directory) => listFiles(file(directory)).filter((n) => n.endsWith('.md')).flatMap((name) => {
@@ -56,6 +59,12 @@ export function loadSite(root, plugin, report) {
   site.blocks = {};
   for (const b of documents('data/blocks')) site.blocks[b.name.slice(0, -3)] = { ...b, block: b.name.slice(b.l.length + 1, -3) };
   if (broken.length) return site;
+  // The block a page in the language l shows
+  site.blockOf = (l, name) => { const own = site.blocks[`${l}/${name}`]; return own?.live ? own : site.blocks[`${config.languages[l]?.fallback}/${name}`] ?? own; };
+  // Pages a country version shows from its default version. They are not in site.pages, because they have no source of their own
+  const { borrowed, names: otherNames } = borrow(site.pages.filter((p) => p.live && site.languages.includes(p.l)), config.languages);
+  site.borrowed = borrowed;
+  site.groupOf = (p) => (groupKey(p) ? site.livePages.filter((x) => groupKey(x) === groupKey(p)) : [p]);
 
   // --- Addresses ---
   site.isStart = (address) => site.languages.includes(address);
@@ -68,13 +77,17 @@ export function loadSite(root, plugin, report) {
   site.domainOf = (address) => site.domains.find((d) => d.languages.includes(address.split('/')[0])) ?? site.domains[0];
   site.urlOf = (address) => { const d = site.domainOf(address); return address === d.primary && site.rootPage === 'primary' ? `${d.base}/` : flat(address) ? `${d.base}/${address}.html` : `${d.base}/${address}/`; };
   site.nameOf = (id) => [site.authors[id]?.honorificPrefix, site.authors[id]?.name].filter(Boolean).join(' ');
-  for (const p of site.pages) {
+  for (const p of [...site.pages, ...borrowed]) {
     p.inLanguage = site.languages.includes(p.l);
     p.allCategories = p.article ? [p.primaryCategory, ...(p.categories ?? [])].filter(Boolean) : [];
     p.address = !p.inLanguage ? null : p.article ? `${site.categoryAddress(p.l, p.primaryCategory)}/${p.slug}` : p.name.slice(0, -3).replace(/\/index$/, '');
   }
-  site.byName = Object.fromEntries(site.pages.map((p) => [p.name, p]));
-  site.livePages = site.pages.filter((p) => p.live && p.inLanguage);
+  site.byName = Object.fromEntries([...site.pages, ...borrowed].map((p) => [p.name, p]));
+  for (const [name, p] of Object.entries(otherNames)) if (!site.byName[name]?.live) site.byName[name] = p;
+  site.livePages = [...site.pages.filter((p) => p.live && p.inLanguage), ...borrowed];
+  // What a country version only shows from its default version counts there
+  const counts = (x, address) => site.urlOf(!config.languages[x.l].fallback || x.items.some((p) => !p.origin) ? x.address : address(config.languages[x.l].fallback, x.id));
+  site.canonicalOf = (x) => (x.items ? counts(x, { category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress }[x.kind]) : x.canonical ?? site.urlOf((x.origin ?? x).address));
   // Layouts of the user. p.own: the page does not have the normal layout, p.layout.shows: which elements it has
   const layoutFile = json('config/layouts.json', null);
   site.layouts = layoutFile?.layouts ? layoutFile : null;
@@ -84,7 +97,7 @@ export function loadSite(root, plugin, report) {
     const known = (criterion, v) => ({ type: ['article', 'page'], language: site.languages, tag: Object.keys(site.tags), author: Object.keys(site.authors), category: Object.keys(site.categories), primaryCategory: Object.keys(site.categories), article: site.pages.filter((p) => p.article).flatMap((p) => [p.id, p.variantGroup]) }[criterion] ?? site.fields.page?.[criterion.slice(7)]?.values ?? [v]).includes(v);
     site.layoutProblems = layoutProblems(layoutFile, site.fields.page ?? {}, known);
   }
-  for (const p of site.pages) {
+  for (const p of [...site.pages, ...borrowed]) {
     p.own = Boolean(p.template);
     if (!site.layouts || site.layoutProblems.length) continue;
     p.layout = layoutOf(site.layouts, { ...p, language: p.l, categories: p.allCategories }, (id) => site.categories[id]?.path ?? [id]);
