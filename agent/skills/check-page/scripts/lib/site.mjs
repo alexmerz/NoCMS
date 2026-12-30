@@ -26,6 +26,7 @@ export function loadSite(root, plugin, report) {
   site.domains = [{ base: config.baseUrl.replace(/\/$/, ''), directory: 'www-public', languages: [site.primary, ...rest], primary: site.primary }, ...others];
   site.forwarded = listed.filter((d) => d.use === 'redirect').map((d) => d.url);
   site.fields = json('config/fields.json', {});
+  site.textTypes = json('config/editorial/types.json', null);
   site.tags = json('data/tags.json', {});
   site.redirects = json('data/redirects.json', []);
   site.blockCategories = json('data/block-categories.json', {});

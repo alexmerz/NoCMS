@@ -144,6 +144,9 @@
     "blocksDeclined": {
       "$ref": "common.schema.json#/$defs/ids"
     },
+    "textType": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
     "template": {
       "$ref": "common.schema.json#/$defs/slug"
     }

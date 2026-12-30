@@ -23,6 +23,8 @@ ABOUT, UEBER = 'data/pages/en/about.md', 'data/pages/de/ueber.md'
 SITE, CATS, TAGS, JANE = 'data/site.json', 'data/categories.json', 'data/tags.json', 'data/authors/jane-doe.json'
 BOX, KEY = 'data/blocks/en/project-box.md', 'data/blocks/en/key-points.md'
 W = 'www-public/'
+ED = 'config/editorial/'
+NEWS = {'news': {'label': {'en': 'News', 'de': 'Nachricht'}, 'useWhen': 'x'}}
 ART = W + 'en/web/static-websites/how-a-page-is-made/index.html'
 ABO = W + 'en/about/index.html'
 LIST = W + 'en/web/index.html'
@@ -145,6 +147,9 @@ CASES = [
     ('block-categories', sub(KEY, '[boxes]', '[nothing]')), ('block-categories', key('data/block-categories.json', 'legal/label/de')), ('link-rel', sub(ABOUT, 'NoCMS).', 'NoCMS){rel=paid}.')),
     ('custom-fields', key('config/fields.json', 'page/x', {'type': 'colour', 'label': {'en': 'X', 'de': 'X'}})), ('custom-fields', key('config/fields.json', 'page/x', {'type': 'text', 'label': {'en': 'X'}})), ('custom-required', sub(EN, 'custom:\n  readingTime: 1\n', '')), ('custom-values', sub(EN, 'readingTime: 1', 'readingTime: "short"')),
     ('custom-names', sub(EN, 'readingTime: 1', 'readingTime: 1\n  colour: 2')), ('design-fields', sub('design/page.html', '</main>', '{{custom.colour}}</main>')), ('templates', meta(ABOUT, 'template: landing')),
+    ('editorial', write(ED + 'types.json', {'news': {'label': {'en': 'News'}, 'useWhen': 'x'}})), ('editorial', write(ED + 'types.json', {'news': {'label': {'en': 'News', 'de': 'Nachricht'}}})), ('editorial', write(ED + 'types.json', NEWS)), ('editorial', meta(ABOUT, 'textType: news')),
+    ('editorial', write(ED + 'de/style.md', '- x')), ('editorial', write(ED + 'fr/general.md', '- x')), ('editorial', write(ED + 'de/types/news.md', '- x')), ('editorial', write(ED + 'de/authors/nobody.md', '- x')), ('editorial', write(ED + 'de/authors/jane-doe/news.md', '- x')),
+    ('editorial', write(ED + 'en/general.md', '\n')),
     ('links', sub(EN, '../about.md', '../About.md')), ('links', sub(EN, 'media/workflow.svg', 'media/nothing.svg')), ('links', body(ABOUT, '[x](tag:nothing)')), ('links-unpublished', sub(ABOUT, 'status: published', 'status: unpublished')),
     # store
     ('store-changes', lambda s: next((s / 'history').iterdir()).joinpath('change.json').write_text('{', 'utf8')), ('store-changes', lambda s: next((s / 'history').iterdir()).rename(s / 'history/20200101T000000Z')), ('store-files', lambda s: next(f for f in (s / 'history').rglob('files/data/**/*') if f.is_file()).unlink()), ('store-state', body(ABOUT, 'x')), ('store-public', write(W + 'history/x.json', '{}')),

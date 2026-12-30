@@ -8,17 +8,18 @@ description: Writes, changes or removes the pages and articles of a NoCMS websit
 ## Ground rules
 
 - `data/`, `design/` and `config/` are the source, `www-public/` is the result. Never change only `www-public/`.
-- Do not invent facts, quotes, names or contact details. If something is missing, ask.
-- Do not rewrite the user's text unasked.
+- Do not invent contact details, settings or anything else about people and organizations. If something is missing, ask.
+- Every text visitors see follows `${CLAUDE_PLUGIN_ROOT}/skills/editorial/references/writing.md`: the basics, and the rules of the website for language, kind of text and author. Read it before writing or taking over a text.
 - Talk to the user in their language. Write page content in the language of the page, which may differ.
 
 ## Customizations
 
-If the website has a `config/` directory, read its files and
+If the website has a `config/` directory, read its files, of
+`config/editorial/` only those `writing.md` names, and
 `${CLAUDE_PLUGIN_ROOT}/skills/customize/references/customization.md` before writing or generating
 anything. They define additional metadata fields and rules that take precedence over the defaults
 of this skill. If the user states a new permanent rule or wants a new field,
-use the `customize` skill.
+use the `customize` skill, for rules on how texts are written the `editorial` skill.
 
 ## Format version
 
@@ -61,7 +62,7 @@ earlier states, use the `history` skill.
 7. **Navigation.** Only if the page should appear there, add it to the `navigation` of its
    language in `data/site.json`.
 8. **Generate** the affected pages with the `render` skill.
-9. **Check** with the `check-page` skill, limited to the changed pages.
+9. **Check** with the `check-page` skill, limited to the changed pages. If a text gets published, or a published one was reworded, the `review-text` skill has it read by an independent agent as part of this.
 10. **Record** all changes of the task together with the store module, after fixing what the check found. If there is a
    `config/editors.json`, `${CLAUDE_PLUGIN_ROOT}/skills/setup/references/editors.md` says who is recorded.
 11. **Report** which sources were changed, which files were generated, which links were set or are suggested, and that the change

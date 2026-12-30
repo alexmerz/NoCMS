@@ -7,7 +7,7 @@ Part of every check of an article that was written or changed, or when the whole
 
 ## Questions
 
-Read the article like a stranger who comes from a search, also and especially if you have written it yourself.
+Normally answered by the independent agent of the [review-text skill](../../review-text/SKILL.md). Read the article like a stranger who comes from a search, also and especially if you have written it yourself.
 
 - [ ] **Purpose:** It helps the readers this website is made for. It would be useful even if there were no search engines
 - [ ] **Own contribution:** It offers something that is not everywhere already: experience, data, examples, an assessment. It does not only summarize its `sources`
@@ -29,7 +29,7 @@ Only when the whole website is checked:
 In a section of its own, "Quality", after the errors and notes: one sentence on the overall impression, what is good, and at most the three points that would help readers most. For each, name the passage and a concrete suggestion. If there is nothing to improve, say so in one sentence.
 For the whole website, one sentence for each article is enough, with details only for those that need it most.
 
-- No points, grades or percentages, and no prediction of rankings: Google publishes no such values, and this is an assessment by Claude, not by Google. If you have written the article yourself, say that a second opinion from a person is worth more.
+- No points, grades or percentages, and no prediction of rankings: Google publishes no such values, and this is an assessment by Claude, not by Google. If you have written the article and assessed it yourself, say that a second opinion from a person is worth more.
 - What only the user can add, such as experience, figures or photos, is a question to them. Never invent it.
 - Change the article only if the user wants it. Leave out points the user has already declined in this chat.
 - Whether other pages answer the question better can only be said after looking at them. Do that if the user wants it, otherwise list it under "Not checked".

@@ -30,7 +30,9 @@ PURE = [skill('render'), 'render/pure-static-html/RENDER.md', 'render/pure-stati
 ASTRO = [skill('render'), 'render/astro/RENDER.md']
 CHECK = [skill('check-page')] + [f'skills/check-page/references/{n}.md' for n in ('accessibility', 'content')]
 LISTS = ['skills/check-page/references/technical.md', 'render/pure-static-html/CHECKS.md', 'render/astro/CHECKS.md']  # without the program
-ARTICLE = [skill('create-page'), CP + 'data-format.md', CP + 'addresses.md', CP + 'internal-links.md', *STORE, *CHECK, 'skills/check-page/references/quality.md']
+W = 'skills/editorial/references/writing.md'
+REVIEW = ['agents/text-reviewer.md', W, 'skills/check-page/references/quality.md']  # read by the independent agent
+ARTICLE = [skill('create-page'), W, skill('review-text'), CP + 'data-format.md', CP + 'addresses.md', CP + 'internal-links.md', *STORE, *CHECK]
 TASKS = {
     'Write an article': ARTICLE + PURE,
     'Write an article with sources and an image': ARTICLE + PURE + [CP + 'sources.md', CP + 'images.md', 'render/pure-static-html/IMAGES.md'],
@@ -41,6 +43,8 @@ TASKS = {
     'Change a setting': [skill('setup'), CP + 'site-settings.md', skill('create-page'), *STORE, *PURE],
     'Upload with SFTP': [skill('deploy'), 'backend/README.md', 'backend/sftp/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md', *CHECK],
     'Upload to Firebase': [skill('deploy'), 'backend/README.md', 'backend/gcp-simple-firebase/BACKEND.md', 'routing/README.md', 'routing/firebase/ROUTING.md', *CHECK],
+    'The independent agent, for each text': REVIEW,
+    'Import rules for texts': [skill('editorial'), 'skills/editorial/references/rulebook.md', 'skills/editorial/references/import.md', W, skill('create-page'), *STORE],
     'Set a date for a recheck': [skill('recheck'), CP + 'recheck.md', skill('create-page'), *STORE],
 }
 

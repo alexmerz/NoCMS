@@ -8,6 +8,7 @@ the modules in `config/backend/` and `config/routing/` are no customizations, se
 | --- | --- |
 | `config/fields.json` | Additional metadata fields |
 | `config/rules.md` | Own rules in plain language |
+| `config/editorial/` | Rules for texts by language, kind of text and author, see [rulebook.md](../../editorial/references/rulebook.md) |
 | `config/layouts.json` | Layouts of the user and which pages get them, and what overviews show, see [layouts.md](../../render/references/layouts.md) |
 
 ## Which rule wins
@@ -18,7 +19,7 @@ the modules in `config/backend/` and `config/routing/` are no customizations, se
    - The required fields and the format of `site.json`, pages, blocks, authors and media stay as they are.
    - `check-page` changes nothing except its report.
    - Whatever needs the user's confirmation still needs it.
-2. **`config/rules.md`, `config/fields.json` and `config/layouts.json`** come next. They may add to, tighten or replace any
+2. **`config/rules.md`, `config/fields.json`, `config/layouts.json` and `config/editorial/`** come next. They may add to, tighten or replace any
    other default of the plugin, such as the length of descriptions or the number of articles in a feed.
 3. **Defaults of the skills and the render module** apply to everything else.
 
@@ -82,10 +83,9 @@ defined in `fields.json` are an error, usually a typing mistake.
 
 Markdown with one rule per list item, grouped by headings if there are many. A rule should be clear
 enough to tell whether a page follows it. Rules may be written in any language and may be limited to
-one language or page type.
+one language or page type. Rules on how texts are written are not here, but in `config/editorial/`. If older websites still have some in this file, they apply as well. Offer to move them.
 
 ```markdown
-- In German, address readers informally ("du").
 - Every article contains at least one image.
 - The feeds contain only the 10 latest articles.
 ```

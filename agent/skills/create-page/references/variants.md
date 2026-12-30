@@ -27,7 +27,7 @@ other variants right away, without asking, as part of the same task:
 | Property | In the other variants |
 | --- | --- |
 | Text, `title`, `abstract`, `seoTitle`, `seoDescription`, `searchIntent`, `recheckNote`, `hashtags`, custom fields with free text | Translate the change |
-| `type`, `authors`, `sources`, `recheck`, `recheckFrom`, `status`, `version`, `displayPublished`, `changeInfo`, `robotsIndex`, `robotsFollow`, `primaryCategory`, `categories`, `tags`, `leadImage`, `leadImageShow`, images in the text with their `{show=…}`, `{rel=…}` of links, references to blocks, `blocksDeclined`, other custom fields | Same value |
+| `type`, `textType`, `authors`, `sources`, `recheck`, `recheckFrom`, `status`, `version`, `displayPublished`, `changeInfo`, `robotsIndex`, `robotsFollow`, `primaryCategory`, `categories`, `tags`, `leadImage`, `leadImageShow`, images in the text with their `{show=…}`, `{rel=…}` of links, references to blocks, `blocksDeclined`, other custom fields | Same value |
 | `changes` | Same entries with the same `date`, `type` and `version`, `note` translated |
 | `lastModified` | Same value, set for all variants at once |
 | `reviewedBy`, `reviewedAt` | Only if the user says that this variant was reviewed too, see [authors.md](authors.md). Otherwise unchanged, and mention it in the report |
@@ -44,7 +44,7 @@ other variants right away, without asking, as part of the same task:
   and mention it in the report.
 - A correction that concerns only one language, such as a spelling mistake, needs no change elsewhere
   except `lastModified`.
-- Follow the rules in `config/rules.md` for each language, such as the form of address.
+- Every variant follows the rules for texts of its own language, such as the form of address, see [writing.md](../../editorial/references/writing.md).
 
 If the variants already contradict each other before the change, for example because a file was edited by
 hand, or `lastModified` differs, do not simply overwrite anything. Show the difference and ask which

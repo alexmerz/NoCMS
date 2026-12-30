@@ -8,4 +8,5 @@
 3. Ask whether there is a domain for this language. If so, follow [domains.md](domains.md).
 4. Create `data/pages/<language>/index.md`. Ask the user for the content, or offer a translation.
 5. Add the language to the `alt`, `title` and `description` of the images used in it.
-6. Generate the whole website with the `render` skill.
+6. Rules for texts in `config/editorial/` do not carry over to the new language. Say so if there are any, and ask whether the user has some for it, see the `editorial` skill.
+7. Generate the whole website with the `render` skill.

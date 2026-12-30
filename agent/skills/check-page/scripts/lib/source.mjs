@@ -381,6 +381,25 @@ export function checkSource(site, { report, note, left }) {
   };
   for (const key of Object.keys(site.blocks)) inside(key, []);
 
+  // --- Rules for texts ---
+  const E = 'config/editorial';
+  const kinds = site.textTypes ?? {};
+  for (const [id, kind] of Object.entries(kinds)) {
+    if (!SLUG.test(id)) report('editorial', `${E}/types.json`, `"${id}" must consist of lower-case letters, digits and hyphens`);
+    for (const key of Object.keys(kind)) if (!['label', 'useWhen'].includes(key)) report('editorial', `${E}/types.json`, `${id}: there is no field "${key}"`);
+    if (!kind.useWhen) report('editorial', `${E}/types.json`, `${id}: "useWhen" is missing`);
+    for (const l of languages) if (!kind.label?.[l]) report('editorial', `${E}/types.json`, `${id}: there is no label in the language ${l}`);
+  }
+  for (const f of listFiles(site.file(E)).filter((x) => x !== 'types.json')) {
+    const [, l, , type, author, , authorType] = /^([^/]+)\/(general|types\/([^/]+)|authors\/([^/]+?)(\/([^/]+))?)\.md$/.exec(f) ?? [];
+    const wrong = !l ? 'nobody follows rules in this place' : !languages.includes(l) ? `"${l}" is not a language of this website` : author && !authors[author] ? `there is no author "${author}"`
+      : (type ?? authorType) && !Object.hasOwn(kinds, type ?? authorType) ? `the kind of text "${type ?? authorType}" is not defined in types.json` : !letters(readText(site.file(E, f))) ? 'the file is empty' : null;
+    if (wrong) report('editorial', `${E}/${f}`, wrong);
+  }
+  for (const p of pages) if (p.textType && !Object.hasOwn(kinds, p.textType)) report('editorial', p.where, `the kind of text "${p.textType}" is not defined in ${E}/types.json`);
+  const unsorted = pages.filter((p) => p.article && !p.textType);
+  if (Object.keys(kinds).length && unsorted.length) note('editorial', `${E}/types.json`, `articles without "textType": ${unsorted.slice(0, 5).map((p) => p.where).join(', ')}${unsorted.length > 5 ? ` and ${unsorted.length - 5} more` : ''}`);
+
   // --- Customizations ---
   const types = { text: (v) => typeof v === 'string', number: (v) => typeof v === 'number', boolean: flag, date: (v) => /^\d{4}-\d\d-\d\d$/.test(v), datetime: (v) => TIME.test(v), url: (v) => /^(https?:\/\/|mailto:|tel:)/.test(v), list: Array.isArray };
   for (const [group, list] of Object.entries(site.fields)) {

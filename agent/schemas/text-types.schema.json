@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kinds of text: config/editorial/types.json",
+  "description": "Described in agent/skills/editorial/references/rulebook.md",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/slug"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "$ref": "common.schema.json#/$defs/texts"
+      },
+      "useWhen": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "label",
+      "useWhen"
+    ],
+    "additionalProperties": false
+  }
+}

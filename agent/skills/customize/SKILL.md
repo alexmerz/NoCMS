@@ -1,6 +1,6 @@
 ---
 name: customize
-description: Adapts a NoCMS website to its owner by defining additional metadata fields and own rules in config/. Use it when the user wants extra information on pages, articles, authors or images (such as a price or reading time), wants something to always or never apply to the website (such as tone, required images or length limits), or wants to change or remove such customizations.
+description: Adapts a NoCMS website to its owner by defining additional metadata fields and own rules in config/. Use it when the user wants extra information on pages, articles, authors or images (such as a price or reading time), wants something to always or never apply to the website (such as required images), or wants to change or remove such customizations. Rules on how texts are written belong to editorial.
 ---
 
 # Customize a website
@@ -18,7 +18,8 @@ rule wins in a conflict.
    | The user wants | Place |
    | --- | --- |
    | A value of its own on every page, article, author or image | Field in `config/fields.json` |
-   | A guideline for writing, generating or checking | Rule in `config/rules.md` |
+   | A rule on how texts are written: style, wording, form of address, structure, voice | `config/editorial/`, with the `editorial` skill |
+   | Another rule for content, generating or checking | Rule in `config/rules.md` |
    | Dates with or without the time | `showTime` in `data/site.json`, then generate the whole website again |
    | Titles, descriptions or credits of images visible or hidden by default | `imageInfo` in `data/site.json`, then generate the whole website again |
    | One image, such as a logo, as the preview of all shared pages | `defaultImage` in `data/site.json`, then generate the whole website again |

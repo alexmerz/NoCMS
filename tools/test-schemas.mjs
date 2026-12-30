@@ -110,6 +110,7 @@ const TABLES = [
   [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '/properties/layouts/additionalProperties', 0, [], 1],
   [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '/properties/rules/items', 0, [], 2],
   [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '/properties/overviews/items', 0, [], 3],
+  ['skills/editorial/references/rulebook.md', FORMAT, 'schemas/text-types.schema.json', '/additionalProperties', 0],
   ['backend/sftp/BACKEND.md', SETTING, 'backend/sftp/schemas/settings.schema.json', '', 0],
   ['backend/gcp-simple-firebase/BACKEND.md', SETTING, 'backend/gcp-simple-firebase/schemas/settings.schema.json', '', 0],
   ['routing/htaccess/ROUTING.md', SETTING, 'routing/htaccess/schemas/settings.schema.json', '', 0],
@@ -183,7 +184,7 @@ const fit = (value, name, where) => { for (const e of errorsOf(value, name)) bad
 function website(root) {
   const json = (f) => JSON.parse(readText(path.join(root, f)));
   const label = (f) => `${path.basename(root)}/${f}`;
-  for (const [f, s] of [['data/site.json', 'site'], ['data/categories.json', 'categories'], ['data/tags.json', 'tags'], ['data/redirects.json', 'redirects'], ['data/block-categories.json', 'block-categories'], ['config/fields.json', 'fields'], ['config/layouts.json', 'layouts'], ['config/editors.json', 'editors']])
+  for (const [f, s] of [['data/site.json', 'site'], ['data/categories.json', 'categories'], ['data/tags.json', 'tags'], ['data/redirects.json', 'redirects'], ['data/block-categories.json', 'block-categories'], ['config/fields.json', 'fields'], ['config/layouts.json', 'layouts'], ['config/editorial/types.json', 'text-types'], ['config/editors.json', 'editors']])
     if (existsSync(path.join(root, f))) fit(json(f), `schemas/${s}.schema.json`, label(f));
   for (const f of listFiles(path.join(root, 'data')).map((x) => `data/${x}`)) {
     if (/^data\/authors\/.*\.json$/.test(f)) fit(json(f), 'schemas/author.schema.json', label(f));
@@ -213,6 +214,7 @@ const EXAMPLES = [
   ['skills/blocks/references/block-format.md', '{ "legal"', 'schemas/block-categories.schema.json'],
   ['skills/customize/references/customization.md', '{ "page"', 'schemas/fields.schema.json'],
   [LAYOUTS, '{ "default"', 'schemas/layouts.schema.json'],
+  ['skills/editorial/references/rulebook.md', '{ "news"', 'schemas/text-types.schema.json'],
   ['skills/setup/references/editors.md', '{ "maria"', 'schemas/editors.schema.json'],
   ['store/files/STORE.md', '{ "time"', 'store/files/schemas/change.schema.json'],
 ];
@@ -251,7 +253,7 @@ const H = 'a'.repeat(64);
 for (const [name, value] of [['schemas/redirects', [{ from: 'en/a' }]], ['schemas/redirects', [{ from: 'en/a', to: 'en', status: 410 }]], ['schemas/redirects', [{ from: '/en/a/', to: 'en' }]], ['schemas/redirects', [{ from: 'en/a', to: 'en', status: 303 }]],
   ['schemas/categories', { a: { label: { en: 'A' }, slug: { en: 'a' }, children: { b: { label: { en: 'B' } } } } }], ['schemas/tags', { a: { label: { en: 'A' }, slug: { en: 'a' }, children: {} } }], ['schemas/block-categories', { a: {} }],
   ['schemas/fields', { page: { x: { type: 'text', label: { en: 'x' }, localized: true } } }], ['schemas/fields', { site: {} }], ['schemas/editors', { a: { name: 'A', email: 'x' } }],
-  ['schemas/layouts', { rules: [] }], ['schemas/layouts', { layouts: {} }], ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'price'] } } }], ['schemas/layouts', { layouts: { a: { elements: ['title', 'text'] } } }],
+  ['schemas/text-types', { news: { label: { en: 'News' } } }], ['schemas/text-types', { News: { label: { en: 'News' }, useWhen: 'x' } }], ['schemas/layouts', { rules: [] }], ['schemas/layouts', { layouts: {} }], ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'price'] } } }], ['schemas/layouts', { layouts: { a: { elements: ['title', 'text'] } } }],
   ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'text'] } }, rules: [{ layout: 'a', when: {} }] }], ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'text'] } }, rules: [{ layout: 'a', when: { colour: 'red' } }] }],
   ...[{ when: { category: 'a' } }, { elements: ['title'] }, { when: {}, order: 'date' }, { when: { author: 'a' }, order: 'date' }, { when: { tag: 'a' }, order: 'random' }, { when: { tag: 'a' }, order: [] }, { when: { tag: 'a' }, elements: ['title', 'text'] }].map((x) => ['schemas/layouts', { overviews: [x] }]),
   ['schemas/layouts', { overviews: [] }], ['schemas/layouts', { default: 'standard', overviews: [{ when: { tag: 'a' }, order: 'title' }] }],
