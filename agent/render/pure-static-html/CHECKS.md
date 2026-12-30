@@ -27,7 +27,7 @@ Several domains: the items apply to the directory of each domain, with its addre
 ## Pages
 
 - [ ] `output-lang`: `<html lang>` matches the language
-- [ ] `output-canonical`: `canonical` is the value from the source, otherwise the URL of the page
+- [ ] `output-canonical`: `canonical` is the value from the source, otherwise the URL of the page. Pages a country version only shows from its default version have the one there
 - [ ] `output-robots`: The `robots` meta tag matches `robotsIndex` and `robotsFollow`
 - [ ] `output-og-image`: With a lead image, `og:image` is a full URL and the file exists in `www-public/media/`. Pages without an image of their own name the `defaultImage`, if it is set
 - [ ] `output-images`: The sizes of the images follow [IMAGES.md](IMAGES.md) and the value of `images` in the backend module. With `output`, every file in

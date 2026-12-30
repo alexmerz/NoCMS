@@ -14,13 +14,14 @@ The place of a file says when its rules apply. Every file is optional.
 | `<language>/authors/<author>/<type>.md` | Texts of this kind by this author |
 | `types.json` | The kinds of text |
 
-`<language>` is a key from `languages` in `data/site.json`, `<author>` the id of a file in `data/authors/`, `<type>` an id from `types.json`. Files anywhere else in this directory are followed by nobody, and the check reports them.
+`<language>` is a key from `languages` in `data/site.json`, or the language alone for all its country versions, see "Countries" below. `<author>` is the id of a file in `data/authors/`, `<type>` an id from `types.json`. Files anywhere else in this directory are followed by nobody, and the check reports them.
 
 **Which rule wins:** the more specific one, in the order of the table. A rule meant to hold against more specific ones has to say so itself, for example "This always applies, also for all authors." Fixed rules of NoCMS always win, see
 [customization.md](../../customize/references/customization.md). Two rules that contradict each other in the same file are a mistake: ask which one is meant.
 
-**Countries:** NoCMS has no setting for countries yet. If the key of a language contains one, such as `pt-br`, its directory already belongs to this country. Otherwise, a rule for one country can only be in `general.md`, if the readers
-are there. Do not decide this yourself: ask, and mention that it then applies to the whole language.
+**Countries:** if the website has country versions such as `de-de` and `de-at`, rules for German in all countries are in `de/`, and rules for one country in `de-at/`. In each row of the table, the file of the country comes directly after that of the
+language and wins over it. Rules in `de-de/` do not apply to `de-at`, even if it shows texts of `de-de`. If the default version of the website is `de` itself, rules in `de/` apply to it and to all countries. A text shown in several countries
+follows only the rules of the version it was written for.
 
 ## Contents
 

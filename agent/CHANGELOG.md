@@ -5,6 +5,18 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.14.0
+
+- Country versions of a language, such as `de-de`, `de-at` and `de-ch`, or Spanish for several countries. The user chooses a default version. The others name it in the new field `fallback` of `languages` and show its pages, blocks and texts wherever they have none of
+  their own. The new page field `notShownIn` keeps a page out of a country. Described in `country-versions.md`.
+- Search engines: a page shown from the default version names the address there as its canonical URL. The default version is also given for the language as a whole in `hreflang`.
+- The setup asks for every language whether there should be versions for countries.
+- Rules for texts can apply to a language in all countries or to a single country.
+- The check program lists all published addresses with `--addresses`, for example to compare them after a change.
+
+**Websites:** nothing changes by itself. Ask once whether the website should continue with one version per language, and explain the three ways under "Add or change" in `skills/create-page/references/country-versions.md` with the addresses that would result:
+stay as it is, add countries next to the present language without changing its addresses, or rename the language to a country, which changes all its addresses and needs redirects. If the user wants to stay, do not ask again with later updates. With `render: astro`, `design/nocms/` is replaced and has a new file, `regions.mjs`.
+
 ## 0.13.0
 
 - Rules for texts: `config/editorial/` holds what the user wants for style, wording and structure, by language, kind of text (new field `textType`) and author. The more specific rule wins. The files are written in the language of the texts. NoCMS itself brings only

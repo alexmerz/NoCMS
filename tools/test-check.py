@@ -2,7 +2,7 @@
 
 1. Every id in the checklists is implemented, and the other way round.
 2. example.com has no errors.
-   So has a copy of it with German at a domain of its own.
+   So has a copy of it with German at a domain of its own, and one with German for three countries.
 3. For every id, mistakes are built into a copy of example.com, and the program has to find each of them.
 """
 import html, json, os, posixpath, re, shutil, struct, subprocess, sys, tempfile, zlib
@@ -217,6 +217,33 @@ def guide(site):  # the article ART gets a layout of its own, without the boxes 
         f.write_text(re.sub(r'(<meta property="og:url".*>)', lambda m: f'{m[1]}\n  <meta property="og:image" content="{image}">', text), 'utf8', newline='\n')
 
 
+def countries(site):
+    """Turns the example into a website with de-de, de-at (one text of its own) and de-ch (none). Only the source."""
+    shutil.rmtree(site / W)
+    codes = lambda v: {'de-de' if k == 'de' else k: codes(x) for k, x in v.items()} if isinstance(v, dict) else [codes(x) for x in v] if isinstance(v, list) else v
+    for f in [*site.glob('data/**/*.json'), *site.glob('config/**/*.json')]: f.write_text(json.dumps(codes(json.loads(f.read_text('utf8'))), ensure_ascii=False, indent=2), 'utf8')
+    for d in ('data/pages', 'data/blocks'): (site / d / 'de').rename(site / d / 'de-de')
+    for f in site.glob('data/**/*.md'): f.write_text(f.read_text('utf8').replace('../de/', '../de-de/'), 'utf8', newline='\n')
+    rules({'from': 'de/web', 'to': 'de-at/web'})(site)
+    for l, name in (('de-at', 'Österreich'), ('de-ch', 'Schweiz')): key(SITE, f'languages/{l}', {'label': f'Deutsch ({name})', 'fallback': 'de-de'})(site)
+    text = (site / 'data/pages/de-de/ueber.md').read_text('utf8')
+    for name, value in (('id', '20261230-90'), ('title', '"Über uns in Österreich"'), ('seoDescription', '"Wer in Österreich hinter dieser Website steht und wie du uns erreichst."')): text = re.sub(rf'\n{name}: .*', f'\n{name}: {value}', text)
+    write(WIR, text)(site)
+
+
+WIR, ALLE = 'data/pages/de-at/wir.md', 'data/pages/de-de/artikel/warum-statische-seiten.md'
+COUNTRY_CASES = [
+    ('country-versions', key(SITE, 'languages/de-at/fallback', 'de')), ('country-versions', key(SITE, 'languages/de-at/fallback', 'en')), ('country-versions', key(SITE, 'languages/de-at/fallback', 'de-ch')), ('country-versions', key(SITE, 'languages/de-at/label')),
+    ('country-versions', key(SITE, 'defaultLanguage', 'de-at')), ('country-versions', key(SITE, 'languages/en-uk', {'label': 'British', 'fallback': 'en'})), ('country-versions', meta(ALLE, 'notShownIn: [de-de]')), ('country-versions', meta(WIR, 'notShownIn: [de-ch]')),
+    ('country-versions', many(key(SITE, 'languages/de-de/fallback', 'de-at'), key(SITE, 'languages/de-at/fallback'))), ('country-versions', key(SITE, 'domains', [{'url': 'https://example.at', 'use': 'website', 'languages': ['de-at']}])),
+    ('links', many(meta(ALLE, 'notShownIn: [de-at]'), sub('data/pages/de-de/ueber.md', '\nstatus: published', '\nstatus: unpublished'), body(WIR, '[x](gibt-es-nicht.md)'))),
+    ('variant-values', sub(WIR, '\ndisplayPublished: 2026-12-24', '\ndisplayPublished: 2026-12-23')),  # still synchronized with the other variants
+    ('redirects', rules({'from': 'de-at/web', 'to': 'en/web'})),  # an address that is only shown is in use
+    ('navigation', key(SITE, 'languages/de-ch/navigation', [{'label': 'x', 'page': 'wir.md'}])),
+    ('editorial', write(ED + 'fr/general.md', '- x')), ('language-complete', key(SITE, 'languages/de-de/strings/home')),
+]
+
+
 def elements(*names): return key(LAY, 'layouts/guide/elements', list(names))
 ALL = LAYOUTS['layouts']['guide']['elements']
 SECOND = {'layout': 'standard', 'when': {'type': 'article'}}
@@ -251,9 +278,10 @@ def main():
     code = '\n'.join(f.read_text('utf8') for f in SCRIPTS.rglob('*.mjs'))
     used = {i for i in listed if f"'{i}'" in code}
     direct = set(re.findall(r"\b(?:report|note|left|own|link|differs)\(\s*'([a-z-]+)'", code)) | set(re.findall(r"'((?:output|store|astro|online)-[a-z-]+)'", code))
-    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + ASTRO_CASES})):
+    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + COUNTRY_CASES + ASTRO_CASES})):
         if ids: ok = False; print(f'{text}: {", ".join(sorted(ids))}')
-    if (SCRIPTS / 'lib/layouts.mjs').read_bytes() != (AGENT / 'render/astro/assets/design/nocms/layouts.mjs').read_bytes(): ok = False; print('The two copies of layouts.mjs differ')
+    for name in ('layouts.mjs', 'regions.mjs'):
+        if (SCRIPTS / 'lib' / name).read_bytes() != (AGENT / 'render/astro/assets/design/nocms' / name).read_bytes(): ok = False; print(f'The two copies of {name} differ')
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         pair = Path(tmp) / 'two'
         shutil.copytree(ROOT / 'example.com', pair)
@@ -261,7 +289,10 @@ def main():
         laid = Path(tmp) / 'layouts'
         shutil.copytree(ROOT / 'example.com', laid)
         guide(laid)
-        cases = [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + [(laid, *c) for c in LAYOUT_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
+        many_countries = Path(tmp) / 'countries'
+        shutil.copytree(ROOT / 'example.com', many_countries)
+        countries(many_countries)
+        cases = [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + [(laid, *c) for c in LAYOUT_CASES] + [(many_countries, *c) for c in COUNTRY_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
         if args: cases = [c for c in cases if c[1] in args]
         for base in {c[0] for c in cases}:
             r = run(base)

@@ -3,6 +3,9 @@
 Turns the content into plain HTML files, CSS, a sitemap and RSS feeds. What the server and its
 requirements are is described by the backend module, what happens to old addresses by the routing module. Only pages with `status: published` are generated.
 
+If a language has a `fallback`, read [country-versions.md](../../skills/create-page/references/country-versions.md) first. Generate every page a country version shows as a complete page of this version: with its address, navigation, texts of its own and `lang`, and
+with the `canonical` described there.
+
 If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/references/domains.md) first. Everything here then applies to the directory of each domain, with its own address as `<baseUrl>` and its own primary language.
 
 ## Setup for a new website
@@ -18,6 +21,7 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 | A page | This page and the sitemap. For the start page of the primary language, also `www-public/index.html` |
 | An article | The article, the overview pages of all its categories (with their parents) and tags, the pages of its authors and reviewers, before and after the change, the pages linking to it if its title or address changed, the feed of the language and the sitemap |
 | An author | Their page in all languages, all articles they wrote or reviewed, and the sitemap |
+| Anything in the default version of a language | The same in all country versions that show it, see [country-versions.md](../../skills/create-page/references/country-versions.md) |
 | Variants added, removed, published, unpublished or with a new address | In addition, all variants of the group |
 | An image | Its sizes and all pages using it. For images in `design/page.html`, all pages |
 | A block, or its template in `design/blocks/` | All pages using it, also through other blocks |
@@ -100,12 +104,13 @@ linking to its start page, with the `label` as text and `lang` and `hreflang` on
 language of the page gets `aria-current="true"`. With only one language, the placeholder is empty.
 If the page has a published variant in a language, link to it instead of the start page. On overview
 pages, link to the overview page of the same category or tag in that language, if there is one, and on
-author pages accordingly.
+author pages accordingly. A page a country version shows from its default version counts as its variant here.
 
 **Alternates:** If at least two variants of a `variantGroup` are published, `{{alternates}}` contains one
 `<link rel="alternate" hreflang="…" href="…">` per line for each of them, including the page itself, with
 the full URL. Add `hreflang="x-default"` with the variant in the primary language, if there is one. It
-makes no difference whether the variants are synchronized. Leave out variants with `robotsIndex: noindex` or a
+makes no difference whether the variants are synchronized. If the default version of a language has country versions and there is no
+language without a country, add its URL a second time with the language alone, such as `de` for `de-de`. Leave out pages shown from the default version, and variants with `robotsIndex: noindex` or a
 `canonical` of their own, and leave the placeholder empty on these pages and if fewer than two remain.
 
 **Breadcrumb:** For articles, categories, tags and authors,

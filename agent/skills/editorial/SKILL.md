@@ -19,7 +19,7 @@ Follow [references/import.md](references/import.md), whatever the source is: a f
 
 1. **Is it a rule?** If the user corrects a text ("do not write 'moreover' all the time"), ask whether this is about this text only or a rule from now on. Do not store anything unasked.
 2. **When does it apply?** Always ask, unless the user has said it clearly. Offer only what makes sense for this website, in plain words: all texts in a language, one kind of text, one author, or one author in one kind of text. With several
-   languages, ask for which ones. A rule for one language is never carried over to another on its own: what is right in German can be wrong in English.
+   languages, ask for which ones, and with country versions, whether for all countries or only for one. A rule for one language is never carried over to another on its own: what is right in German can be wrong in English.
 3. **Compare** with the present rules, in all files that apply together with the new one. The same rule is there already: say so. It contradicts one on the same level: show both and ask which one stays. It differs from a more general one: say that it wins there.
 4. **Write it down** in the file for this place, near related rules, in the language of the texts and in the user's words. Make it concrete enough to tell whether a text follows it, and ask if it is not ("write better"). An example helps.
 5. **Existing texts** do not change. Say roughly how many are concerned, and offer to check them with the `review-text` skill.

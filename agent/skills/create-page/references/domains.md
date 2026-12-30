@@ -33,6 +33,7 @@ Showing the same pages at two domains is not an option to offer. If the server d
 | `to` | Only for `redirect`: logical address `/` of this domain leads to. Default: the start page of the primary language |
 | `languages` | Only for `website`: the languages at this domain. The first one is its primary language, whose start page is at `/` |
 
+- Country versions count as languages here, for example `example.at` with `["de-at"]`, see [country-versions.md](country-versions.md).
 - A language is at exactly one domain. All languages that no entry names are at `baseUrl`, always including `defaultLanguage`.
 - Every domain is in the list once, `baseUrl` never.
 - **Always store what the user wants,** no matter whether the backend and the routing module can implement it. Say what does not take effect, see "What takes effect".

@@ -10,6 +10,7 @@ An update never changes the website by itself. `pluginVersion` in `data/site.jso
    - `design/` with the templates of the render module: missing files, placeholders, and CSS rules for classes the module outputs.
    - `config/backend/` and `config/routing/` with the modules of the plugin. If a name is in both, the local one hides the one of the plugin. Compare them, including the names of the settings. Suggest
      removing the local one and adjusting `backendSettings` or `routingSettings`, and name what only the local one can do. Keep it if the user wants to continue developing it.
+   - Languages: if two entries are versions of the same language, such as `pt` and `pt-br`, and none has a `fallback`, ask which one is the default version, see `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/country-versions.md`.
 3. Show what you would add and why. **Never overwrite `design/`**, except for what the render module names as belonging to the plugin: add only what is missing, and keep everything the user has changed. If it is unclear whether something was removed on purpose, ask.
 4. After confirmation, change it, set `pluginVersion`, generate the whole website, check and record.
 

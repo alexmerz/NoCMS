@@ -57,6 +57,7 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `seoTitle` | optional | optional | Title for search engines. Default: `title` |
 | `seoDescription` | optional | required | Description for search engines, about 50 to 160 characters. Default: `abstract` |
 | `canonical` | optional | optional | Full canonical URL, if it is not the page's own address |
+| `notShownIn` | optional | optional | Only in the default version of a language: country versions that do not show this page, e.g. `[de-ch]`, see [country-versions.md](country-versions.md) |
 | `robotsIndex` | optional | optional | `index` or `noindex`: whether search engines may list the page. Default: `index` |
 | `robotsFollow` | optional | optional | `follow` or `nofollow`: whether search engines should follow the links on the page. Default: `follow` |
 | `primaryCategory` | required | – | Id from `data/categories.json`. Determines the address and the breadcrumb |

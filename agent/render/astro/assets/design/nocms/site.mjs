@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import { Images } from './images.mjs';
 import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
 import { esc, render } from './markdown.mjs';
+import { borrow, fillTexts, generalCode, groupKey, inherit, regionProblems } from './regions.mjs';
 
 const DETAILS = ['title', 'description', 'credit'];
 const TYPES = { person: 'Person', organization: 'Organization' };
@@ -32,13 +33,16 @@ export async function loadSite(root) {
 
   // --- Data ---------------------------------------------------------------------------------------
 
-  const config = await json('data/site.json');
+  const settingsFile = await json('data/site.json');
+  for (const text of regionProblems(settingsFile)) problem(`data/site.json: ${text}`);
+  const config = inherit(settingsFile);
+  const texts = async (name, fallback) => fillTexts(await json(name, fallback), config.languages); // country versions get the texts of their default version
   const required = { name: config.name, baseUrl: config.baseUrl, timeZone: config.timeZone, defaultLanguage: config.defaultLanguage, urlStyle: config.urlStyle, languages: config.languages, 'publisher with "type" and "name"': TYPES[config.publisher?.type] && config.publisher.name };
   for (const [key, value] of Object.entries(required)) if (!value) problem(`data/site.json: ${key} is missing or not valid`);
   for (const [l, language] of Object.entries(config.languages ?? {})) for (const key of ['label', 'tagPath', 'authorPath']) if (!language[key]) problem(`data/site.json: "${key}" of ${l} is missing`);
   stop();
   const settings = { errorPage: null, forwardingPages: true, feedLength: 20, images: {}, imageSizes: {}, ...(await json('design/nocms.json', {})) };
-  const fieldTypes = await json('config/fields.json', {});
+  const fieldTypes = await texts('config/fields.json', {});
   const languages = Object.keys(config.languages);
   const primary = config.defaultLanguage;
   const rootPage = config.rootPage ?? 'primary';
@@ -72,7 +76,7 @@ export async function loadSite(root) {
   }
   stop();
 
-  const tags = await json('data/tags.json', {});
+  const tags = await texts('data/tags.json', {});
   const categories = {};
   const walk = (tree, parents) => {
     for (const [id, category] of Object.entries(tree)) {
@@ -80,9 +84,9 @@ export async function loadSite(root) {
       walk(category.children ?? {}, [...parents, id]);
     }
   };
-  walk(await json('data/categories.json', {}), []);
+  walk(await texts('data/categories.json', {}), []);
   const authors = {};
-  for (const name of await list('data/authors', '.json')) authors[name.slice(0, -5)] = await json(`data/authors/${name}`);
+  for (const name of await list('data/authors', '.json')) authors[name.slice(0, -5)] = await texts(`data/authors/${name}`);
   const blocks = {};
   for (const name of await list('data/blocks', '.md')) blocks[name.slice(0, -3)] = await document(`data/blocks/${name}`);
   const images = new Images(file('data/media'), file('design/node_modules/.cache/nocms'), settings.images ?? {});
@@ -150,7 +154,7 @@ export async function loadSite(root) {
 
   const mediaData = {};
   for (const name of await list('data/media', '.json')) {
-    mediaData[name.slice(0, -5)] = await json(`data/media/${name}`);
+    mediaData[name.slice(0, -5)] = await texts(`data/media/${name}`);
   }
   const sizes = {};
   for (const [name, meta] of Object.entries(mediaData)) {
@@ -212,8 +216,14 @@ export async function loadSite(root) {
   }
   stop();
   const pages = sources.filter((s) => !s.draft);
+  // Country versions show the pages of their default version, unless they have their own
+  const { borrowed, names } = borrow(pages, config.languages);
+  pages.push(...borrowed);
   for (const s of pages) s.address = s.article ? `${categoryAddress(s.l, s.primaryCategory)}/${s.slug}` : s.name.slice(0, -3).replace(/\/index$/, '');
-  const byName = Object.fromEntries(sources.map((s) => [s.name, s]));
+  const byName = Object.fromEntries([...sources, ...borrowed].map((s) => [s.name, s]));
+  for (const [name, s] of Object.entries(names)) if (!byName[name] || byName[name].draft) byName[name] = s;
+  // The page a link in a text means. Texts of the default version lead to the pages of the country version that shows them
+  const pageFor = (l, name) => { const at = name.split('/')[0]; return (at === config.languages[l].fallback && byName[l + name.slice(at.length)]) || byName[name]; };
 
   // Layouts. Without config/layouts.json, "template" of a page names a template directly
   const layoutFile = await json('config/layouts.json', null);
@@ -250,7 +260,7 @@ export async function loadSite(root) {
     for (const id of Object.keys(authors)) {
       const wrote = articles(l).filter((s) => s.authors.includes(id));
       const reviewed = articles(l).filter((s) => s.reviewedBy?.includes(id));
-      if (authorPages && (wrote.length || reviewed.length)) profiles.push({ l, id, wrote, reviewed, address: authorAddress(l, id) });
+      if (authorPages && (wrote.length || reviewed.length)) profiles.push({ l, id, wrote, reviewed, items: [...wrote, ...reviewed], address: authorAddress(l, id) });
     }
   }
   const titles = new Map(); // every address in use
@@ -280,7 +290,11 @@ export async function loadSite(root) {
     }
     if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(target) || target.startsWith('/')) return external(href, rel);
     const absolute = path.posix.normalize(path.posix.join(path.posix.dirname(source), decodeURI(target)));
-    if (absolute.endsWith('.md')) return to(byName[absolute.replace(/^data\/pages\//, '')]?.address, target);
+    if (absolute.endsWith('.md')) {
+      const name = absolute.replace(/^data\/pages\//, '');
+      const own = source.split('/')[2] === page.l; // a text of this version means exactly the page it names
+      return to((own ? byName[name] : pageFor(page.l, name))?.address, target);
+    }
     if (absolute.startsWith('data/media/') && existsSync(file(absolute))) {
       images.copy(absolute.slice(11));
       page.domain.images.add(absolute.slice(11));
@@ -320,7 +334,8 @@ export async function loadSite(root) {
   }, fields); } catch (error) { problem(`${source}: ${error.message}`); return []; } };
 
   const blockOf = (page, { name, values, content }, source, cited, stack) => {
-    const block = blocks[`${page.l}/${name}`];
+    const own = blocks[`${page.l}/${name}`];
+    const block = own?.status === 'published' ? own : blocks[`${config.languages[page.l].fallback}/${name}`] ?? own;
     const empty = { type: 'block', name, title: name, parts: [], custom: {} };
     if (!block || block.status !== 'published') { problem(`${source}: the block "${name}" does not exist in the language ${page.l} or is not published`); return empty; }
     if (stack.includes(name)) { problem(`${block.source}: the block contains itself`); return empty; }
@@ -427,8 +442,10 @@ export async function loadSite(root) {
 
   // --- Pages and articles ---------------------------------------------------------------------------
 
-  const canonicalOf = (s) => s.canonical ?? urlOf(s.address);
-  const groupOf = (s) => (s.variantGroup ? pages.filter((x) => x.variantGroup === s.variantGroup) : [s]);
+  // What a country version only shows from its default version counts there
+  const canonicalOf = (s) => s.canonical ?? urlOf((s.origin ?? s).address);
+  const groupOf = (s) => (groupKey(s) ? pages.filter((x) => groupKey(x) === groupKey(s)) : [s]);
+  const ownList = ({ l, items }) => !config.languages[l].fallback || items.some((s) => !s.origin);
   const listed = (s) => s.robotsIndex !== 'noindex' && canonicalOf(s) === urlOf(s.address);
   const buildPage = (s, output) => {
     const { l } = s;
@@ -447,6 +464,7 @@ export async function loadSite(root) {
     const variants = groupOf(s).filter(listed);
     if (variants.length > 1 && listed(s)) {
       page.alternates = languages.flatMap((k) => variants.filter((x) => x.l === k).map((x) => ({ lang: k, href: urlOf(x.address) })));
+      for (const x of variants) if (generalCode(x.l, config.languages)) page.alternates.push({ lang: generalCode(x.l, config.languages), href: urlOf(x.address) });
       const main = variants.find((x) => x.l === primary);
       if (main) page.alternates.push({ lang: 'x-default', href: urlOf(main.address) });
     }
@@ -516,13 +534,13 @@ export async function loadSite(root) {
 
   // --- Authors and overviews --------------------------------------------------------------------------
 
-  for (const { l, id, wrote, reviewed, address } of profiles) {
+  for (const { l, id, wrote, reviewed, items, address } of profiles) {
     const a = authors[id];
     const text = a.summary?.[l] ?? '';
     if (!text) problem(`data/authors/${id}.json: "summary" in the language ${l} is missing`);
     const page = frame(address, l, fileOf(address), `data/authors/${id}.json`, {
       kind: 'author', id, title: nameOf(id), crumbs: [], variants: Object.fromEntries(profiles.filter((p) => p.id === id).map((p) => [p.l, p.address])),
-      seoTitle: `${nameOf(id)} – ${config.name}`, description: text, canonical: urlOf(address), robots: 'index, follow', abstract: text,
+      seoTitle: `${nameOf(id)} – ${config.name}`, description: text, canonical: urlOf(ownList({ l, items }) ? address : authorAddress(config.languages[l].fallback, id)), robots: 'index, follow', abstract: text,
     });
     page.custom = customOf('author', a.custom, l, page.where);
     page.social = social('profile', page.title, text, page.canonical);
@@ -555,7 +573,7 @@ export async function loadSite(root) {
     const page = frame(address, l, fileOf(address), `${kind} ${id}`, {
       kind, id, title, variants: Object.fromEntries(overviews.filter((o) => o.kind === kind && o.id === id).map((o) => [o.l, o.address])),
       crumbs: kind === 'category' ? entry.path.slice(0, -1).map((c) => ({ label: categories[c].label[l], address: categoryAddress(l, c) })) : [],
-      seoTitle: `${title} – ${config.name}`, description: description ?? strings(l).overview.replace('{name}', title), canonical: urlOf(address), robots: 'index, follow', abstract: description,
+      seoTitle: `${title} – ${config.name}`, description: description ?? strings(l).overview.replace('{name}', title), canonical: urlOf(ownList({ l, items }) ? address : { category: categoryAddress, tag: tagAddress }[kind](config.languages[l].fallback, id)), robots: 'index, follow', abstract: description,
     });
     page.social = social('website', title, page.description, page.canonical);
     const common = fallback(page);
@@ -613,7 +631,7 @@ export async function loadSite(root) {
   const inside = (d) => (x) => d.languages.includes(x.l);
   const entriesOf = (d) => [
     ...pages.filter((s) => listed(s) && inside(d)(s)).map((s) => [urlOf(s.address), changed(s)]),
-    ...overviews.filter(inside(d)).map((o) => [urlOf(o.address), latest(o.items)]), ...profiles.filter(inside(d)).map((p) => [urlOf(p.address), latest([...p.wrote, ...p.reviewed])]),
+    ...[...overviews, ...profiles].filter((x) => inside(d)(x) && ownList(x)).map((x) => [urlOf(x.address), latest(x.items)]),
   ].sort((a, b) => (a[0] < b[0] ? -1 : 1));
   for (const d of domains) {
     d.files.set('sitemap.xml', `${xml}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entriesOf(d).map(([url, date]) => `  <url>\n    <loc>${esc(url)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ''}\n  </url>\n`).join('')}</urlset>\n`);

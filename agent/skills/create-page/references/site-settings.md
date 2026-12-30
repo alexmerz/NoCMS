@@ -30,14 +30,15 @@ Part of the [data format](data-format.md).
 | `rootPage` | What is at the top level `/`: `primary`, `copy` or `redirect`, see [addresses.md](addresses.md). Default: `primary`, also if the field is missing |
 | `defaultCategory` | Id of the category for articles for which the user names none |
 | `publisher` | Who is responsible for the website, see [authors.md](authors.md) |
-| `languages` | One entry per language. The key is a language tag in lower case, e.g. `en` or `pt-br` |
+| `languages` | One entry per language or country version. The key is a language tag in lower case, e.g. `en`, `de-at` or `pt-br` |
 
 The language key is also the name of the subdirectory.
 Each language has these fields:
 
 | Field | Meaning |
 | --- | --- |
-| `label` | Name of the language in that language, e.g. `Deutsch` |
+| `label` | Name of the language in that language, e.g. `Deutsch` or `Deutsch (Österreich)` |
+| `fallback` | Only for country versions: key of the default version, whose content is shown where this one has none. All other fields besides `label` are optional then, see [country-versions.md](country-versions.md) |
 | `description` | One sentence about the website |
 | `navigation` | List in display order. Each entry has a `label` and one of `page` (relative to `data/pages/<language>/`), `category`, `tag` or `author` (id) |
 | `tagPath` | First part of the address of tags, e.g. `tags` |

@@ -67,6 +67,8 @@ It also states:
 | `delivery` | `none`: nothing to do besides the output. `file`: the backend module puts a file, or a part of one, on the server. `service`: the module enters the rules itself, for example through an API. `user`: the user does it |
 | `pages` | `yes`: the render module also creates forwarding pages for all redirects, so that they work even if the rules do not. `no`: it does not, for example because the server prefers files to rules |
 
+If a language was renamed, there is a rule for each of its addresses, all with the same change at the beginning, such as `de/…` to `de-de/…`. A module may put them together into one rule, if no other rule gets a different result by it.
+
 ## Existing rules
 
 If a website is already online, its server can contain rules worth keeping. These modules can read them, also if another one is used later: [htaccess](htaccess/ROUTING.md) for Apache servers.
