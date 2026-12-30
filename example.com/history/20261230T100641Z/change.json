@@ -1,0 +1,11 @@
+{
+  "time": "2026-12-30T11:06:41+01:00",
+  "kind": "change",
+  "reason": "Version 0.13.0 of the plugin, rule for German texts moved to config/editorial in German",
+  "content": [],
+  "files": {
+    "config/editorial/de/general.md": "added",
+    "config/rules.md": "changed",
+    "data/site.json": "changed"
+  }
+}

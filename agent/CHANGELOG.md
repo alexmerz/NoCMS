@@ -5,6 +5,17 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.13.0
+
+- Rules for texts: `config/editorial/` holds what the user wants for style, wording and structure, by language, kind of text (new field `textType`) and author. The more specific rule wins. The files are written in the language of the texts. NoCMS itself brings only
+  a few basics, collected in `skills/editorial/references/writing.md` from several skills.
+- New skill `editorial`: imports style guides and rules from people and other tools, puts every rule in the right place, and asks when a new rule should apply. It never makes up rules.
+- New skill `review-text` with the agent `text-reviewer`: before a text is published, an independent agent reads it that does not know the conversation and can change nothing. It checks the rules, the language and the quality. The result never prevents publishing.
+- Rules for countries are not possible yet, unless the key of a language contains the country.
+
+**Websites:** nothing changes without `config/editorial/`, except that texts are read by the agent before they are published. If `config/rules.md` contains rules on how texts are written, they still apply. Offer to move them to `config/editorial/<language>/`, in the language of the texts, and ask
+for every rule without a language which ones it is meant for.
+
 ## 0.12.0
 
 - One image for the whole website: `defaultImage` in `data/site.json` names an image, such as a logo, that social networks and chats show for every shared page without an image of its own. This includes overview pages, which had none so far. It is

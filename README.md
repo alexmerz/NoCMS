@@ -8,14 +8,14 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.12.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.13.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
 | NoCMS brings | You add, with the help of Claude |
 | --- | --- |
 | A data format for articles, pages, authors, categories, blocks, images and languages | Your content, and [your own fields](agent/skills/customize/references/customization.md) |
-| Workflows for writing, translating, generating, checking, undoing and uploading | Your own rules, for example for tone or required images |
+| Workflows for writing, translating, generating, checking, undoing and uploading | Your own rules, for example [how your texts sound](docs/texts.md), or required images |
 | Bare HTML templates and a little CSS as a starting point, so that everything can be seen and read | The layout and design. There are no themes to choose from |
 | A few [modules](#modules) each for output, history, hosting and redirects | Modules for other output formats, stores or hosting services |
 
@@ -38,6 +38,8 @@ writes the source, generates the pages, checks the result and records the change
 - **Quality:** for every article, Claude says how it does against Google's advice for helpful content, and what would improve it. This never keeps you from publishing
 - **A mark:** every generated page contains the comment "Made with Text-Centipede NoCMS" in its source. Visitors do not see it
 - **[Several layouts](docs/layouts.md)**, for example for blog articles and products. Claude shows what a page can contain and gives advice, you decide. It never guesses which page gets which layout
+- **[Rules for your texts](docs/texts.md):** style, wording and structure by language, kind of text and author. You import them or say them while you work, Claude puts them in the right place
+- **An independent reader:** before a text is published, an agent that has not written it checks it against your rules
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
 
@@ -97,6 +99,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | [Bring the website online](docs/going-online.md) | How do I upload the website with SFTP, what does Claude ask before, and how do I undo an upload? |
 | [Redirects and removed pages](docs/redirects.md) | What happens to old addresses, and what can my server do? |
 | [Several layouts](docs/layouts.md) | How do products get another layout than blog articles, and who decides which page gets which? |
+| [Rules for your texts](docs/texts.md) | How do I import a style guide, how does an author get their own voice, and who checks the texts? |
 | [Several languages and domains](docs/languages.md) | How do I add a translation, what does "synchronized" mean, and how do I use more than one domain? |
 | [Pages with Astro](docs/astro.md) | When is it worth it, what do I have to install, and how do I switch? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |
@@ -112,6 +115,8 @@ Just describe your task. Claude chooses the right skill, but you can also call i
 | `/nocms:blocks` | Reusable blocks | "Create a block with our note on affiliate links." |
 | `/nocms:render` | Generate the website, change the design | "Make the header smaller." |
 | `/nocms:check-page` | Find errors | "Check the website." |
+| `/nocms:editorial` | Rules for texts | "Import this style guide." |
+| `/nocms:review-text` | Have texts read by an independent agent | "Have someone proofread this article." |
 | `/nocms:recheck` | Keep content current | "Show me this article again in 6 months." |
 | `/nocms:history` | Show, compare and restore earlier states | "What has changed since October?" |
 | `/nocms:customize` | Own fields and rules | "Every article needs a reading time." |
@@ -125,7 +130,7 @@ NoCMS sends no reminders. Claude names articles that are due for a recheck when 
 | --- | --- |
 | `data/` | All content: pages, blocks, authors, categories, tags, images and the settings in `site.json` |
 | `design/` | Templates and CSS, with Astro also components and the program that generates the pages |
-| `config/` | Your own fields and rules, the list of editors, and your own backend and routing modules |
+| `config/` | Your own fields and rules, also those for texts, the list of editors, and your own backend and routing modules |
 | `history/` | Earlier states, if they are kept as files |
 | `reports/` | Check reports |
 | `deploy/` | What a backend module remembers, such as the uploaded files, if you choose no other place |
@@ -186,13 +191,14 @@ Backend and routing modules can live in the website itself, in `config/backend/`
 | Internal links | [internal-links.md](agent/skills/create-page/references/internal-links.md) |
 | Reusable blocks | [block-format.md](agent/skills/blocks/references/block-format.md) |
 | All files with their formats, and JSON Schemas for them | [schemas](agent/schemas/README.md) |
+| Rules for texts | [rulebook.md](agent/skills/editorial/references/rulebook.md) |
 | Own fields and rules | [customization.md](agent/skills/customize/references/customization.md) |
 
 ## This repository
 
 | Directory | Contents |
 | --- | --- |
-| `agent/` | The plugin: `skills/`, `render/`, `store/`, `backend/`, `routing/` and `schemas/` |
+| `agent/` | The plugin: `skills/`, `agents/`, `render/`, `store/`, `backend/`, `routing/` and `schemas/` |
 | `docs/` | The guides for users |
 | `tools/` | Helpers for developing the plugin |
 | `.claude-plugin/` | The marketplace entry for the installation |

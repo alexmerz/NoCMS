@@ -33,7 +33,8 @@ All fields are described in [site-settings.md](../agent/skills/create-page/refer
 
 What the settings do not cover, you can define yourself, in `config/`:
 
-- **Rules** apply to writing, generating and checking: "Always address readers informally." "Every article needs an image."
+- **Rules** apply to content, generating and checking: "Every article needs an image."
+- **Rules for texts** say how your texts sound: "Always address readers informally." See [Rules for your texts](texts.md).
 - **Fields** are additional details: "Every article needs a reading time."
 
 Updates of the plugin never overwrite them. See [customization.md](../agent/skills/customize/references/customization.md).

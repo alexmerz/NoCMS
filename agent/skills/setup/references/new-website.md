@@ -18,6 +18,7 @@
    | How earlier versions of the content are kept | See "Earlier versions" below |
    | What happens to old addresses, and how often Claude should say that something does not work | See "Old addresses" below |
    | An image for the whole website, such as a logo, shown when somebody shares a page (`defaultImage`) | Leave out if there is none yet. It can be added at any time |
+   | Rules for texts, such as a style guide or the form of address | Leave out if there are none. NoCMS brings none of its own. They can be imported at any time with the `editorial` skill |
    | Text for the start page | The sentence about the topic |
 
    Decide the following yourself and only name it: time zone of the system,

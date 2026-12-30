@@ -23,7 +23,7 @@ pages use them. Use the labels in the user's language if there are any. Name lan
    `use`). If it concerns only single language versions, such as a note on a translation, set `perLanguage: true`. Suggest an existing block category, and ask before defining a new one.
 3. **Never invent legal statements.** The user provides or confirms the wording of disclaimers and similar texts,
    in every language. Say that a translation of a legal text needs to be checked for the other country.
-4. Create the block in the language of the request. If the website has several languages, offer the others. Do not
+4. Create the block in the language of the request. Its text follows `${CLAUDE_PLUGIN_ROOT}/skills/editorial/references/writing.md`. If the website has several languages, offer the others. Do not
    translate unasked.
 5. Leave it `unpublished` until the user wants to use it.
 6. Name the existing pages it would fit according to `useWhen`, and ask whether to insert it there. This also applies to

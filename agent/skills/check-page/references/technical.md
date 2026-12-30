@@ -119,6 +119,8 @@ Only if the website has a `config/` directory.
 - [ ] `layouts`: `config/layouts.json`, if present, is valid as described in [layouts.md](../../render/references/layouts.md), and all values in its rules exist. Report a note for layouts
       no page has, and for articles whose layout shows no author or no date
 - [ ] `layout-choice`: With `config/layouts.json`, exactly one layout results for every page, and at most one result of `overviews` for every overview. Otherwise, the user has to decide, never you
+- [ ] `editorial`: In `config/editorial/`, every file is in a place described in [rulebook.md](../../editorial/references/rulebook.md) and not empty, `types.json` is valid, and every `textType` is defined there. Articles without one are a note if there are
+      kinds of text
 - [ ] `own-rules`: Every rule in `rules.md` is followed. Report violations with the rule. If a rule cannot be checked,
       list it under "Not checked"
 - [ ] `own-rules-fixed`: No rule contradicts a fixed rule

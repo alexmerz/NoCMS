@@ -68,6 +68,7 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `leadImage` | optional | optional | File name from `data/media/`, see below |
 | `leadImageShow` | optional | optional | Which metadata of the lead image is visible, see [images.md](images.md) |
 | `blocksDeclined` | optional | optional | List of names of reusable blocks the user does not want on this page |
+| `textType` | optional | optional | Kind of text, such as `news`: an id from `config/editorial/types.json`, see [rulebook.md](../../editorial/references/rulebook.md). Decides which rules for texts apply. Internal, never in the output |
 | `template` | optional | optional | Name of the layout of this single page, such as `product`, whatever the rules in `config/layouts.json` say. Only if the user wants it, see [layouts.md](../../render/references/layouts.md). Without that file, the name of a template in `design/` |
 | `custom` | optional | optional | Values of the fields defined in `config/fields.json` |
 

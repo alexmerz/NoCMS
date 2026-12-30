@@ -1,17 +1,14 @@
 # Content checklist
 
-- [ ] Spelling and grammar in the language of the page
-- [ ] The title says what the page is about and fits the text
-- [ ] The abstract summarizes the article
-- [ ] The description for search engines (`seoDescription`, otherwise `abstract`) has about 50 to 160
-      characters and fits the page
+How texts are written, such as language, style, title and abstract, is checked with the `review-text` skill.
+
 - [ ] Synchronized language variants say the same: no paragraph, figure or link is missing or different.
       Differences between variants that are not synchronized are intended and not reported
 - [ ] The notes in `changes` are understandable for readers and fit the content
 - [ ] Categories, tags and hashtags fit the article
 - [ ] No placeholders such as "TODO", "Lorem ipsum" or capital letters from the templates
 - [ ] Content whose `recheck` is due is named as a note, with the due date and `recheckNote`. Checking it is the job of the `recheck` skill
-- [ ] Time references are still current ("this year", "soon", past events)
+- [ ] When the whole website is checked: time references are still current ("this year", "soon", past events)
 - [ ] Names, addresses, prices and opening hours are the same on all pages and in all languages
 - [ ] Figures, quotes and claims that are not common knowledge have a source in `sources` or in the text, and the source supports them
 - [ ] `alt`, `title` and `description` of images fit the image and do not just repeat each other
