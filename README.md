@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.14.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.14.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 

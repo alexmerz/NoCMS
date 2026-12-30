@@ -5,6 +5,12 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.14.1
+
+- Corrections to the documentation.
+
+**Websites:** nothing to do.
+
 ## 0.14.0
 
 - Country versions of a language, such as `de-de`, `de-at` and `de-ch`, or Spanish for several countries. The user chooses a default version. The others name it in the new field `fallback` of `languages` and show its pages, blocks and texts wherever they have none of
