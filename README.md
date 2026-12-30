@@ -36,7 +36,6 @@ writes the source, generates the pages, checks the result and records the change
 - **Upload to Firebase Hosting** in the Google Cloud, for small websites normally free of charge. New, and not yet tried out with a real project
 - **Checks** of links, metadata, accessibility and content. With Node.js on your computer, a program does the part that needs no judgement in a few seconds. Without it, Claude does everything
 - **Quality:** for every article, Claude says how it does against Google's advice for helpful content, and what would improve it. This never keeps you from publishing
-- **A mark:** every generated page contains the comment "Made with Text-Centipede NoCMS" in its source. Visitors do not see it
 - **[Several layouts](docs/layouts.md)**, for example for blog articles and products. Claude shows what a page can contain and gives advice, you decide. It never guesses which page gets which layout
 - **[Rules for your texts](docs/texts.md):** style, wording and structure by language, kind of text and author. You import them or say them while you work, Claude puts them in the right place
 - **An independent reader:** before a text is published, an agent that has not written it checks it against your rules

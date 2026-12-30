@@ -46,12 +46,11 @@ template of the website already sorts an overview or hides dates in it, offer to
 
 ## 0.10.0
 
-- Every render module marks what it generates with the comment `Made with Text-Centipede NoCMS`: pages, sitemap, feeds and `robots.txt`. Visitors do not see it. The check notes files without it.
 - Several layouts for one website: the user chooses the elements of each layout, and Claude explains what is possible and gives advice. `config/layouts.json` says which pages get which layout, by type, category, tag, author, language or an own field.
   If this is not clear for a page, it is not generated and Claude asks. A standard layout for all others is possible. The check program lists the layout of every page with `--layouts`.
 
-**Websites:** generate the whole website once. With Astro, `design/nocms/` is replaced as usual and adds the comment on its own. With `pure-static-html`, add it to the templates in `design/` first. A render module of your own needs the
-same comment, see "Rules for modules" in its README. Nothing changes without own layouts. If pages already use `template`, this keeps working. Offer the user to describe these templates as layouts in `config/layouts.json`, with elements and criteria the user confirms.
+**Websites:** generate the whole website once. With Astro, `design/nocms/` is replaced as usual. With `pure-static-html`, bring the templates in `design/` in line with its `RENDER.md` first. For a render module of your own,
+compare "Rules for modules" in the README of the render modules. Nothing changes without own layouts. If pages already use `template`, this keeps working. Offer the user to describe these templates as layouts in `config/layouts.json`, with elements and criteria the user confirms.
 
 ## 0.9.0
 
