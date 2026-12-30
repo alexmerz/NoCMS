@@ -114,7 +114,7 @@ In the repository of the plugin, on request of the user, who names the directory
    placeholders, and tell the user about secrets at once.
 3. **Generalize:** compare with the other modules. What several need belongs in [README.md](README.md), a new requirement in this file. Then every module has to state it, and the
    render modules have to follow it. Decide on every wish from the notes, and name the ones you do not take over.
-4. **Copy** `BACKEND.md` and `scripts/` to `agent/backend/<name>/`, without `NOTES.md`, and add the module to the tables in [README.md](README.md) and in the README of the repository. Everything else about it is only in its directory: the skills name at most the default module.
+4. **Copy** `BACKEND.md` and `scripts/` to `agent/backend/<name>/`, without `NOTES.md`, and add the module to the tables in [README.md](README.md) and in the README of the repository, there also with its state. Everything else about it is only in its directory: the skills name at most the default module.
 5. **Test** with a copy of the website, without `config/backend/<name>/`, and with a harmless target. Say what you could not test.
 6. **Schemas:** if the module has settings or keeps files of its own, add `schemas/settings.schema.json` and one for each file, see [schemas](../schemas/README.md), and the table of its settings to `tools/test-schemas.mjs`.
 7. **Changelog:** name the module, renamed settings, and under "Websites" that the local copy can be removed.

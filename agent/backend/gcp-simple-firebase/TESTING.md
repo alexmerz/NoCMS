@@ -54,6 +54,6 @@ There, follow "Into the plugin" in [DEVELOP.md](../DEVELOP.md), for both modules
 
 - [ ] Take over the corrections by comparing both versions, because the plugin may have changed in the meantime
 - [ ] Correct what turned out to be wrong in both modules, `GONE.md`, `docs/going-online.md`, `docs/redirects.md` and the tables in the READMEs. If the status 410 is not passed on, remove `GONE.md`, `gone` in the script and what the documents say about it
-- [ ] Remove "Not proven yet" from both modules, and the same note from `README.md` and `docs/going-online.md`, only for what has worked. Name what was not tried
+- [ ] Remove "Not proven yet" from both modules, and the same note from `docs/going-online.md`, only for what has worked, and bring the table "State of the features" in `README.md` up to date. Name what was not tried
 - [ ] Delete this file, or leave only the open tests, and remove the links to it
 - [ ] A new version with a section in the changelog. "Websites" says whether existing websites have to upload again, and that the local copies can be removed
