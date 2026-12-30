@@ -9,7 +9,7 @@ change it at any time.
 | `sftp` | Your hosting offers SFTP and Claude should upload the website |
 | `gcp-simple-firebase` | You have no hosting, or want one without a server to look after, and are fine with Google |
 
-"Publish the article" does not put anything online. It only makes the article part of the generated website. An upload needs a request of its own, and Claude asks if you have not said it.
+"Publish the article" does not put anything online. It only makes the article part of the generated website. An upload needs a request of its own, and Claude asks if you have not said it. An article can also go online at a set time, see [Publish later](publish-later.md).
 
 ## Copy the files yourself
 

@@ -33,6 +33,10 @@ Pages existing in only one language are not an error.
 - [ ] `time-zone`: `timeZone` is a valid IANA name, `showTime` is `true` or `false`
 - [ ] `time-order`: Compared as points in time, `firstPublished` is not after `lastModified`, `displayPublished` not after
       any date in `changes`, and none of them is in the future
+- [ ] `publish-at`: `publishAt` is only in unpublished pages and articles
+- [ ] `planned`: Every file in `data/planned/` belongs to a published page with the same path. It is `unpublished` and has `publishAt` and `basedOn`, which is the `lastModified` of the public version. Id, type, slug, primary category, language group and publication dates are the same.
+      With synchronized language versions, all have one with the same `publishAt`. As if it were already public, it fulfils the other items of this list
+- [ ] `publish-due`: Content whose `publishAt` has passed is a note. Publishing it is the job of the `publish-later` skill
 - [ ] `changes`: Entries in `changes` have `date`, a `type` of `update` or `correction` and `note`, newest first. The newest
       `version` in them is the `version` of the page
 - [ ] `sources`: Every entry in `sources` has a `title` and a `url` or `publisher`, only known fields and no duplicates. `accessed` is not in the future

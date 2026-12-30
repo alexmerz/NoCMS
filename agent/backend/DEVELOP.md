@@ -65,9 +65,22 @@ Every module states these values:
 | `images` | Who creates the smaller versions of images, see below |
 | `serverFiles` | Whether a part of a file that is not in the output, such as a configuration of the server, can be changed on the server. `yes`: the module does it. `user`: the user does it. `no`: not possible, also if the value is missing |
 | `domains` | Whether several domains can have different files, see [domains.md](../skills/create-page/references/domains.md). `yes`, `user` (the user does it) or `no`, also if the value is missing |
+| `schedule` | Whether a prepared state can go online at a set time without the computer of the user, see below. `yes`, `user` (the user sets up a part of it) or `no`, also if the value is missing |
 
 Redirects and statuses such as 410 are not the job of a backend module, but of the [routing modules](../routing/README.md), because the same server can offer several ways for them. Up to 0.3.1, backend
 modules stated `redirects`. In a module of a website, the value `server` applies as long as `routing` is missing in `data/site.json`.
+
+### Planned publications
+
+With `schedule` `yes` or `user`, the module has a section "Schedule". It describes what has to be achieved, for the steps of the [publish-later](../skills/publish-later/SKILL.md) skill:
+
+- how the prepared state gets to the server without being public, and how it is found there again. The server is what counts, not a note on the computer
+- what switches it at the time, exactly once, without a password or key in the website, and in which time zone
+- that it does nothing if the live website has changed since it was prepared, or how else this is prevented
+- how to verify it, take it back, and clean up afterwards
+- what it costs, and what happens if it fails
+
+If the server cannot do this reliably, state `no`. Then Claude publishes at that time.
 
 ### Images
 
@@ -101,7 +114,7 @@ In the repository of the plugin, on request of the user, who names the directory
    placeholders, and tell the user about secrets at once.
 3. **Generalize:** compare with the other modules. What several need belongs in [README.md](README.md), a new requirement in this file. Then every module has to state it, and the
    render modules have to follow it. Decide on every wish from the notes, and name the ones you do not take over.
-4. **Copy** `BACKEND.md` and `scripts/` to `agent/backend/<name>/`, without `NOTES.md`, and add the module to the tables in [README.md](README.md) and in the README of the repository. Everything else about it is only in its directory: the skills name at most the default module.
+4. **Copy** `BACKEND.md` and `scripts/` to `agent/backend/<name>/`, without `NOTES.md`, and add the module to the tables in [README.md](README.md) and in the README of the repository, there also with its state. Everything else about it is only in its directory: the skills name at most the default module.
 5. **Test** with a copy of the website, without `config/backend/<name>/`, and with a harmless target. Say what you could not test.
 6. **Schemas:** if the module has settings or keeps files of its own, add `schemas/settings.schema.json` and one for each file, see [schemas](../schemas/README.md), and the table of its settings to `tools/test-schemas.mjs`.
 7. **Changelog:** name the module, renamed settings, and under "Websites" that the local copy can be removed.

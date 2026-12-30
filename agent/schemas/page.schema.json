@@ -59,6 +59,12 @@
     "displayPublished": {
       "$ref": "common.schema.json#/$defs/time"
     },
+    "publishAt": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
+    "basedOn": {
+      "$ref": "common.schema.json#/$defs/time"
+    },
     "leadImage": {
       "$ref": "common.schema.json#/$defs/mediaFile"
     },
@@ -168,6 +174,9 @@
   ],
   "additionalProperties": false,
   "dependentRequired": {
+    "basedOn": [
+      "publishAt"
+    ],
     "reviewedBy": [
       "reviewedAt"
     ],
@@ -236,7 +245,11 @@
         "required": [
           "firstPublished",
           "displayPublished"
-        ]
+        ],
+        "properties": {
+          "publishAt": false,
+          "basedOn": false
+        }
       }
     }
   ]

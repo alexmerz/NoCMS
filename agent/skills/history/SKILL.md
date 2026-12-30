@@ -34,7 +34,7 @@ Restoring never goes back in the history. The old state becomes a new change, so
    | --- | --- |
    | `id`, `variantGroup`, `synchronized` | Identity and connections |
    | `slug`, `primaryCategory`, file name | The address stays the same |
-   | `status`, `firstPublished`, `displayPublished` | Restoring is not publishing |
+   | `status`, `publishAt`, `firstPublished`, `displayPublished` | Restoring is not publishing |
    | `recheck`, `recheckFrom`, `recheckNote` | The date for the next check does not depend on the restored text. Say if it should be earlier |
    | `changes`, `changeInfo`, `version` | What the public was told does not change afterwards |
 

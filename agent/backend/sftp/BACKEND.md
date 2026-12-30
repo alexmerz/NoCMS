@@ -17,6 +17,7 @@ This module describes what has to be achieved. It does not require a particular 
 | `images` | `output` |
 | `serverFiles` | `yes` |
 | `domains` | `yes`, if the hosting can give every domain a directory of its own |
+| `schedule` | `user`, if the hosting can run a command of the user at a set time, such as a cron job. Otherwise `no` |
 
 What the hosting must offer:
 
@@ -175,6 +176,22 @@ the meaning, but the rules above apply in full:
 - It belongs to the same plan as the other files, and is uploaded after the new pages and before anything is deleted.
 - The file is not in the list of files of this website, even if the module created it, because the user may have added something. Therefore it is never suggested for deletion.
 - If the part is to be removed, remove it with its marks and leave the rest, even if nothing is left.
+
+## Schedule
+
+Only for planned publications, see the [publish-later](../../skills/publish-later/SKILL.md) skill, and **not tried out yet** with a real hosting: say so, and suggest a harmless page for the first time.
+
+**A task for Claude** uses the steps under "Deploy". The consent in advance counts as consent to overwriting for exactly the pages that change because of the publication, never for a file that is not from this website or was changed on the server, and never for deleting. The key has to be usable
+without a passphrase being typed at that time.
+
+**A job at the hosting** needs the user, because this module runs no commands on the server. Find out what the hosting offers, in which time zone, and what a job can run there. What has to be achieved:
+
+- The new and changed files wait in a directory of their own, `nocms-scheduled/<time>/`, on the server but **not** reachable from the web. If there is no such place, this way is not possible. Nothing in `path` changes before the time.
+- The job does the same as an upload: it checks that every file to be replaced still has the content it had when the state was prepared, and otherwise changes nothing. It keeps a copy of each, puts the files in place by renaming, pages last, and deletes nothing in `path`.
+- It works once: when it is done or has stopped, a second run does nothing, also not a year later. It leaves a short record of what it did next to the files.
+- It contains no access data. Show the user the complete job in plain words before they enter it, and test it before with a directory that is not public.
+
+Afterwards, or to take it back: remove the job (the user does this), check the live files as under "Verify", and bring `sftp.json` up to date with what is really on the server. Ask before deleting the waiting directory.
 
 ## Verify
 

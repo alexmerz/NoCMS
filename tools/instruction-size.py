@@ -45,6 +45,7 @@ TASKS = {
     'Upload to Firebase': [skill('deploy'), 'backend/README.md', 'backend/gcp-simple-firebase/BACKEND.md', 'routing/README.md', 'routing/firebase/ROUTING.md', *CHECK],
     'The independent agent, for each text': REVIEW,
     'Import rules for texts': [skill('editorial'), 'skills/editorial/references/rulebook.md', 'skills/editorial/references/import.md', W, skill('create-page'), *STORE],
+    'Plan a publication, SFTP': [skill('publish-later'), skill('deploy'), 'backend/README.md', 'backend/sftp/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md', skill('create-page'), CP + 'data-format.md', *STORE, *CHECK],
     'Set a date for a recheck': [skill('recheck'), CP + 'recheck.md', skill('create-page'), *STORE],
 }
 

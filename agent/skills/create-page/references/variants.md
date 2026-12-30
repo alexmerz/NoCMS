@@ -28,7 +28,7 @@ other variants right away, without asking, as part of the same task:
 | Property | In the other variants |
 | --- | --- |
 | Text, `title`, `abstract`, `seoTitle`, `seoDescription`, `searchIntent`, `recheckNote`, `hashtags`, custom fields with free text | Translate the change |
-| `type`, `textType`, `authors`, `sources`, `recheck`, `recheckFrom`, `status`, `version`, `displayPublished`, `changeInfo`, `robotsIndex`, `robotsFollow`, `primaryCategory`, `categories`, `tags`, `leadImage`, `leadImageShow`, images in the text with their `{show=…}`, `{rel=…}` of links, references to blocks, `blocksDeclined`, other custom fields | Same value |
+| `type`, `textType`, `authors`, `sources`, `recheck`, `recheckFrom`, `status`, `publishAt`, `version`, `displayPublished`, `changeInfo`, `robotsIndex`, `robotsFollow`, `primaryCategory`, `categories`, `tags`, `leadImage`, `leadImageShow`, images in the text with their `{show=…}`, `{rel=…}` of links, references to blocks, `blocksDeclined`, other custom fields | Same value |
 | `changes` | Same entries with the same `date`, `type` and `version`, `note` translated |
 | `lastModified` | Same value, set for all variants at once |
 | `reviewedBy`, `reviewedAt` | Only if the user says that this variant was reviewed too, see [authors.md](authors.md). Otherwise unchanged, and mention it in the report |

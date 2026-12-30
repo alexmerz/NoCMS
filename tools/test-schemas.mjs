@@ -173,7 +173,9 @@ for (const [file, header, name, pointer, column, extra = [], n = 0] of TABLES) {
     const lacks = errorsOf(drop(start, k), 'schemas/page.schema.json').some((e) => e.includes(`"${k}" is missing`));
     if (['required', 'if published'].includes(word) !== lacks) bad(`page.schema.json: "${k}" of ${type}: the description says "${word}"`);
     if (word === 'if published' && errorsOf({ ...drop(start, k), status: 'unpublished' }, 'schemas/page.schema.json').length) bad(`page.schema.json: "${k}" must not be required for unpublished content`);
-    const refused = errorsOf({ ...start, [k]: full[k] ?? 'x' }, 'schemas/page.schema.json').some((e) => e === `/${k}: not allowed here`);
+    const refusedWith = (status) => errorsOf({ ...start, status, [k]: full[k] ?? 'x' }, 'schemas/page.schema.json').some((e) => e === `/${k}: not allowed here`);
+    const refused = refusedWith(word === 'while unpublished' ? 'unpublished' : 'published');
+    if (word === 'while unpublished' && !refusedWith('published')) bad(`page.schema.json: "${k}" must not be allowed for published content`);
     if ((word === '–') !== refused) bad(`page.schema.json: "${k}" of ${type} ${refused ? 'is refused' : 'is allowed'}, the description says "${word}"`);
     done('rules for pages');
   }
@@ -189,7 +191,7 @@ function website(root) {
   for (const f of listFiles(path.join(root, 'data')).map((x) => `data/${x}`)) {
     if (/^data\/authors\/.*\.json$/.test(f)) fit(json(f), 'schemas/author.schema.json', label(f));
     if (/^data\/media\/.*\.json$/.test(f)) fit(json(f), 'schemas/media.schema.json', label(f));
-    if (/^data\/pages\/.*\.md$/.test(f)) fit(readDocument(path.join(root, f)).meta, 'schemas/page.schema.json', label(f));
+    if (/^data\/(pages|planned)\/.*\.md$/.test(f)) fit(readDocument(path.join(root, f)).meta, 'schemas/page.schema.json', label(f));
     if (/^data\/blocks\/.*\.md$/.test(f)) fit(readDocument(path.join(root, f)).meta, 'schemas/block.schema.json', label(f));
   }
   const config = json('data/site.json');
@@ -235,7 +237,7 @@ const BLOCK = 'data/blocks/en/project-box.md';
 const TIME = '2026-12-24T15:26:00+01:00';
 const MISTAKES = {
   page: [[ART, { type: 'news' }], [ART, { status: 'draft' }], [ART, { id: 'first' }], [ART, { version: 1 }], [ART, { lastModified: '2026-12-24' }], [ART, { slug: 'Not A Slug' }], [ART, { firstPublished: undefined }], [ART, { colour: 'red' }], [ART, { title: null }],
-    [ART, { reviewedBy: ['jane-doe'], reviewedAt: undefined }], [ART, { synchronized: undefined }], [ART, { recheck: 'soon' }], [ART, { recheck: 'P' }], [ART, { recheck: undefined, recheckFrom: TIME }], [ART, { robotsIndex: 'no' }], [ART, { hashtags: ['#web'] }], [ART, { tags: 'html' }], [ART, { notShownIn: 'de-ch' }], [ART, { notShownIn: [] }],
+    [ART, { reviewedBy: ['jane-doe'], reviewedAt: undefined }], [ART, { synchronized: undefined }], [ART, { recheck: 'soon' }], [ART, { recheck: 'P' }], [ART, { recheck: undefined, recheckFrom: TIME }], [ART, { robotsIndex: 'no' }], [ART, { hashtags: ['#web'] }], [ART, { tags: 'html' }], [ART, { notShownIn: 'de-ch' }], [ART, { notShownIn: [] }], [ART, { publishAt: TIME }], [ART, { basedOn: TIME }], [ART, { status: 'unpublished', basedOn: TIME }], [ART, { status: 'unpublished', publishAt: 'monday' }],
     [ART, { sources: [{ title: 'x' }] }], [ART, { sources: [{ title: 'x', url: 'https://example.com', page: 3 }] }], [ART, { changes: [{ date: TIME, type: 'fix', note: 'x' }] }], [ART, { leadImageShow: ['all', 'credit'] }], [ART, { canonical: '/en/' }],
     [ABOUT, { primaryCategory: 'web' }], [ABOUT, { seoDescription: undefined }], [ABOUT, { type: 'block' }]],
   block: [[BLOCK, { slug: 'x' }], [BLOCK, { mode: 'fields', fields: undefined }], [BLOCK, { mode: 'text' }], [BLOCK, { useWhen: undefined }], [BLOCK, { changeInfo: 'list' }], [BLOCK, { show: ['credit'] }], [BLOCK, { fields: [{ name: 'Price', label: 'x', type: 'text' }] }]],

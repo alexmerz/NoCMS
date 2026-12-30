@@ -16,6 +16,7 @@ This module describes what has to be achieved. Which program is used is decided 
 | `images` | `output` |
 | `serverFiles` | `no` |
 | `domains` | `yes` |
+| `schedule` | `yes` with the plan `blaze`. Otherwise `no` |
 
 `baseUrl` must not contain a path. Redirects belong to the configuration that is uploaded with the files, so use the routing module [firebase](../../routing/firebase/ROUTING.md) with it.
 
@@ -111,6 +112,26 @@ Every further domain needs a site of its own in the same project, because a site
 
 This applies to `website` and to `redirect`, see [domains.md](../../skills/create-page/references/domains.md). The site of a domain with `redirect` contains only rules and a small page that nobody sees. The redirect the console offers when connecting a
 domain is not enough for this, unless the domain leads to the start page and nothing else.
+
+## Schedule
+
+Only for planned publications, see the [publish-later](../../skills/publish-later/SKILL.md) skill. Hosting itself has no function for it, but uploading and releasing are separate steps in the [REST API](https://firebase.google.com/docs/hosting/api-deploy). **Not proven yet**, like the
+whole module: say so, and try it out with a second site first.
+
+**A task for Claude** uses the steps under "Deploy" and works with both plans. The login has to be still valid at that time.
+
+**A job in the Google Cloud** releases a version that is already there. What has to be achieved:
+
+- The prepared state is uploaded as a version and finalized, but not released. Mark it with a label, such as `nocms-publish-at`, so that it is found again. The documentation does not say how long it is kept, so do not prepare weeks ahead, and check again shortly before.
+- A service of the Google Cloud calls "create a release" for this version at the time, with a service account that may only do this. No key file: the service gets its own short-lived token. The user agrees to every service that is activated, to the account and its rights, and to the costs,
+  looked up at this moment.
+- **It must happen only once.** Cloud Scheduler has no year in its times: a job that is left there releases the old version again a year later and takes back everything since. Prefer a service for single tasks, such as Cloud Tasks, if the time is within its limit. With a repeating one,
+  remove the job right after the release, and tell the user at the time of planning that this is necessary. If nobody can make sure of it, use the task for Claude.
+- The release replaces the complete website, whatever has happened in the meantime. So a waiting job has to be taken back before every other upload.
+
+With several domains, every site that changes needs a version and a call of its own, so they do not switch at exactly the same moment.
+
+Afterwards, or to take it back: remove the job and make sure that it is gone. After the release, record the upload as under "Deploy" once the sources are up to date.
 
 ## Verify
 

@@ -2,7 +2,7 @@
 
 1. Every id in the checklists is implemented, and the other way round.
 2. example.com has no errors.
-   So has a copy of it with German at a domain of its own, and one with German for three countries.
+   So has a copy of it with German at a domain of its own, one with German for three countries, and one with planned changes.
 3. For every id, mistakes are built into a copy of example.com, and the program has to find each of them.
 """
 import html, json, os, posixpath, re, shutil, struct, subprocess, sys, tempfile, zlib
@@ -67,6 +67,20 @@ def copy(a, b):
 def meta(file, line): return sub(file, '\nstatus: ', f'\n{line}\nstatus: ')  # adds a line to the metadata
 def body(file, text): return lambda site: (site / file).open('a', encoding='utf8', newline='\n').write('\n' + text + '\n')
 def many(*fs): return lambda site: [f(site) for f in fs]
+PLAN = '2027-01-04T09:00:00+01:00'
+
+
+def plan(*files, change=None, when=PLAN):  # a planned change for each of these public pages
+    def f(site):
+        for file in files:
+            text = (site / file).read_text('utf8')
+            based = re.search(r'\nlastModified: (.*)', text)[1]
+            text = text.replace('\nstatus: published', f'\nstatus: unpublished\npublishAt: {when}\nbasedOn: {based}', 1)
+            for old, new in (change or {}).items():
+                assert old in text, f'"{old}" is not in {file}'
+                text = text.replace(old, new, 1)
+            write(file.replace('data/pages/', 'data/planned/'), text)(site)
+    return f
 def rules(*r): return write('data/redirects.json', list(r))
 def png(file, width, height):
     chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
@@ -131,6 +145,11 @@ CASES = [
     ('changes', sub(EN, 'type: update', 'type: news')), ('changes', sub(EN, '    version: "1.1"', '    version: "1.2"')), ('changes', sub(EN, 'changes:\n', 'changes:\n  - date: 2026-12-25T09:00:00+01:00\n    type: update\n    note: "x"\n')),
     ('sources', sub(EN, '  - title: "CommonMark Spec"\n    url', '  - url')), ('sources', sub(EN, 'accessed: 2026', 'accessed: 2090')), ('sources', sub(EN, '    year: 2024', '    pages: 2024')), ('sources', sub(EN, 'recheck: P6M', '  - title: "Again"\n    url: "https://spec.commonmark.org/0.31.2/"\nrecheck: P6M')),
     ('editors', key('config/editors.json', 'jane/author', 'john')), ('editors', key('config/editors.json', 'jane/email', 'x')), ('editors', many(key('config/editors.json', 'jane/responsibility', 'Everything about recipes'), sub(ABO, '</main>', '<p>Everything about recipes</p></main>'))),
+    ('publish-at', meta(EN, 'publishAt: 2027-01-04T09:00:00+01:00')), ('publish-due', sub(ABOUT, '\nstatus: published', '\npublishAt: 2026-12-26T09:00:00+01:00\nstatus: unpublished')), ('times', sub(ABOUT, '\nstatus: published', '\npublishAt: monday\nstatus: unpublished')),
+    ('planned', plan(EN)), ('planned', plan(EN, DE, change={'\nbasedOn: 2026-12-25': '\nbasedOn: 2026-12-24'})), ('planned', plan(WHY, change={'\nslug: ': '\nslug: x-'})), ('planned', plan(WHY, change={'\nstatus: unpublished': '\nstatus: published'})),
+    ('planned', many(plan(WHY), remove(WHY))), ('planned', plan(WHY, change={f'\npublishAt: {PLAN}': ''})), ('planned', meta(WHY, 'basedOn: 2026-12-24T15:26:00+01:00')), ('publish-due', plan(WHY, when='2026-12-26T09:00:00+01:00')), ('links', many(plan(WHY), lambda site: body(WHY.replace('pages', 'planned', 1), '[x](gibt-es-nicht.md)')(site))),
+    ('variant-values', many(plan(EN, DE), sub(EN.replace('pages', 'planned', 1), '\nversion: "1.1"', '\nversion: "1.2"'))), ('fields', plan(WHY, change={'\nstatus: ': '\ncolour: red\nstatus: '})),
+    ('variant-values', many(*[sub(f, '\nstatus: published', f'\npublishAt: 2027-01-0{n}T09:00:00+01:00\nstatus: unpublished') for f, n in ((EN, 4), (DE, 5))])),
     ('recheck', sub(EN, 'recheck: P6M', 'recheck: soon')), ('recheck', sub(EN, 'recheckFrom: 2026-12-25T15:04:03+01:00\n', '')), ('recheck', sub(EN, 'recheck: P6M\n', '')), ('change-info', key(SITE, 'changeInfo', 'all')), ('change-info', sub(EN, 'changeInfo: list', 'changeInfo: all')),
     ('external-links-setting', key(SITE, 'externalLinksNewTab', 'yes')), ('author-pages-setting', key(SITE, 'authorPages', 'no')), ('lead-image', many(png('data/media/pages.png', 1000, 500), key('data/media/pages.png.json', 'width', 1000), key('data/media/pages.png.json', 'height', 500))), ('lead-image', sub(EN, 'leadImage: pages.png', 'leadImage: workflow.svg')),
     ('links', key(SITE, 'defaultImage', 'missing.png')), ('lead-image', key(SITE, 'defaultImage', 'logo.svg')), ('image-metadata', many(key(SITE, 'defaultImage', 'pages.png'), key('data/media/pages.png.json', 'alt/de'), sub(DE, 'leadImage: pages.png\n', ''))), ('output-og-image', key(SITE, 'defaultImage', 'pages.png')),
@@ -263,6 +282,18 @@ LAYOUT_CASES = [
     ('layout-choice', key(LAY, 'overviews', [WEB, {**WEB, 'when': {'language': 'en'}, 'order': 'date'}])),
     ('output-layout', overview(elements=['title', 'abstract'])), ('output-layout', overview(elements=['title', 'published'])), ('output-layout', overview(order=['20261224-6'])), ('output-layout', sub(W + 'de/web/index.html', '<time', '<span')),
 ]
+PWHY, PEN = (f.replace('pages', 'planned', 1) for f in (WHY, EN))
+def planned(site):  # correct plans, which must not lead to any finding: a new text, a new entry in "changes", an unpublished article
+    plan(WHY)(site); body(PWHY, 'Ein neuer Absatz.')(site)
+    plan(EN, DE, change={'\nchanges:': f'\nchanges:\n  - date: {PLAN}\n    type: update\n    version: "1.2"\n    note: "Neu."', '\nversion: "1.1"': '\nversion: "1.2"'})(site)
+    text = re.sub(r'\n(firstPublished|displayPublished): .*', '', (site / WHY).read_text('utf8'))
+    for old, new in (('id', '20261230-91'), ('title', '"Was noch kommt"'), ('slug', 'geplant'), ('status', f'unpublished\npublishAt: {PLAN}')): text = re.sub(rf'\n{old}: .*', f'\n{old}: {new}', text)
+    write('data/pages/de/artikel/geplant.md', text)(site)
+PLANNED_CASES = [
+    ('planned', sub(WHY, '\nlastModified: 2026-12-2', '\nlastModified: 2026-12-1')), ('planned', remove(PEN)), ('planned', sub(WHY, '\nstatus: published', '\nstatus: unpublished')),
+    ('block-references', body(PWHY, '{{block:nothing}}')), ('changes', sub(PEN, '    type: update', '    type: fix')), ('time-order', sub(PEN, f'date: {PLAN}', 'date: 2027-02-01T09:00:00+01:00')),
+    ('references', sub('data/pages/de/artikel/geplant.md', 'authors: [', 'authors: [nobody, ')),
+]
 ASTRO_CASES = [('astro-core', body('design/nocms/site.mjs', '// x')), ('astro-pages', write('design/src/pages/x.astro', 'x')), ('astro-settings', key('design/nocms.json', 'forwardingPages', False)), ('astro-settings', key('design/nocms.json', 'errorPage', '404.html')), ('astro-settings', key('design/nocms.json', 'images', {'mode': 'url'}))]
 WITHOUT = {'online-sources', 'online-links', 'online-profiles', 'own-modules', 'own-rules', 'own-rules-fixed'}
 
@@ -278,7 +309,7 @@ def main():
     code = '\n'.join(f.read_text('utf8') for f in SCRIPTS.rglob('*.mjs'))
     used = {i for i in listed if f"'{i}'" in code}
     direct = set(re.findall(r"\b(?:report|note|left|own|link|differs)\(\s*'([a-z-]+)'", code)) | set(re.findall(r"'((?:output|store|astro|online)-[a-z-]+)'", code))
-    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + COUNTRY_CASES + ASTRO_CASES})):
+    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + COUNTRY_CASES + PLANNED_CASES + ASTRO_CASES})):
         if ids: ok = False; print(f'{text}: {", ".join(sorted(ids))}')
     for name in ('layouts.mjs', 'regions.mjs'):
         if (SCRIPTS / 'lib' / name).read_bytes() != (AGENT / 'render/astro/assets/design/nocms' / name).read_bytes(): ok = False; print(f'The two copies of {name} differ')
@@ -292,7 +323,10 @@ def main():
         many_countries = Path(tmp) / 'countries'
         shutil.copytree(ROOT / 'example.com', many_countries)
         countries(many_countries)
-        cases = [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + [(laid, *c) for c in LAYOUT_CASES] + [(many_countries, *c) for c in COUNTRY_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
+        ahead = Path(tmp) / 'planned'
+        shutil.copytree(ROOT / 'example.com', ahead)
+        planned(ahead)
+        cases = [(ahead, *c) for c in PLANNED_CASES] + [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + [(laid, *c) for c in LAYOUT_CASES] + [(many_countries, *c) for c in COUNTRY_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
         if args: cases = [c for c in cases if c[1] in args]
         for base in {c[0] for c in cases}:
             r = run(base)
