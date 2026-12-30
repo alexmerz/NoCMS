@@ -31,7 +31,7 @@ writes the source, generates the pages, checks the result and records the change
 - **Images** in several sizes, created automatically
 - **History:** every change can be traced and undone. You decide which changes visitors see
 - **Rechecks:** a date or a period after which an article should be looked at again
-- **[Planned publications](docs/publish-later.md):** an article goes online at a time you set, by your hosting if it can do that, otherwise by Claude. New, and not yet tried out with a real hosting
+- **[Planned publications](docs/publish-later.md):** an article, or a change to it, goes online at a time you set, by your hosting if it can do that, otherwise by Claude. New, and not yet tried out with a real hosting
 - **Redirects and removed pages:** when an address changes or disappears, Claude remembers what visitors should get instead, and says what your server can do with it
 - **Upload over SFTP**, with a plan beforehand, separate consent for overwriting and deleting, and a backup of everything that is replaced
 - **Upload to Firebase Hosting** in the Google Cloud, for small websites normally free of charge. New, and not yet tried out with a real project
@@ -119,7 +119,7 @@ Just describe your task. Claude chooses the right skill, but you can also call i
 | `/nocms:editorial` | Rules for texts | "Import this style guide." |
 | `/nocms:review-text` | Have texts read by an independent agent | "Have someone proofread this article." |
 | `/nocms:recheck` | Keep content current | "Show me this article again in 6 months." |
-| `/nocms:publish-later` | Publish at a set time | "Publish this article on Monday at 9." |
+| `/nocms:publish-later` | Publish or change something at a set time | "Publish this article on Monday at 9." |
 | `/nocms:history` | Show, compare and restore earlier states | "What has changed since October?" |
 | `/nocms:customize` | Own fields and rules | "Every article needs a reading time." |
 | `/nocms:deploy` | Put the website online and check it there | "Bring the website online." |

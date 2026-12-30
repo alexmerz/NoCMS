@@ -2,6 +2,8 @@
 
 Say: "Publish this article on Monday at 9." The article stays unpublished until then. Claude checks it today, tells you which way fits your hosting, and asks once for your consent.
 
+The same works for an article that is already public: "Show the new prices from January 1." Visitors see the present version until then.
+
 > This is new and has not been tried out with a real hosting yet. Look at the website after the first planned publication.
 
 ## Who puts it online at that time
@@ -33,6 +35,13 @@ So bring other changes online before, and do not be surprised if you are asked a
 - "Move it to Wednesday at 8."
 - "Do not publish it after all."
 
-Do this through Claude, not in the file: the time in the article does nothing by itself, and a task or job may be waiting elsewhere.
+Do this through Claude, not in the file: the time in the file does nothing by itself, and a task or job may be waiting elsewhere.
 
-Changes to an article that is already public cannot be planned.
+## Change a public article later
+
+The new version is kept separately, in `data/planned/`. Until its time, the public article stays as it is and can still be corrected. Claude then asks whether the correction should also be in the new version. If the two no longer fit together, nothing goes online on its own.
+
+- Language versions that are kept in sync change together.
+- You decide whether readers see a note about the change. The date of publication stays.
+- There can be one planned change for each article. Its address stays the same: a new one needs a redirect and removes the old page, so do that at the time itself.
+- Only articles and pages can be planned, not blocks, the navigation or the design, because these change many pages at once.

@@ -82,7 +82,7 @@ check it. A key once chosen is hard to change, because it is part of every addre
 **Rename a language:** the user has to agree after hearing that every address of the language changes, that the old ones have to redirect for a long time, that search engines need weeks to follow, and what the routing module can do.
 
 1. List the published addresses of the language with `node "${CLAUDE_PLUGIN_ROOT}/skills/check-page/scripts/check.mjs" <directory of the website> --addresses`, or put the list together without the program.
-2. Rename the directories in `data/pages/` and `data/blocks/`, and the key everywhere it is used: `languages`, `defaultLanguage` and `domains` in `data/site.json`, texts per language in `data/` and `config/`, `language` in `config/layouts.json`, links between
+2. Rename the directories in `data/pages/`, `data/planned/` and `data/blocks/`, and the key everywhere it is used: `languages`, `defaultLanguage` and `domains` in `data/site.json`, texts per language in `data/` and `config/`, `language` in `config/layouts.json`, links between
    languages in the texts. Rules in `config/editorial/<language>/` stay where they are if they apply to all countries.
 3. In `data/redirects.json`, bring `to` of the present rules up to date, and add a rule from every listed address to the new one, including the start page. If the website was never online, leave these rules out.
 4. Generate the whole website, check it, and compare the list with that from step 1: every old address needs a rule.

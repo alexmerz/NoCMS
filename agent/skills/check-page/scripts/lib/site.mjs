@@ -5,7 +5,8 @@ import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layou
 import { borrow, fillTexts, groupKey, inherit, regionProblems } from './regions.mjs';
 import { listFiles, markdown, names, readDocument, readText, tableAfter } from './read.mjs';
 
-export function loadSite(root, plugin, report) {
+// ahead: as if everything planned with "publishAt" were already public
+export function loadSite(root, plugin, report, ahead = false) {
   const file = (...p) => path.join(root, ...p);
   const broken = [];
   const json = (name, fallback) => {
@@ -56,6 +57,17 @@ export function loadSite(root, plugin, report) {
     } catch (error) { broken.push(`${where}: ${error.message}`); return []; }
   });
   site.pages = documents('data/pages');
+  site.planned = documents('data/planned');
+  site.ahead = [];
+  if (ahead) site.pages = site.pages.map((p) => {
+    const next = site.planned.find((x) => x.name === p.name) ?? p;
+    const { publishAt, basedOn, ...rest } = next.meta;
+    if (Number.isNaN(Date.parse(publishAt)) || (next === p ? p.live : !p.live)) return p;
+    site.ahead.push({ where: p.where, from: next.where, time: Date.parse(publishAt) });
+    const meta = { ...rest, status: 'published', lastModified: publishAt, firstPublished: rest.firstPublished ?? publishAt, displayPublished: rest.displayPublished ?? publishAt };
+    if (/^P/.test(meta.recheck ?? '')) meta.recheckFrom ??= meta.firstPublished;
+    return { ...p, ...Object.fromEntries(Object.keys(p.meta).map((k) => [k, undefined])), ...meta, meta, body: next.body, md: next.md, live: true, article: meta.type === 'article' };
+  });
   site.blocks = {};
   for (const b of documents('data/blocks')) site.blocks[b.name.slice(0, -3)] = { ...b, block: b.name.slice(b.l.length + 1, -3) };
   if (broken.length) return site;

@@ -20,7 +20,7 @@ If `data/site.json` has `domains`, read `${CLAUDE_PLUGIN_ROOT}/skills/create-pag
 
 1. **Only on request.** Deploy only if the user asks for it in this task. Wishes like "publish the article" set the status. Then ask whether it should
    go online now, if the backend module can do that. A publication planned with the `publish-later` skill is a request too, for exactly what was agreed there.
-2. **Check first.** The output must match the sources, and `check-page` must find no errors. Otherwise name them and ask. If content has `publishAt`, read the `publish-later` skill first: what is due but not finished in the sources would
+2. **Check first.** The output must match the sources, and `check-page` must find no errors. Otherwise name them and ask. If content has `publishAt`, also in `data/planned/`, read the `publish-later` skill first: what is due but not finished in the sources would
    be taken offline again, and a prepared state on the server has to be renewed.
 3. **Show what will change** on the server: new, changed and removed files, new, changed and removed rules for addresses, and the target. Ask for confirmation, unless the user has already
    agreed to exactly this.

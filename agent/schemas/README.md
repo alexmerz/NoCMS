@@ -6,7 +6,7 @@ and they decide if both ever differ.
 | File of the website | Schema | Description |
 | --- | --- | --- |
 | `data/site.json` | [site](site.schema.json) | [site-settings.md](../skills/create-page/references/site-settings.md) |
-| `data/pages/<language>/<path>.md`, the metadata | [page](page.schema.json) | [data-format.md](../skills/create-page/references/data-format.md) |
+| `data/pages/<language>/<path>.md`, the metadata. The same in `data/planned/` | [page](page.schema.json) | [data-format.md](../skills/create-page/references/data-format.md) |
 | `data/blocks/<language>/<name>.md`, the metadata | [block](block.schema.json) | [block-format.md](../skills/blocks/references/block-format.md) |
 | `data/authors/<id>.json` | [author](author.schema.json) | [authors.md](../skills/create-page/references/authors.md) |
 | `data/media/<file>.json` | [media](media.schema.json) | [images.md](../skills/create-page/references/images.md) |

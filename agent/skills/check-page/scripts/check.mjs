@@ -71,6 +71,18 @@ if (output) read(checks);
 
 try {
   checkSource(site, tools);
+  // Once more as if everything planned were public. Only what is new then concerns the planned content
+  const then = loadSite(root, plugin, () => {}, true);
+  if (then.ahead.length) {
+    const before = new Set(found.map((f) => `${f.id}|${f.where}|${f.text}`));
+    const collect = (add) => (id, where, text) => {
+      if (before.has(`${id}|${where}|${text}`) || id === 'planned' || id === 'publish-due') return;
+      const planned = then.ahead.find((x) => x.where === where);
+      add(id, planned?.from ?? where, `${text}, once the planned content is public`);
+    };
+    then.planned = [];
+    checkSource(then, { report: collect(tools.report), note: collect(tools.note), left: () => {}, now: Math.max(tools.now, ...then.ahead.map((x) => x.time)) });
+  }
   if (output) checkOutput(site, tools);
 } catch (error) { stop([`The program failed: ${error.stack}`]); }
 
@@ -99,7 +111,7 @@ const relevant = found.filter((f) => active.has(f.id));
 const wanted = [...only];
 for (const p of site.livePages) if (only.some((o) => p.where.includes(o))) { const { directory, primary } = site.domainOf(p.address); wanted.push(`${directory}/${site.fileOf(p.address)}`, site.urlOf(p.address), ...(p.address === primary ? [`${directory}/index.html`] : [])); };
 const shown = relevant.filter((f) => !only.length || wanted.some((o) => f.where.includes(o) || f.text.includes(o)));
-console.log(`${site.livePages.length - site.borrowed.length} published and ${site.pages.length - site.livePages.length + site.borrowed.length} unpublished pages, ${site.borrowed.length ? `${site.borrowed.length} shown in country versions without a text of their own, ` : ''}${Object.keys(site.blocks).length} blocks, ${site.languages.length} languages`);
+console.log(`${site.livePages.length - site.borrowed.length} published and ${site.pages.length - site.livePages.length + site.borrowed.length} unpublished pages, ${site.borrowed.length ? `${site.borrowed.length} shown in country versions without a text of their own, ` : ''}${Object.keys(site.blocks).length} blocks, ${site.languages.length} languages${site.planned.length ? `, ${site.planned.length} planned changes` : ''}`);
 if (!generated) console.log('Only the source was checked, because www-public/ or the render module does not exist');
 for (const [level, title] of [['error', 'Errors'], ['note', 'Notes']]) {
   const list = shown.filter((f) => f.level === level);

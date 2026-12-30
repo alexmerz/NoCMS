@@ -49,6 +49,7 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `recheckNote` | optional | optional | What to look at, in one sentence. Internal |
 | `status` | required | required | `published` or `unpublished`. Unpublished content is not generated |
 | `publishAt` | while unpublished | while unpublished | Optional. When the content should be published, see the `publish-later` skill. It does nothing by itself. Internal |
+| `basedOn` | while unpublished | while unpublished | Only in `data/planned/`: `lastModified` of the public version. Internal |
 | `version` | required | optional | Version set by the user, as text, e.g. `"1.0"` |
 | `lastModified` | required | required | Actual time of the last change. Internal |
 | `changes` | optional | optional | Changes shown to the public, see [public-changes.md](public-changes.md) |
@@ -75,6 +76,8 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `custom` | optional | optional | Values of the fields defined in `config/fields.json` |
 
 Write lists in square brackets: `tags: [html, markdown]`. Leave out optional fields without a value.
+
+`data/planned/<language>/<path>.md` has the same format. It is a changed version of the public page with the same path, which replaces it at `publishAt`, see the `publish-later` skill. It is not generated.
 
 ### Id
 

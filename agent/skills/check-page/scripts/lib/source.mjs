@@ -148,6 +148,18 @@ export function checkSource(site, { report, note, left, now: time }) {
     if (zone) { const offset = /(Z|[+-]\d\d:\d\d)$/.exec(value)[1].replace('Z', '+00:00'); const right = offsetAt(new Date(value)); if (offset !== right) report('times', where, `the offset in "${field}" is ${offset}, in ${config.timeZone} it was ${right} at that time`); }
     return true;
   };
+  // planned changes to public pages
+  for (const p of site.planned) {
+    const { where, meta } = p;
+    const current = pages.find((x) => x.name === p.name);
+    if (!current?.live) { report('planned', where, `there is no published page ${current?.where ?? `data/pages/${p.name}`}`); continue; }
+    if (meta.status !== 'unpublished') report('planned', where, '"status" must be "unpublished"');
+    for (const key of ['publishAt', 'basedOn']) if (meta[key] === undefined || meta[key] === null) report('planned', where, `"${key}" is missing`); else checkTime(meta[key], where, key);
+    if (meta.basedOn && meta.basedOn !== current.meta.lastModified) report('planned', where, `the public version was changed at ${current.meta.lastModified}, but this one is based on that of ${meta.basedOn}`);
+    for (const key of ['id', 'type', 'slug', 'primaryCategory', 'variantGroup', 'synchronized', 'firstPublished', 'displayPublished']) if (meta[key] !== current.meta[key]) report('planned', where, `"${key}" differs from the public version`);
+    if (current.synchronized && current.variantGroup) for (const x of pages.filter((o) => o !== current && o.live && o.variantGroup === current.variantGroup)) if (site.planned.find((o) => o.name === x.name)?.meta.publishAt !== meta.publishAt) report('planned', where, `${x.where} is synchronized, but has no change planned for the same time`);
+    if (Date.parse(meta.publishAt) <= time) note('publish-due', where, `should have been published at ${meta.publishAt}`);
+  }
   for (const p of [...pages, ...blocks]) {
     const isBlock = p.type === 'block';
     const { where, meta } = p;
@@ -198,6 +210,7 @@ export function checkSource(site, { report, note, left, now: time }) {
       if (p.live) report('publish-at', where, '"publishAt" belongs only to unpublished content');
       if (checkTime(meta.publishAt, where, 'publishAt') && !p.live && Date.parse(meta.publishAt) <= time) note('publish-due', where, `should have been published at ${meta.publishAt}`);
     }
+    if (!isBlock && meta.basedOn !== undefined) report('planned', where, '"basedOn" belongs only to files in data/planned/');
     // changes
     changes.forEach((c, i) => {
       if (!c.date || !['update', 'correction'].includes(c.type) || !c.note) report('changes', where, `entry ${i + 1} needs "date", "type" (update or correction) and "note"`);
