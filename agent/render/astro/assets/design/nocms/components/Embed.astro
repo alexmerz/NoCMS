@@ -1,0 +1,6 @@
+---
+// Code from others in a template, such as a map in the footer: <Embed page={page}><iframe src="…"></iframe></Embed>
+// It gets the same overlay as in a text. Scripts in it need is:inline
+const { page } = Astro.props;
+---
+<Fragment set:html={page.embed(await Astro.slots.render('default'))} />

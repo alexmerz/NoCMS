@@ -44,7 +44,7 @@ It is internal and never in the output. Remove the entry together with the code.
 Before anything new is inserted, in the design as well as in content, find out what it loads or contacts: scripts, frames, fonts, images, styles, forms, counters, maps, videos, and what these load themselves. Look at the documentation of the provider instead of guessing. A normal link is not affected, because nothing happens before the
 click.
 
-1. **Can it be avoided?** Suggest the way with the least effect first: a normal link, a copy on the own server (fonts, scripts, images, if the license allows it), a preview that loads the content only after a click, a provider that needs less data.
+1. **Can it be avoided?** Suggest the way with the least effect first: a normal link, a copy on the own server (fonts, scripts, images, if the license allows it), an overlay that loads the content only after a click (see below), a provider that needs less data.
 2. **What happens?** Name in plain words: the provider and its country, which data it gets (the IP address always), whether it sets cookies or stores something on the device, recognizes visitors or uses the data for itself, and when it happens: at once, after a click, or after consent.
 3. **What follows from it?** Say what probably has to be done, and why:
    - The **privacy policy** of the website has to name it. Look whether there is one, and what it says already. Name what is missing.
@@ -84,7 +84,41 @@ Every other server the website contacts, whether through the design or content. 
 | `privacyPolicy` | yes | Whether the privacy policy names it: `done`, `open` or `not-needed` |
 | `consentTool` | yes | Whether it is set up in the CMP: `done`, `open` or `not-needed` |
 | `checked` | yes | Time of the last check |
+| `service` | with an overlay | Name visitors know, such as `Instagram`. All servers with the same `service` are turned on together |
+| `privacyUrl` | with an overlay | Address of the privacy policy of the provider, or one per language: `{ "en": "…", "de": "…" }`. Open it to make sure it is the right one |
+| `overlay` | no | `false`: this server needs no overlay. Only if the user has decided so |
 
 `done` and `not-needed` are statements of the user. As long as they have not made them, it is `open`. This does not prevent a publication, but name it before the website goes online.
 
 Addresses of the website itself are no third parties, neither are its other domains.
+
+## Overlays
+
+Embeds from others, such as videos, posts and maps, are hidden behind an overlay, unless the website has its own way. The render module puts a placeholder in their place. It names the service, links to its privacy policy and to the content itself,
+and contacts nobody. With a switch, visitors turn on everything from this service on the whole website. The choice stays in their browser only, and they can take it back with the same switch or in a list of what they have turned on.
+
+**Who takes care of it?** Ask once, when the first embed is inserted or an existing website has some:
+
+| Situation | Setting in `data/site.json` |
+| --- | --- |
+| Nothing else is there | None. The overlay is the default |
+| The website has its own mechanism, such as a CMP that blocks embeds | `"embedOverlay": false`. The code is then output as it is, so make sure that the mechanism really blocks it |
+| One provider needs no overlay | `"overlay": false` for each of its servers in `data/third-party.json`, whatever `embedOverlay` says. Say before that visitors then contact it with every page that contains it, and that the privacy policy and consent matter all the more |
+
+**In the text**, insert the code of the provider in a paragraph of its own, without empty lines in it. Everything between two empty lines is one embed. With an overlay, `loading` is `click`. These attributes on any of its elements are only for the placeholder:
+
+| Attribute | Meaning |
+| --- | --- |
+| `data-preview` | A sentence about what is to be seen, in the language of the page |
+| `data-preview-image` | File name from `data/media/`, such as a screenshot of the embed, with metadata like every image. Never loaded from the provider |
+| `data-height` | Approximate height in pixels, if the code does not name one |
+| `data-link` | Address of the content at the provider, if the code only has one for embedding |
+
+Suggest a preview, because visitors decide by it. An image depends on what is possible here: a file of the user, or a screenshot if you have a tool for it. Name that a picture made by others may need a permission, and that people can be recognized in it.
+Otherwise use a text.
+
+**The list** of what is turned on is at the end of every page with an embed, as soon as there is something in it. With `embedOverviewPage` in a language, it is always on this page as well. Suggest the page with the privacy policy.
+
+**Texts:** those in `strings` beginning with `embed` are only needed with overlays. Add and translate them for every language with the first one. `{provider}` stays.
+
+**Limits to name:** An overlay is no consent tool: it keeps no proof, and whether it is enough depends on the case. Turning off removes the content, but not cookies the provider has already set. Scripts using `document.write` do not work behind it.

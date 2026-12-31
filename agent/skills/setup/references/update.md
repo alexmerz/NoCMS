@@ -4,7 +4,7 @@ An update never changes the website by itself. `pluginVersion` in `data/site.jso
 
 1. Read the entries of [CHANGELOG.md](../../../CHANGELOG.md) since that version, in particular "Websites".
 2. Compare, even if the changelog names nothing:
-   - `strings` of every language with those the render module needs. Translate missing ones, but those beginning with `archive` only if the website has archive pages.
+   - `strings` of every language with those the render module needs. Translate missing ones, but those beginning with `archive` only if the website has archive pages, and those beginning with `embed` only with overlays.
    - `data/site.json` with `../assets/site.json`: missing settings get the value that keeps the previous behavior, unless the changelog names another one.
    - If the `RENDER.md` of the render module has a section "After an update of the plugin", follow it. It can name files in `design/` that belong to the plugin and are replaced.
    - `design/` with the templates of the render module: missing files, placeholders, and CSS rules for classes the module outputs.

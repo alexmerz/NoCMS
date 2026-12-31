@@ -49,6 +49,7 @@ Pages existing in only one language are not an error.
       the future
 - [ ] `archive-settings`: `overviewArchive`, `siteArchive`, `overviewLimit` and `sitemapSplit` have possible values that fit together, and `siteArchive` has an `archivePath` in every language. Overviews with more than 20 articles and no decision by the user are a note
 - [ ] `embeds`: HTML, CSS or JavaScript in the text of a page or block, other than as an example, is confirmed in `embeds` with its kinds and hosts. No link runs a script
+- [ ] `embed-overlay`: `embedOverlay`, if present, is `true` or `false`, and `embedOverviewPage` is a published page. Every host in the code of a text that gets an overlay has `service` and `privacyUrl` in `data/third-party.json`, and `loading` is `click`
 - [ ] `third-party`: Every entry of `data/third-party.json` has all fields, and every host in `embeds` has an entry. Something `open` is a note
 - [ ] `change-info`: `changeInfo` is `none`, `date`, `count` or `list`
 - [ ] `external-links-setting`: `externalLinksNewTab`, if present, is `true` or `false`

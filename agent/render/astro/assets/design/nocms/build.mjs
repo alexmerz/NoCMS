@@ -65,9 +65,12 @@ async function generate(domain, site, build) {
   });
 
   const result = new Map(); // file -> content
-  const pages = new Map(own.map((page) => [page.file.endsWith('index.html') ? page.file : `${page.file}/index.html`, page.file]));
-  for (const name of await files(out)) result.set(pages.get(name) ?? name, pages.has(name) ? marked(await readFile(path.join(out, name), 'utf8')) : await readFile(path.join(out, name)));
-  const missing = [...pages.values()].filter((name) => !result.has(name));
+  const pages = new Map(own.map((page) => [page.file.endsWith('index.html') ? page.file : `${page.file}/index.html`, page]));
+  for (const name of await files(out)) {
+    const page = pages.get(name);
+    result.set(page?.file ?? name, page ? marked(withOverview(await readFile(path.join(out, name), 'utf8'), page)) : await readFile(path.join(out, name)));
+  }
+  const missing = [...pages.values()].map((page) => page.file).filter((name) => !result.has(name));
   if (missing.length) throw new Error(`Astro did not create: ${missing.join(', ')}`);
   for (const [name, content] of domain.files) {
     if (result.has(name)) throw new Error(`design/public/${name} is created by the website itself. Remove it there.`);
@@ -75,6 +78,13 @@ async function generate(domain, site, build) {
   }
   for (const [name, source] of site.images.of(domain.images)) result.set(`media/${name}`, await readFile(source));
   return result;
+}
+
+// Pages with an overlay get the script for it and the list of what is turned on, at the end of the content
+function withOverview(html, page) {
+  if (!page.embedOverview || !(page.showsEmbeds || /<div class="embed" data-embed=/.test(html))) return html;
+  const at = ['</main>', '</body>'].map((end) => html.lastIndexOf(end)).find((i) => i >= 0) ?? html.length;
+  return `${html.slice(0, at)}${page.embedOverview}${html.slice(at)}`;
 }
 
 // After the doctype, which has to stay first. The templates of the user need not contain it

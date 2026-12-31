@@ -1,5 +1,6 @@
 // Markdown of pages and blocks -> parts: { type: 'html' | 'image' | 'block' }
 import MarkdownIt from 'markdown-it';
+import { parseHtml } from './embeds.mjs';
 
 export const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -77,15 +78,18 @@ function dropMissing(tokens, found) {
   }
 }
 
-// context: link(href, rel) -> { href, target, rel }, image(href, show) -> image, figure(image) -> HTML, block(meta) -> part
+// context: link(href, rel) -> { href, target, rel }, image(href, show) -> image, figure(image) -> HTML, embed(html) -> html or its overlay, block(meta) -> part
 export function render(source, context, fields = {}) {
   const { text, found } = insertFields(source.replace(/\r\n/g, '\n'), fields);
   const tokens = dropMissing(md.parse(text, {}), found);
   const plain = (value) => value.replace(MARK, (_, i) => found[i].text);
+  const raw = (value) => value.replace(MARK, (_, i) => esc(found[i].text)); // within HTML
 
+  const embeds = new Set(); // inline tokens that are nothing but an embed
   const images = new Map(); // inline token -> image, if the image is alone in its paragraph
   tokens.forEach((token, index) => {
-    if (token.type === 'fence' || token.type === 'code_block' || token.type === 'html_block') { token.content = plain(token.content); return; }
+    if (token.type === 'html_block') { token.content = context.embed(raw(token.content)); return; }
+    if (token.type === 'fence' || token.type === 'code_block') { token.content = plain(token.content); return; }
     if (token.type !== 'inline') return;
     const children = token.children;
     const own = children.filter((child) => !(child.type === 'text' && !child.content.trim()));
@@ -111,12 +115,23 @@ export function render(source, context, fields = {}) {
         open.attrSet('href', link.href);
         if (link.target) open.attrSet('target', link.target);
         if (link.rel) open.attrSet('rel', link.rel);
-      } else if (child.type === 'code_inline' || child.type === 'html_inline') child.content = plain(child.content);
+      } else if (child.type === 'code_inline') child.content = plain(child.content);
+      else if (child.type === 'html_inline') child.content = raw(child.content);
       else if (child.type === 'text' && child.content.search(MARK) >= 0) {
         child.type = 'html_inline';
         child.content = esc(child.content).replace(MARK, (_, n) => found[n].html ?? esc(found[n].text));
       }
     }
+    // an <iframe> in a line of its own is a paragraph for Markdown
+    if (!children.some((child) => child.type === 'html_inline')) return;
+    const html = md.renderer.renderInline(children, md.options, {});
+    const shown = context.embed(html);
+    if (shown === html) return;
+    const [before, after] = [tokens[index - 1], tokens[index + 1]];
+    if (before?.type !== 'paragraph_open' || parseHtml(html).texts.some((t) => !t.parent && t.text.trim())) throw new Error(`An embed must be in a paragraph of its own: ${token.content.slice(0, 80)}`);
+    embeds.add(token);
+    before.hidden = after.hidden = true;
+    token.content = shown;
   });
 
   const parts = [];
@@ -133,6 +148,7 @@ export function render(source, context, fields = {}) {
       if (token.level === 0) { flush(); parts.push({ type: 'image', image }); }
       else { const html = new token.constructor('html_block', '', 0); html.content = context.figure(image); open.push(html); }
       i += 2;
+    } else if (embeds.has(token)) { const html = new token.constructor('html_block', '', 0); html.content = token.content; open.push(html);
     } else if (token.type === 'nocms_block') { flush(); parts.push(context.block(token.meta)); }
     else open.push(token);
   }

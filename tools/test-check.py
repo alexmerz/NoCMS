@@ -69,6 +69,7 @@ def body(file, text): return lambda site: (site / file).open('a', encoding='utf8
 def many(*fs): return lambda site: [f(site) for f in fs]
 EMBED = 'embeds:\n  - what: "A map"\n    kinds: [html]\n    hosts: [map.example.org]\n    confirmed: 2026-12-26T09:00:00+01:00'
 MAP = '<iframe src="https://map.example.org/x" title="Map"></iframe>'
+PARTY, YT, OSM, DEMO, DEMOS = 'data/third-party.json', 'www.youtube-nocookie.com', 'www.openstreetmap.org', 'data/pages/en/embeds.md', 'www-public/en/embeds/index.html'
 def party(**changes): return write('data/third-party.json', {'map.example.org': {k: v for k, v in {'provider': 'Example, Germany', 'purpose': 'Map', 'loading': 'always', 'privacyPolicy': 'done', 'consentTool': 'not-needed', 'checked': '2026-12-26T09:00:00+01:00', **changes}.items() if v}})
 PLAN = '2027-01-04T09:00:00+01:00'
 
@@ -151,6 +152,14 @@ CASES = [
     ('publish-at', meta(EN, 'publishAt: 2027-01-04T09:00:00+01:00')), ('publish-due', sub(ABOUT, '\nstatus: published', '\npublishAt: 2026-12-26T09:00:00+01:00\nstatus: unpublished')), ('times', sub(ABOUT, '\nstatus: published', '\npublishAt: monday\nstatus: unpublished')),
     ('embeds', body(ABOUT, 'One<br>two')), ('embeds', body(ABOUT, '<script>x()</script>')), ('embeds', body(ABOUT, '[x](javascript:alert(1))')), ('embeds', body(BOX, '<b onclick="x()">x</b>')), ('embeds', many(meta(ABOUT, EMBED), party(), body(ABOUT, '<p style="color:red">x</p>'))),
     ('embeds', many(meta(ABOUT, EMBED), party(), body(ABOUT, MAP + '<img src="//other.example.org/x.png">'))), ('embeds', many(meta(ABOUT, EMBED.replace('    confirmed', '    confirm')), party(), body(ABOUT, MAP))), ('embeds', many(meta(ABOUT, EMBED), party())), ('embeds', many(meta(ABOUT, EMBED.replace('[html]', '[html, frame]')), party(), body(ABOUT, MAP))),
+    ('embed-overlay', key(SITE, 'embedOverlay', 'no')), ('embed-overlay', key(SITE, 'languages/en/embedOverviewPage', 'none.md')), ('embed-overlay', key(PARTY, f'{YT}/service')), ('embed-overlay', key(PARTY, f'{YT}/privacyUrl')), ('embed-overlay', key(PARTY, f'{YT}/loading', 'always')),
+    ('embed-overlay', key(PARTY, f'{OSM}/overlay')), ('embed-overlay', many(meta(ABOUT, EMBED), party(), body(ABOUT, MAP))),
+    ('third-party', key(PARTY, f'{YT}/overlay', 'no')), ('third-party', key(PARTY, f'{YT}/privacyUrl', 'policies.google.com')), ('third-party', key(PARTY, f'{YT}/privacyUrl/de')), ('links', sub(DEMO, 'video-preview.svg', 'preview.svg')), ('language-complete', key(SITE, 'languages/en/strings/embedNotice')),
+    ('output-embeds', sub(DEMOS, '<template>', '')), ('output-embeds', sub(DEMOS, ' role="switch" aria-checked="false"', '')), ('output-embeds', sub(DEMOS, 'policies.google.com/privacy?hl=en', 'policies.google.com/')), ('output-embeds', sub(DEMOS, 'data-embed="X"', 'data-embed="Twitter"')),
+    ('output-embeds', sub(DEMOS, '<script src="../../embeds.js" defer></script>', '')), ('output-embeds', many(sub(DEMOS, '<script src="../../embeds.js" defer></script>', ''), sub(DEMOS, '</head>', '<script src="../../embeds.js" defer></script></head>'))),
+    ('output-embeds', sub(ABO, '</main>', '<script src="../../embeds.js" defer></script></main>')), ('output-embeds', sub(W + 'en/privacy/index.html', '="always" open', '')), ('output-embeds', remove(W + 'embeds.js')), ('output-embeds', body(W + 'embeds.js', 'x()')),
+    ('output-embeds', key(SITE, 'embedOverlay', False)), ('output-embeds', key(PARTY, f'{OSM}/overlay')), ('output-embeds', sub(DEMOS, 'https://www.youtube-nocookie.com/embed/', 'https://platform.x.com/')), ('output-third-party', sub(DEMOS, 'https://platform.x.com/widgets.js', 'https://widgets.example.org/x.js')),
+    ('output-external', sub(DEMOS, 'hl=en" target="_blank"', 'hl=en"')), ('output-third-party', sub(DEMOS, '</main>', '<iframe src="https://www.youtube-nocookie.com/embed/x" title="x"></iframe></main>')),
     ('third-party', many(meta(ABOUT, EMBED), body(ABOUT, MAP))), ('third-party', party(privacyPolicy='open')), ('third-party', party(consentTool='open')), ('third-party', party(provider=None)), ('third-party', party(loading='later')), ('third-party', party(cookies='x')),
     ('output-third-party', sub(ABO, '</main>', MAP + '</main>')), ('output-third-party', body(W + 'style.css', '@import "https://fonts.example.org/x.css";')), ('output-third-party', body(W + 'style.css', 'body { background: url(//cdn.example.org/x.png) }')), ('output-third-party', sub(ABO, '</head>', '<script src="https://cdn.example.org/x.js"></script></head>')),
     ('output-third-party', many(party(loading='click'), sub(ABO, '</main>', MAP + '</main>'))), ('output-third-party', sub(ABO, '</main>', '<div data-src="https://map.example.org/x"></div></main>')), ('output-third-party', write(W + 'x.js', 'fetch("https://api.example.org/x")')), ('output-third-party', sub(ABO, '</main>', '<div style="background:url(https://cdn.example.org/x.png)"></div></main>')),
@@ -386,8 +395,9 @@ def main():
     direct = set(re.findall(r"\b(?:report|note|left|own|link|differs)\(\s*'([a-z-]+)'", code)) | set(re.findall(r"'((?:output|store|astro|online)-[a-z-]+)'", code))
     for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + COUNTRY_CASES + PLANNED_CASES + ARCHIVE_CASES + ASTRO_CASES})):
         if ids: ok = False; print(f'{text}: {", ".join(sorted(ids))}')
-    for name in ('layouts.mjs', 'regions.mjs', 'periods.mjs'):
+    for name in ('layouts.mjs', 'regions.mjs', 'periods.mjs', 'embeds.mjs'):
         if (SCRIPTS / 'lib' / name).read_bytes() != (AGENT / 'render/astro/assets/design/nocms' / name).read_bytes(): ok = False; print(f'The two copies of {name} differ')
+    if len({f.read_bytes() for f in (AGENT / 'render/pure-static-html/assets/embeds.js', AGENT / 'render/astro/assets/design/nocms/embeds.js', ROOT / 'example.com/design/embeds.js')}) > 1: ok = False; print('The copies of embeds.js differ')
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         pair = Path(tmp) / 'two'
         shutil.copytree(ROOT / 'example.com', pair)

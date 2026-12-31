@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.18.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.19.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -42,6 +42,7 @@ writes the source, generates the pages, checks the result and records the change
 - **[Rules for your texts](docs/texts.md):** style, wording and structure by language, kind of text and author. You import them or say them while you work, Claude puts them in the right place
 - **An independent reader:** before a text is published, an agent that has not written it checks it against your rules
 - **[Security and privacy](docs/security.md):** code in texts only with your confirmation, and a privacy check before anything is loaded from other servers
+- **[Overlays for embeds](docs/security.md#videos-posts-and-maps-wait-for-a-click):** videos, posts and maps from others only load after visitors have turned on their provider. They can see and change their choice at any time
 - **[Google Search Console](docs/search-console.md)**, as an optional module: Claude compares what people search for with your articles, and suggests improvements. Without tracking your visitors
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
@@ -76,6 +77,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
 | Archive pages by month or week, archive of the whole website, limited overviews, divided sitemap | 🔨 Implemented, tried out with Astro | The questions in a conversation, with `pure-static-html`, a real website |
 | Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
+| Overlays for embeds from others | 🔨 Implemented, tried out in a browser with YouTube, X and Instagram | The questions in a conversation, a real website, a consent tool instead of the overlay, screen readers |
 | Data from the Google Search Console, as a module of its own | ✅ Tested, on a real website, with read access and with an export | Exports of a single article, making suggested changes |
 
 ### When it does not fit

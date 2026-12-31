@@ -3,8 +3,8 @@
 export const UNITS = ['month', 'week'];
 export const DEFAULT_LIMIT = 20;
 
-// The texts for archive pages are only needed by websites that have some
-export const textsNeeded = (keys, config) => keys.filter((key) => !key.startsWith('archive') || (key.startsWith('archiveAll') ? [config.siteArchive] : [config.overviewArchive, config.siteArchive]).some((unit) => UNITS.includes(unit)));
+// The texts for archive pages and for overlays of embeds are only needed by websites that have some
+export const textsNeeded = (keys, config, overlays) => keys.filter((key) => overlays || !key.startsWith('embed')).filter((key) => !key.startsWith('archive') || (key.startsWith('archiveAll') ? [config.siteArchive] : [config.overviewArchive, config.siteArchive]).some((unit) => UNITS.includes(unit)));
 
 const formats = new Map();
 const parts = (time, timeZone) => {

@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'yaml';
+import { overlay, overviewOfEmbeds, usesOverlay } from './embeds.mjs';
 import { Images } from './images.mjs';
 import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
 import { esc, render } from './markdown.mjs';
@@ -71,7 +72,10 @@ export async function loadSite(root) {
   const domains = [domainFor(config.baseUrl, null, [primary, ...languages.filter((l) => l !== primary && !elsewhere.includes(l))]), ...others.map((d) => domainFor(d.url, new URL(d.url).host, d.languages))];
   const domainOf = (l) => domains.find((d) => d.languages.includes(l)) ?? domains[0];
   const ownHosts = new Set([config.baseUrl, ...(config.domains ?? []).map((d) => d.url)].map(hostOf));
-  const expected = textsNeeded(Object.keys(JSON.parse(await readFile(new URL('./strings.json', import.meta.url), 'utf8'))), config);
+  const parties = await texts('data/third-party.json', {});
+  const overlays = usesOverlay(config, parties);
+  const script = await readFile(new URL('./embeds.js', import.meta.url), 'utf8');
+  const expected = textsNeeded(Object.keys(JSON.parse(await readFile(new URL('./strings.json', import.meta.url), 'utf8'))), config, overlays);
   for (const l of languages) {
     const missing = expected.filter((key) => typeof config.languages[l].strings?.[key] !== 'string');
     if (missing.length) problem(`data/site.json: texts missing in "strings" of ${l}: ${missing.join(', ')}`);
@@ -340,6 +344,8 @@ export async function loadSite(root) {
     };
   };
 
+  // A piece of HTML that loads something from others gets an overlay, see embeds.mjs
+  const embedOf = (page, html, image) => overlay(html, { config, parties, strings: strings(page.l), language: page.l, isOwn: (host) => ownHosts.has(host.replace(/^www\./, '')), anchor: (href, text) => anchor(external(href), text), image });
   const contentOf = (page, body, source, cited, fields, stack = []) => { try { return render(body, {
     link: linkFrom(page, source),
     image: (href, show) => {
@@ -348,6 +354,10 @@ export async function loadSite(root) {
       return imageFor(page, target.replace(/^data\/media\//, ''), show, 'content');
     },
     figure: (image) => { const key = `<!--nocms-image-${page.nested.push(image) - 1}-->`; return key; },
+    embed: (html) => embedOf(page, html, (name) => {
+      const image = imageFor(page, name, undefined, 'content');
+      return image && `<!--nocms-image-${page.nested.push(image) - 1}-->`;
+    }),
     block: (reference) => blockOf(page, reference, source, cited, stack),
   }, fields); } catch (error) { problem(`${source}: ${error.message}`); return []; } };
 
@@ -438,6 +448,9 @@ export async function loadSite(root) {
       return link(address);
     };
     page.external = external;
+    page.embed = (html) => embedOf(page, html, (name) => figure(page.image(name, 'credit')));
+    page.showsEmbeds = Boolean(config.languages[l].embedOverviewPage) && byName[`${l}/${config.languages[l].embedOverviewPage}`]?.address === at; // also without an embed
+    page.embedOverview = overlays ? overviewOfEmbeds(strings(l), page.root, page.showsEmbeds) : undefined;
     page.navigation = (config.languages[l].navigation ?? []).map((entry) => {
       const address = entry.page ? byName[`${l}/${entry.page}`]?.address : entry.category ? categories[entry.category] && categoryAddress(l, entry.category) : entry.tag ? tags[entry.tag] && tagAddress(l, entry.tag) : entry.archive ? archiveAddress(l) : authors[entry.author] && authorAddress(l, entry.author);
       if (!titles.has(address)) problem(`data/site.json: the navigation entry "${entry.label}" (${l}) leads to nothing that is published`);
@@ -693,6 +706,7 @@ export async function loadSite(root) {
       for (const name of names) sitemap(`sitemap-${name}.xml`, groups.get(name));
       d.files.set('sitemap.xml', `${xml}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${names.map((name) => `  <sitemap>\n    <loc>${esc(`${d.base}/sitemap-${name}.xml`)}</loc>${lastmod(groups.get(name).map(([, date]) => date).filter(Boolean).sort(newest)[0])}\n  </sitemap>\n`).join('')}</sitemapindex>\n`);
     } else sitemap('sitemap.xml', entries);
+    if (overlays) d.files.set('embeds.js', script);
     d.files.set('robots.txt', `# Made with Text-Centipede NoCMS\nUser-agent: *\nAllow: /\n\nSitemap: ${d.base}/sitemap.xml\n`);
   }
   const feedDate = (value) => {

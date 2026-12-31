@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- Made with Text-Centipede NoCMS -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedded content – Example.com</title>
+  <meta name="description" content="Try out how videos, posts and maps from others are only loaded after a click.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.com/en/embeds/">
+  <link rel="alternate" hreflang="en" href="https://example.com/en/embeds/">
+  <link rel="alternate" hreflang="de" href="https://example.com/de/eingebettete-inhalte/">
+  <link rel="alternate" hreflang="x-default" href="https://example.com/en/embeds/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Example.com">
+  <meta property="og:title" content="Embedded content">
+  <meta property="og:description" content="Try out how videos, posts and maps from others are only loaded after a click.">
+  <meta property="og:url" content="https://example.com/en/embeds/">
+  <link rel="alternate" type="application/rss+xml" title="Example.com" href="../feed.xml">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <p class="site-name"><img src="../../media/logo.svg" alt="Logo of Example.com" width="64" height="64"> <span class="image-title visually-hidden">Example.com logo</span> <span class="image-description visually-hidden">A blue square with a white sheet of paper.</span> <span class="image-credit visually-hidden">Image: NoCMS, CC0 1.0</span> <a href="../../">Example.com</a></p>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../web/">Web</a></li>
+        <li><a href="../about/">About</a></li>
+      </ul>
+    </nav>
+    <nav class="languages" aria-label="Language">
+      <ul>
+        <li><a href="./" lang="en" hreflang="en" aria-current="true">English</a></li>
+        <li><a href="../../de/eingebettete-inhalte/" lang="de" hreflang="de">Deutsch</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="content">
+    <h1>Embedded content</h1>
+    <p>Videos, posts and maps from others tell their provider who visits a page. Here, a placeholder stands in their place until you turn them on.</p>
+    <h2>Two videos from one provider</h2>
+    <p>One switch is enough for both, here and on every other page. The first preview is a text, the second one an image.</p>
+    <div class="embed" data-embed="YouTube" role="group" aria-label="Video: Me at the zoo">
+    <div class="embed-cover" style="min-height:315px">
+    <p class="embed-preview">The first video on YouTube: 19 seconds in front of the elephants.</p>
+    <p class="embed-notice">This is content from YouTube. When you turn it on, your browser connects to YouTube and sends at least your IP address there. This applies to all content from YouTube on this website and is remembered in this browser until you turn it off. <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener">Privacy policy of YouTube</a></p>
+    <p class="embed-link"><a href="https://www.youtube.com/watch?v=jNQXAC9IVRw" target="_blank" rel="noopener">Open at YouTube</a></p>
+    </div>
+    <button type="button" role="switch" aria-checked="false" hidden>Show content from YouTube</button>
+    <template><iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/jNQXAC9IVRw" title="Video: Me at the zoo" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></template>
+    </div>
+    <div class="embed" data-embed="YouTube" role="group" aria-label="Video: Big Buck Bunny">
+    <div class="embed-cover" style="min-height:315px">
+    <figure><img src="../../media/video-preview.svg" alt="Drawing of a grey rabbit on a green meadow, with a play symbol." width="640" height="360"><figcaption><span class="image-credit">Image: NoCMS, CC0 1.0</span></figcaption></figure>
+    <p class="embed-notice">This is content from YouTube. When you turn it on, your browser connects to YouTube and sends at least your IP address there. This applies to all content from YouTube on this website and is remembered in this browser until you turn it off. <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener">Privacy policy of YouTube</a></p>
+    <p class="embed-link"><a href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" target="_blank" rel="noopener">Open at YouTube</a></p>
+    </div>
+    <button type="button" role="switch" aria-checked="false" hidden>Show content from YouTube</button>
+    <template><iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="Video: Big Buck Bunny" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></template>
+    </div>
+    <h2>A post with a script</h2>
+    <p>This provider has a switch of its own.</p>
+    <div class="embed" data-embed="X" role="group" aria-label="X">
+    <div class="embed-cover" style="min-height:230px">
+    <p class="embed-preview">The first post on what was then Twitter, from March 2006.</p>
+    <p class="embed-notice">This is content from X. When you turn it on, your browser connects to X and sends at least your IP address there. This applies to all content from X on this website and is remembered in this browser until you turn it off. <a href="https://x.com/en/privacy" target="_blank" rel="noopener">Privacy policy of X</a></p>
+    <p class="embed-link"><a href="https://x.com/jack/status/20" target="_blank" rel="noopener">Open at X</a></p>
+    </div>
+    <button type="button" role="switch" aria-checked="false" hidden>Show content from X</button>
+    <template><blockquote class="twitter-tweet"><p lang="en" dir="ltr">just setting up my twttr</p>&mdash; jack (@jack) <a href="https://x.com/jack/status/20">March 21, 2006</a></blockquote>
+    <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script></template>
+    </div>
+    <h2>A map without a placeholder</h2>
+    <p>This provider is an exception the operator of the website has decided on, so the map loads with the page.</p>
+    <iframe width="560" height="300" src="https://www.openstreetmap.org/export/embed.html?bbox=13.36%2C52.51%2C13.40%2C52.525&amp;layer=mapnik" title="Map of the centre of Berlin" loading="lazy"></iframe>
+    <h2>What is turned on</h2>
+    <p>As soon as something is turned on, a list appears at the end of this page. It is also on the page <a href="../privacy/">Privacy</a>.</p>
+    <details class="embed-overview" data-embed-overview hidden>
+    <summary>Embedded content you have turned on</summary>
+    <p hidden>So far, you have not turned on any embedded content.</p>
+    <ul data-label="Show content from {provider}"></ul>
+    </details>
+    <script src="../../embeds.js" defer></script>
+  </main>
+  <footer>
+    <p>Example.com · <a href="../feed.xml">RSS feed</a></p>
+  </footer>
+</body>
+</html>

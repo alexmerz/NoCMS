@@ -30,6 +30,7 @@ Texts and addresses are the same with both, and changing later is possible.
 | `RENDER.md` | Setup for a new website, scope after a change, removing pages, generation rules |
 | `STRUCTURED-DATA.md` | Optional: rules for data for search engines |
 | `IMAGES.md` | Optional: sizes and formats of images |
+| `EMBEDS.md` | Optional: how embeds from others are put behind an overlay |
 | `CHECKS.md` | Checks of the output, in addition to the checklists of `check-page`. Items that begin with a name in backticks are done by its check program, which lists all others as open |
 | `assets/` | Starter templates and files, copied to the website during setup |
 
@@ -46,6 +47,7 @@ Rules for modules:
 - Header, navigation, footer and page width are the same on all pages, also with a layout of their own, see "One frame for all pages" in the [render skill](../skills/render/SKILL.md).
 - Overviews show what `overviewArchive` and `overviewLimit` say, with archive pages by month or week. `siteArchive` adds an archive of all articles, and `sitemapSplit` divides the sitemap, see [archives.md](../skills/create-page/references/archives.md).
 - Load nothing from other servers on your own. What the user wants is decided as described in [embedding.md](../skills/create-page/references/embedding.md).
+- Put every embed from others behind an overlay that contacts nobody, unless `embedOverlay` or `overlay` says otherwise, see "Overlays" in the same document. The script for it is a file of its own at the end of the content, only on pages that need it, and nothing for it is in the `<head>`.
 - Generate pages only from `data/pages/`, never from `data/planned/`, which holds planned changes.
 - Mark every generated text file with the comment `Made with Text-Centipede NoCMS`, in the form its format allows, for example `<!-- … -->` in HTML and XML or `# …` in `robots.txt`. It is not visible to visitors, always has
   exactly this text without a version, and stands as early as the format permits. Leave it out of formats without comments, such as JSON, and of files that are only copied, such as images and the CSS of the user.

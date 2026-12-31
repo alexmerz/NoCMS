@@ -40,6 +40,29 @@
       },
       "checked": {
         "$ref": "common.schema.json#/$defs/time"
+      },
+      "service": {
+        "type": "string",
+        "minLength": 1
+      },
+      "privacyUrl": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^https?://[^/]+"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^https?://[^/]+"
+            }
+          }
+        ]
+      },
+      "overlay": {
+        "type": "boolean"
       }
     },
     "required": [

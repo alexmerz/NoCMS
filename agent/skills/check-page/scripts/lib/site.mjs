@@ -1,6 +1,7 @@
 // The website as the data describes it: settings, content, addresses
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { usesOverlay } from './embeds.mjs';
 import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
 import { UNITS, divide, periodLabel } from './periods.mjs';
 import { borrow, fillTexts, groupKey, inherit, regionProblems } from './regions.mjs';
@@ -34,7 +35,10 @@ export function loadSite(root, plugin, report, ahead = false) {
   site.textTypes = texts('config/editorial/types.json', null);
   site.tags = texts('data/tags.json', {});
   site.redirects = json('data/redirects.json', []);
-  site.thirdParties = json('data/third-party.json', {});
+  site.thirdParties = texts('data/third-party.json', {});
+  site.overlays = usesOverlay(config, site.thirdParties);
+  const hosts = new Set([...site.domains.map((d) => d.base), ...site.forwarded].map((url) => new URL(url).hostname.replace(/^www\./, '')));
+  site.isOwn = (host) => hosts.has(host.replace(/^www\./, ''));
   site.blockCategories = texts('data/block-categories.json', {});
   site.categories = {};
   const walk = (tree, parents) => {

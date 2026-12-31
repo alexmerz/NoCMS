@@ -130,6 +130,9 @@
     "externalLinksNewTab": {
       "type": "boolean"
     },
+    "embedOverlay": {
+      "type": "boolean"
+    },
     "authorPages": {
       "type": "boolean"
     },
@@ -291,6 +294,10 @@
           },
           "archivePath": {
             "$ref": "common.schema.json#/$defs/slug"
+          },
+          "embedOverviewPage": {
+            "type": "string",
+            "pattern": "\\.md$"
           },
           "aboutPage": {
             "type": "string",

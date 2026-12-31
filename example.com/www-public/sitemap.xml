@@ -14,6 +14,14 @@
     <lastmod>2026-12-25T14:10:44+01:00</lastmod>
   </url>
   <url>
+    <loc>https://example.com/de/datenschutz/</loc>
+    <lastmod>2026-12-31T14:55:00+01:00</lastmod>
+  </url>
+  <url>
+    <loc>https://example.com/de/eingebettete-inhalte/</loc>
+    <lastmod>2026-12-31T14:55:00+01:00</lastmod>
+  </url>
+  <url>
     <loc>https://example.com/de/schlagwoerter/html/</loc>
     <lastmod>2026-12-25T14:10:44+01:00</lastmod>
   </url>
@@ -48,6 +56,14 @@
   <url>
     <loc>https://example.com/en/authors/jane-doe/</loc>
     <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+  </url>
+  <url>
+    <loc>https://example.com/en/embeds/</loc>
+    <lastmod>2026-12-31T14:55:00+01:00</lastmod>
+  </url>
+  <url>
+    <loc>https://example.com/en/privacy/</loc>
+    <lastmod>2026-12-31T14:55:00+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/en/tags/html/</loc>

@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { decode, imageSize, letters, listFiles, markdown, parseHtml, readText, xmlProblem } from './read.mjs';
-import { hostsOfCss, hostsOfHtml, hostsOfScript } from './embeds.mjs';
+import { covered, codeIn, hostsOfCss, hostsOfHtml, hostsOfScript, parseHtml as parse } from './embeds.mjs';
 import { UNITS, periodOf } from './periods.mjs';
 import { generalCode } from './regions.mjs';
 import { safeDecode } from './source.mjs';
@@ -361,6 +361,9 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     if (newestChange && newestChange !== s.displayPublished && times.includes(newestChange) !== (info !== 'none' && shows('updated', ...(info === 'list' ? ['changes'] : [])))) own('output-changes', where, times.includes(newestChange) ? 'the date of a change is visible' : 'the date of the newest change is not visible');
 
     // text, blocks, sources, marked links, in the order of the source
+    const behind = hostsOfHtml(doc).later;
+    const embedded = (body, origin) => { if (site.overlays) for (const h of covered(codeIn(body).doc, site.thirdParties, site.isOwn)) if (!behind.has(h)) report('output-embeds', where, `the embed from ${h} in ${origin} is not behind an overlay`); };
+    embedded(s.body, page.where);
     let position = 0;
     const cited = [...(s.sources ?? [])];
     const marked = [...s.md.links];
@@ -380,6 +383,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
           const shown = existsSync(site.file(`design/src/blocks/${c.block.name}.astro`)) ? note : report; // an own template decides
           if (b.show?.includes('title')) find(b.title, 'output-blocks', b.where, shown);
           if (b.show?.includes('abstract') && b.abstract) find(b.abstract, 'output-blocks', b.where, shown);
+          embedded(b.body, b.where);
           const content = c.block.content !== null ? markdown(c.block.content) : b.md;
           marked.push(...content.links);
           walk(content.chunks, 'output-blocks', c.block.content !== null ? origin : b.where, b.mode === 'fields' ? { values: c.block.values, fields: b.fields ?? [] } : null, [...stack, c.block.name]);
@@ -424,12 +428,53 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     if (!outside) note('output-archives', `${W}/${site.fileOf(o.address)}`, 'no other page leads to the archive of the whole website. Suggest an entry in the navigation or a link in the footer');
   }
 
+  // --- Embeds behind an overlay ---
+  const services = Object.values(site.thirdParties).filter((p) => p?.service && p.overlay !== false);
+  let boxes = 0;
+  for (const [f, doc] of docs) {
+    const where = `${W}/${f}`;
+    const wrong = (text) => report('output-embeds', where, text);
+    const own = doc.all((e) => e.attrs['data-embed'] !== undefined);
+    const language = doc.first('html')?.attrs.lang;
+    const page = expected.get(f);
+    boxes += own.length;
+    if (own.length && config.embedOverlay === false) wrong('there is an overlay, but "embedOverlay" is false');
+    for (const box of own) {
+      const name = box.attrs['data-embed'];
+      const inside = (test) => doc.elements.filter((e) => doc.inside(e, box) && test(e));
+      const known = services.filter((p) => p.service === name);
+      const template = inside((e) => e.tag === 'template')[0];
+      if (!known.length) wrong(`the overlay names "${name}", which is no "service" in data/third-party.json`);
+      else if (!inside((e) => e.tag === 'a').some((e) => known.some((p) => e.attrs.href === (p.privacyUrl?.[language] ?? p.privacyUrl)))) wrong(`the overlay of ${name} does not link to its "privacyUrl"`);
+      if (!squash(doc.text(box, (e) => e.tag === 'template')).includes(name)) wrong(`the overlay does not name ${name}`);
+      if (inside((e) => e.attrs.role === 'switch' && e.attrs['aria-checked'] === 'false').length !== 1) wrong(`the overlay of ${name} needs one switch that is off`);
+      if (!template) wrong(`the overlay of ${name} has no <template> with the embed`);
+      else for (const h of covered(parse(template.raw), site.thirdParties, site.isOwn)) if (site.thirdParties[h] && site.thirdParties[h].service !== name) wrong(`the overlay of ${name} contains something from ${h}`);
+    }
+    const always = page?.l && config.languages[page.l].embedOverviewPage && site.byName[`${page.l}/${config.languages[page.l].embedOverviewPage}`]?.address === page.address;
+    const wanted = site.overlays && (own.length || always) ? 1 : 0;
+    const lists = doc.all((e) => e.attrs['data-embed-overview'] !== undefined);
+    const scripts = doc.all((e) => e.tag === 'script' && /(^|\/)embeds\.js$/.test(e.attrs.src ?? ''));
+    if (lists.length !== wanted || scripts.length !== wanted) wrong(wanted ? 'the list of what is turned on and embeds.js must be there once' : 'there is nothing to turn on, so the list and embeds.js can go');
+    else if (wanted && (lists[0].attrs['data-embed-overview'] === 'always') !== Boolean(always)) wrong(`the list of what is turned on must ${always ? 'always be visible, see "embedOverviewPage"' : 'only be visible if something is turned on'}`);
+    if (scripts.some((e) => doc.first('head') && doc.inside(e, doc.first('head')))) wrong('embeds.js belongs to the end of the content, not into the <head>');
+    if (config.embedOverlay === false) continue;
+    const main = doc.first('main');
+    const shown = { elements: doc.elements.filter((e) => ['iframe', 'embed', 'object', 'video', 'audio'].includes(e.tag) || (main && doc.inside(e, main))) };
+    for (const h of hostsOfHtml(shown).sure) if (!site.isOwn(h) && site.thirdParties[h]?.overlay !== false && site.thirdParties[h]?.loading === 'always') wrong(`${h} is shown without an overlay. It needs one, or "overlay": false in data/third-party.json if the user wants none`);
+  }
+  if (boxes) {
+    const script = site.file(config.render === 'astro' ? 'design/nocms/embeds.js' : 'design/embeds.js');
+    if (!files.has('embeds.js')) report('output-embeds', `${W}/embeds.js`, 'is missing');
+    else if (existsSync(script) && !readFileSync(script).equals(readFileSync(at('embeds.js')))) report('output-embeds', `${W}/embeds.js`, 'is not identical to the file in design/');
+  }
+
   // --- Other servers ---
   const own = new Set([...outputs.map((d) => d.base), ...site.forwarded].map(host));
-  const contacts = { sure: new Map(), maybe: new Map() };
+  const contacts = { sure: new Map(), maybe: new Map(), later: new Map() };
   for (const f of files) {
     const hosts = docs.has(f) ? hostsOfHtml(docs.get(f)) : /\.css$/i.test(f) ? hostsOfCss(readText(at(f))) : /\.m?js$/i.test(f) ? hostsOfScript(readText(at(f))) : null;
-    for (const kind of ['sure', 'maybe']) for (const h of hosts?.[kind] ?? []) if (!own.has(h.replace(/^www\./, ''))) contacts[kind].set(h, [...(contacts[kind].get(h) ?? []), f]);
+    for (const kind of ['sure', 'maybe', 'later']) for (const h of hosts?.[kind] ?? []) if (!own.has(h.replace(/^www\./, ''))) contacts[kind].set(h, [...(contacts[kind].get(h) ?? []), f]);
   }
   const places = (list) => `${list.slice(0, 3).join(', ')}${list.length > 3 ? ` and ${list.length - 3} more` : ''}`;
   for (const [h, list] of contacts.sure) {
@@ -437,6 +482,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     if (!site.thirdParties[h]) report('output-third-party', W, `something is loaded from ${h}, which is not in data/third-party.json: ${places(list)}`);
     else if (['click', 'consent'].includes(loading)) report('output-third-party', W, `${h} is contacted at once, but only should be after ${loading === 'click' ? 'a click' : 'consent'}: ${places(list)}`);
   }
+  for (const [h, list] of contacts.later) if (!site.thirdParties[h] && !contacts.sure.has(h)) report('output-third-party', W, `an embed loads something from ${h}, which is not in data/third-party.json: ${places(list)}`);
   for (const [h, list] of contacts.maybe) if (!site.thirdParties[h] && !contacts.sure.has(h)) note('output-third-party', W, `${h} appears in a script, a form or a data attribute, and is not in data/third-party.json. Find out whether it is contacted: ${places(list)}`);
 
   // --- Images and CSS ---
