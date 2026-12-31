@@ -66,10 +66,10 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Independent reader for texts | ✅ Tested, once | The whole way from writing to publishing |
 | Several layouts | 🔨 Implemented, tried out with Astro | The conversation about a new layout |
 | Versions of a language for countries | 🔨 Implemented, tried out with Astro | The questions during setup and update |
-| Several domains | 🔨 Implemented, tried out with Astro | Real domains with certificates |
+| Several domains | ✅ Tested, with Astro and Firebase Hosting | Other ways to get online |
 | Rules for texts | 🔨 Implemented | Importing a real style guide |
 | Redirects and removed pages with `.htaccess` | 🔨 Implemented | Your own redirects on a real server, reading an existing file. Leading to `https` and `www` has worked on one |
-| Upload to Firebase Hosting, with redirects | 🔨 Implemented | A real project |
+| Upload to Firebase Hosting, with redirects and removed pages | ✅ Tested, on a real website with the plan Blaze | The plan Spark, the Firebase CLI, an upload with a removed page, undo |
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
 | Data from the Google Search Console, as a module of its own | 📋 Planned | |
 

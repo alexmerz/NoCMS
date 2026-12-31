@@ -73,7 +73,7 @@ What happens to old addresses when a page moves or is removed is a separate choi
 
 Firebase Hosting belongs to the Google Cloud. It delivers the website over HTTPS from servers around the world, and there is nothing to maintain. Your domain can stay with its present provider, you only change a few entries there.
 
-> This module is new and has not been tried out with a real project yet. Look closely after the first upload.
+> This module has been tried out with a real website and the plan Blaze. The plan Spark, an upload with removed pages and undoing an upload have not been tried yet. Look closely the first time.
 
 You need a Google account. Say: "Put the website on Firebase." Claude guides you through the project, the login and the domain. You log in yourself, in the browser.
 

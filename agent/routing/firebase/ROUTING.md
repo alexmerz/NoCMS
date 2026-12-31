@@ -2,7 +2,7 @@
 
 Puts the rules into the configuration of Firebase Hosting. Works only with a backend module that uploads to Firebase Hosting, such as [gcp-simple-firebase](../../backend/gcp-simple-firebase/BACKEND.md).
 
-**Not proven yet:** it follows the documentation of Firebase and has not been tried out with a real project. The open tests are in [TESTING.md](../../backend/gcp-simple-firebase/TESTING.md).
+**Tried out with a real website:** 301, redirects between domains, and 410 with Blaze. **Not tried yet:** 302, 307 and 308, and `urlStyle` `file`. The open tests are in [TESTING.md](../../backend/gcp-simple-firebase/TESTING.md).
 
 ## Capabilities
 
@@ -35,10 +35,12 @@ The rules are uploaded together with the files, and take effect at the same mome
 
 1. **Create them** for every site in a temporary directory outside of the website: `redirects`, and with `gone` also `rewrites`. Firebase uses the first rule that fits, so the order is:
    1. every entry in `data/redirects.json` whose `from` belongs to the domain of the site, for exactly this address in the form `urlStyle` prescribes, and not for those below. With `directory`, also without the slash at the end and with `index.html`.
-      308 is written as 301, 307 as 302. The stored status stays
+      Parameters such as `?a=1` are kept. 308 is written as 301, 307 as 302. The stored status stays
    2. with several domains, the redirects that lead from one domain to another, see [domains.md](../../skills/create-page/references/domains.md)
 
    An entry with 410 becomes a rewrite to the service. Without `gone`, it is left out, and Firebase answers with 404. Never use 404 for something else.
+
+   A redirect wins over a file at the same address, but a file wins over the rewrite for 410. So a removed page must not be in the output any more.
 2. **Show** what differs from the last upload as part of the plan of the backend module, and which rules take effect differently from how they are stored.
 3. **Hand them over** to the backend module.
 

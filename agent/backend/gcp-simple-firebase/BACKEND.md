@@ -2,8 +2,8 @@
 
 Brings the website to [Firebase Hosting](https://firebase.google.com/docs/hosting) in the Google Cloud: a worldwide CDN with HTTPS, without a server to maintain. The domain can stay with any provider.
 
-**Not proven yet:** this module follows the documentation of Firebase and has not been tried out with a real project. Say so during the setup, and check the live website thoroughly after the first upload.
-If the user wants to test the module for the plugin, follow [TESTING.md](TESTING.md).
+**Tried out with a real website:** the plan Blaze, the REST API, `urlStyle` `directory`, a preview, two uploads, and three domains, one of which only redirects. **Not tried yet:** the plan Spark, the Firebase CLI, `urlStyle` `file`, an upload with a removed page, undo, and
+"Schedule". Say so if the user needs one of these. The open tests are in [TESTING.md](TESTING.md).
 
 This module describes what has to be achieved. Which program is used is decided on the computer of the user, see "Tools".
 
@@ -34,6 +34,8 @@ This module describes what has to be achieved. Which program is used is decided 
 
    Spark is enough for most small websites, and is the suggestion if the user is unsure. Blaze is right if the website must never be switched off, or if 410 matters. The way back is possible. Never choose Blaze for the user, never link a
    billing account, and recommend a budget alert with a small amount, such as 5 $, before the first upload.
+
+   A Google Cloud project that already has a billing account is on Blaze as soon as Firebase is added. For Spark, the user has to unlink the billing account first, or create a new project.
 2. **Limits.** Tell the user before they decide: only the redirects 301 and 302 are possible. 308 becomes 301 and 307 becomes 302. For visitors who open a page, there is no difference, only forms could lose what was entered. See the
    overview in the routing module.
 3. **Project.** The user creates it in the [Firebase console](https://console.firebase.google.com), accepts the terms and activates Hosting there. Google Analytics is not needed. The id of the project cannot be changed later. It is normally
@@ -50,10 +52,11 @@ This module describes what has to be achieved. Which program is used is decided 
    | `domains` | only with several | The site of every further domain, see "Several domains" |
 
 6. **Look around.** If the site already has a release, show the user what is there. **An upload always replaces the complete content of a site.** If it is not from this website, stop and ask whether another site should be used.
-7. **Domain.** When the website works at `<site>.web.app`, connect the domain in the console, under Hosting. It names the DNS records, and the user enters them at the provider of the domain. Explain this for their provider. Point out:
-   - Records of the old hosting for the same name have to go. Email (`MX`) and other names stay as they are.
+7. **Domain.** When the website works at `<site>.web.app`, connect the domain in the console, under Hosting. It names the DNS records, and the user enters them at the provider of the domain. Explain this for their provider. On 2026-12-30, these were an `A` record and a `TXT` record for the
+   domain, and a `CNAME` record for `www`. Point out:
+   - Records of the old hosting for the same name have to go, also a redirect or a parking page of the provider. Email (`MX`, and `TXT` records such as SPF) and other names stay as they are.
    - If a website is already online at the domain, use the advanced setup, which creates the certificate first, so that there is no interruption.
-   - The record that proves the ownership has to stay, otherwise the certificate is not renewed. It can take up to 24 hours until everything works.
+   - The record that proves the ownership has to stay, otherwise the certificate is not renewed. It can take up to 24 hours until everything works. In the test, it took about two hours at most.
    - Add the variant with or without `www.` as well, as a redirect to `baseUrl`. The console offers that.
 8. **Releases.** Every upload stays as a release and uses storage. Suggest keeping only the last 10, a setting of the site in the console.
 9. **Privacy.** Google delivers the website and sees the IP addresses of visitors. Say that this probably belongs into the privacy notice of the website. Do not write legal texts yourself.
@@ -65,7 +68,9 @@ The tool must be able to: log in as the user without a password in the chat or a
 | Available | Possible way |
 | --- | --- |
 | [Firebase CLI](https://firebase.google.com/docs/cli) | Deploys the prepared directory, see "Deploy". There is a version as a single file, and one for Node.js |
-| `gcloud`, or another way to get a token of the user | The [REST API](https://firebase.google.com/docs/hosting/api-deploy) of Hosting |
+| `gcloud`, or another way to get a token of the user | The [REST API](https://firebase.google.com/docs/hosting/api-deploy) of Hosting, with the project in the header `x-goog-user-project`. A short script is enough: create a version with the rules, `populateFiles`, upload the missing files, finalize, release |
+
+The login can expire, in some organizations every day. Check it before an upload starts.
 
 Install nothing unasked. Do not create a key file of a service account: it would be a permanent password on the disk. Never ask for a token, and never show one.
 
@@ -90,7 +95,8 @@ node scripts/prepare.mjs <directory of the website> --out <new directory> --rule
 Compare with the record of the last upload, `gcp-simple-firebase.json` in the directory of `storage`, and show for every site: project, site and address, the number and names of new, changed and **removed** files, and the rules that change. The script
 prints this. Without a record, or if the newest release of the site is not the recorded one, say that everything on the site is replaced and that it is not known what is lost.
 
-Offer a **preview**: a separate address with exactly this content, for example `firebase hosting:channel:deploy <name>`. It expires on its own. Everyone who knows the address can open it, so it is not for secrets.
+Offer a **preview**: a separate address with exactly this content, for example `firebase hosting:channel:deploy <name>`. It expires on its own. Everyone who knows the address can open it, so it is not for secrets. Say that this includes the address and email in a legal notice. Search engines are told not to index it.
+With several domains, the language selection and the redirects lead to the real domains, so out of the preview, and to nothing while they are not connected. Tell the user before they look at it.
 
 Then ask. One consent covers new, changed and removed files and the rules of all sites shown, because Firebase replaces everything at once. If the user does not want a file removed, it has to stay in the output.
 
@@ -115,8 +121,7 @@ domain is not enough for this, unless the domain leads to the start page and not
 
 ## Schedule
 
-Only for planned publications, see the [publish-later](../../skills/publish-later/SKILL.md) skill. Hosting itself has no function for it, but uploading and releasing are separate steps in the [REST API](https://firebase.google.com/docs/hosting/api-deploy). **Not proven yet**, like the
-whole module: say so, and try it out with a second site first.
+Only for planned publications, see the [publish-later](../../skills/publish-later/SKILL.md) skill. Hosting itself has no function for it, but uploading and releasing are separate steps in the [REST API](https://firebase.google.com/docs/hosting/api-deploy). **Not proven yet:** say so, and try it out with a second site first.
 
 **A task for Claude** uses the steps under "Deploy" and works with both plans. The login has to be still valid at that time.
 
