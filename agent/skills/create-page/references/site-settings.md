@@ -26,6 +26,7 @@ Part of the [data format](data-format.md).
 | `changeInfo` | What visitors see of `changes` by default: `none`, `date`, `count` or `list`, see [public-changes.md](public-changes.md). Default: `date` |
 | `externalLinksNewTab` | `true` or `false`: whether links to other websites open in a new tab. Default: `true`, also if the field is missing |
 | `authorPages` | `true` or `false`: whether authors have pages of their own, see [authors.md](authors.md). Default: `true`, also if the field is missing |
+| `embedOverlay` | `true` or `false`: whether embeds from others are hidden behind an overlay until the visitor turns them on. `false` if something else takes care of it, such as a CMP, see [embedding.md](embedding.md). Default: `true`, also if the field is missing |
 | `overviewArchive` | Whether long overviews get archive pages: `none`, `month` or `week`, see [archives.md](archives.md). Default: `none`, also if the field is missing |
 | `siteArchive` | Whether there is an archive of all articles across the categories: `none`, `month` or `week`, see [archives.md](archives.md). Default: `none`, also if the field is missing |
 | `overviewLimit` | How many of the newest articles an overview or author page lists: a number, or `all`. The user decides it, see [archives.md](archives.md) |
@@ -49,4 +50,5 @@ Each language has these fields:
 | `authorPath` | First part of the address of author pages, e.g. `authors` |
 | `archivePath` | Only with `siteArchive`: address of the archive of the whole website, e.g. `archive` |
 | `aboutPage` | Optional: page introducing the publisher, relative to `data/pages/<language>/` |
-| `strings` | Fixed texts for the output. The render module defines which ones. Every language needs all of them, those beginning with `archive` only with archive pages, see [archives.md](archives.md) |
+| `embedOverviewPage` | Optional: page that always shows which embeds the visitor has turned on, such as the privacy policy, relative to `data/pages/<language>/`, see [embedding.md](embedding.md) |
+| `strings` | Fixed texts for the output. The render module defines which ones. Every language needs all of them, those beginning with `archive` only with archive pages, see [archives.md](archives.md), those beginning with `embed` only with overlays, see [embedding.md](embedding.md) |

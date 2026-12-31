@@ -100,9 +100,13 @@ Every template gets `page`. The most important values:
 | `link('about.md')`, `link('category:web')` | Address of a page, category (`category:`), tag (`tag:`) or author (`author:`) or the archive of the whole website (`archive:all`) in the same language, or `link('de/ueber.md')` in another one. A full URL if it is at another domain |
 | `external('https://…')` | Attributes for a link to another website according to `externalLinksNewTab`: `<a {...page.external('…')}>` |
 | `image('logo.svg')` | An image from `data/media/`, for `<Image image={…} plain />`. Name it in `templateImages` |
+| `embed('<iframe …>')` | HTML of an embed behind its overlay, normally by way of `<Embed>`, see below |
 | `root` | Path to the top level, for files from `design/public/` |
 
-`Head`, `Image` and `Content` are in `design/nocms/components/`.
+`Head`, `Image`, `Content` and `Embed` are in `design/nocms/components/`.
+
+**Embeds from others:** The program puts the overlay described in [embedding.md](../../skills/create-page/references/embedding.md) in place of every embed in a text or block by itself, together with the list of what is turned on and `embeds.js`. If something is missing for it, such as `privacyUrl`, it stops and names it. In a template of the
+design, place the code in `<Embed page={page}>…</Embed>`, with `is:inline` on scripts. How it looks is decided by the rules for `.embed`, `.embed-overview` and `[role="switch"]` in `styles/style.css`.
 
 ### Layouts
 

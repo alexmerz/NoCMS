@@ -29,7 +29,7 @@ One version of each language is the default version. The others name it in `fall
 | --- | --- |
 | Pages and articles | The published page of the default version, at the same path below `/de-at/`. An unpublished page of its own changes nothing yet |
 | Blocks | The block of the default version, also in pages of its own |
-| `navigation`, `tagPath`, `authorPath`, `archivePath`, `aboutPage`, `description`, and each text in `strings` | The value of the default version |
+| `navigation`, `tagPath`, `authorPath`, `archivePath`, `aboutPage`, `embedOverviewPage`, `description`, and each text in `strings` | The value of the default version |
 | Texts per language, such as labels and slugs of categories and tags, texts of authors, images and fields | The text of the default version. Only add a text for the country where it differs |
 
 - Links in shown texts stay in the country version, as long as it has the page.

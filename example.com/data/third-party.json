@@ -1,0 +1,39 @@
+{
+  "www.youtube-nocookie.com": {
+    "provider": "Google Ireland Limited, Ireland",
+    "service": "YouTube",
+    "purpose": "Videos on the page about embedded content",
+    "loading": "click",
+    "privacyUrl": {
+      "en": "https://policies.google.com/privacy?hl=en",
+      "de": "https://policies.google.com/privacy?hl=de"
+    },
+    "privacyPolicy": "done",
+    "consentTool": "not-needed",
+    "checked": "2026-12-31T14:55:00+01:00"
+  },
+  "platform.x.com": {
+    "provider": "X Internet Unlimited Company, Ireland",
+    "service": "X",
+    "purpose": "A post on the page about embedded content",
+    "loading": "click",
+    "privacyUrl": {
+      "en": "https://x.com/en/privacy",
+      "de": "https://x.com/de/privacy"
+    },
+    "privacyPolicy": "done",
+    "consentTool": "not-needed",
+    "checked": "2026-12-31T14:55:00+01:00"
+  },
+  "www.openstreetmap.org": {
+    "provider": "OpenStreetMap Foundation, United Kingdom",
+    "service": "OpenStreetMap",
+    "purpose": "Map on the page about embedded content, as an example without an overlay",
+    "loading": "always",
+    "privacyUrl": "https://osmfoundation.org/wiki/Privacy_Policy",
+    "overlay": false,
+    "privacyPolicy": "done",
+    "consentTool": "not-needed",
+    "checked": "2026-12-31T14:55:00+01:00"
+  }
+}

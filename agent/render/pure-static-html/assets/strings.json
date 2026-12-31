@@ -36,6 +36,12 @@
   "archiveOlder": "Older: {period}",
   "archiveAll": "All articles",
   "archiveAllDescription": "All articles of {name}, newest first",
+  "embedNotice": "This is content from {provider}. When you turn it on, your browser connects to {provider} and sends at least your IP address there. This applies to all content from {provider} on this website and is remembered in this browser until you turn it off.",
+  "embedPrivacy": "Privacy policy of {provider}",
+  "embedLink": "Open at {provider}",
+  "embedSwitch": "Show content from {provider}",
+  "embedOverview": "Embedded content you have turned on",
+  "embedNone": "So far, you have not turned on any embedded content.",
   "notFound": "Page not found",
   "notFoundText": "There is nothing at this address, or no longer."
 }

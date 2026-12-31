@@ -5,6 +5,19 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.19.0
+
+- Embeds from others, such as videos, posts and maps, are hidden behind an overlay until the visitor turns them on. The overlay names the provider and links to its privacy policy, and can show a sentence or an image as a preview. The choice counts for all embeds of the provider on the website, stays in the browser of the visitor, and can be taken back
+  at the embed or in a list of everything that is turned on. The render modules do this by themselves, for embeds in texts and blocks. In the design, there is the component `Embed` for `astro`.
+- `embedOverlay` set to `false` turns it off for websites with a mechanism of their own, such as a CMP. `"overlay": false` in `data/third-party.json` exempts a single server. Both are decided by the user.
+- New fields in `data/third-party.json`: `service`, `privacyUrl` and `overlay`. New setting `embedOverviewPage` in every language: a page that always shows the list, such as the privacy policy.
+- New texts in `strings`, only needed with overlays: `embedNotice`, `embedPrivacy`, `embedLink`, `embedSwitch`, `embedOverview` and `embedNone`.
+- `astro`: values of blocks are now escaped within HTML as well.
+- Everything is described under "Overlays" in `skills/create-page/references/embedding.md`.
+
+**Websites:** nothing to do without embeds from others in texts or blocks. Otherwise ask the user once who takes care of them, see the table under "Overlays". With the overlay, add `service` and `privacyUrl` to their servers in `data/third-party.json`, set `loading` to `click`, and translate the new texts into every language. Until this is decided, `astro` stops and names
+what is missing. For `astro`: replace `design/nocms/`, and add the rules for `iframe`, `.embed`, `.embed-overview` and `[role="switch"]` from `src/styles/style.css`. For `pure-static-html`: copy `assets/embeds.js` to `design/`, and add the same rules from `assets/style.css`.
+
 ## 0.18.0
 
 - New optional module `nocms-search-console`, a plugin of its own in the same marketplace: it compares the data of the Google Search Console with the content of the website, suggests improvements and makes those the user agrees to. Whoever does not install it has nothing of it. See `docs/search-console.md` in the repository.

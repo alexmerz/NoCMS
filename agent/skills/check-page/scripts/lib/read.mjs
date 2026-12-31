@@ -1,6 +1,7 @@
 // Reads the files of a website without any package
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { decode, parseHtml } from './embeds.mjs';
 
 export const readText = (file) => readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 export const listFiles = (directory, skip = []) => {
@@ -105,54 +106,7 @@ export const names = (cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1])
 
 // --- HTML ----------------------------------------------------------------------------------------
 
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', ndash: '–', mdash: '—', hellip: '…', copy: '©', shy: '\u00ad', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', bdquo: '„', middot: '·', rsaquo: '›' };
-export const decode = (text) => text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : dec ? String.fromCodePoint(Number(dec)) : ENTITIES[name] ?? all));
-const VOID = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
-
-export function parseHtml(html) {
-  const elements = []; // { tag, attrs, parent, open, close, text }, in the order of the document
-  const texts = []; // { text, parent }
-  const problems = [];
-  const stack = [];
-  const token = /<!--[\s\S]*?-->|<!doctype[^>]*>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
-  let last = 0;
-  const addText = (raw) => { if (raw) texts.push({ text: decode(raw), parent: stack.at(-1), at: elements.length }); };
-  for (let m; (m = token.exec(html)); ) {
-    addText(html.slice(last, m.index));
-    last = token.lastIndex;
-    if (!m[2]) continue;
-    const tag = m[2].toLowerCase();
-    if (m[1]) {
-      const i = stack.findLastIndex((e) => e.tag === tag);
-      if (i < 0) { problems.push(`</${tag}> without a beginning`); continue; }
-      for (const e of stack.splice(i)) { e.end = elements.length; if (e.tag !== tag) problems.push(`<${e.tag}> is not closed`); }
-      continue;
-    }
-    const attrs = {};
-    for (const a of m[3].matchAll(/([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) attrs[a[1].toLowerCase()] = decode(a[2] ?? a[3] ?? a[4] ?? '');
-    const element = { tag, attrs, parent: stack.at(-1), start: elements.length, end: undefined };
-    elements.push(element);
-    if (VOID.has(tag) || m[3].trimEnd().endsWith('/')) { element.end = elements.length; continue; }
-    if (tag === 'script' || tag === 'style') {
-      const end = html.toLowerCase().indexOf(`</${tag}`, last);
-      element.raw = html.slice(last, end < 0 ? undefined : end);
-      element.end = elements.length;
-      last = end < 0 ? html.length : html.indexOf('>', end) + 1;
-      token.lastIndex = last;
-      continue;
-    }
-    stack.push(element);
-  }
-  addText(html.slice(last));
-  for (const e of stack) e.end = elements.length;
-  const inside = (e, outer) => { if (!outer) return true; for (let x = e; x; x = x.parent) if (x === outer) return true; return false; };
-  return {
-    elements, problems, inside,
-    all: (test) => elements.filter(typeof test === 'string' ? (e) => e.tag === test : test),
-    first: (test) => elements.find(typeof test === 'string' ? (e) => e.tag === test : test),
-    text: (outer, without = () => false) => texts.filter((t) => inside(t.parent, outer) && !(() => { for (let x = t.parent; x && x !== outer; x = x.parent) if (without(x)) return true; return false; })()).map((t) => t.text).join(''),
-  };
-}
+export { decode, parseHtml };
 
 export function xmlProblem(text) {
   const stack = [];

@@ -11,6 +11,7 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 ## Setup for a new website
 
 - Copy `assets/page.html`, `assets/block.html`, `assets/redirect.html` and `assets/style.css` to `design/`.
+- With overlays for embeds, also `assets/embeds.js`, see [EMBEDS.md](EMBEDS.md).
 - Copy the texts from `assets/strings.json` to the `strings` of every language in `data/site.json`
   and translate them. Keep the parts in braces such as `{authors}`.
 
@@ -36,7 +37,8 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 | `config/fields.json` | All pages with a changed field |
 | `config/rules.md` | Whatever the changed rule affects |
 | `design/redirect.html` | All forwarding pages, with `rootPage` `redirect` also `www-public/index.html` |
-| `design/style.css` | Only `www-public/style.css` |
+| `design/style.css`, `design/embeds.js` | Only the copy in `www-public/` |
+| `data/third-party.json` | All pages with an embed of the changed server |
 
 When a page is removed or unpublished, remove its HTML file and generate everything again that the table
 names for it. If a category, tag or author has no published article left, remove its page.
@@ -51,7 +53,7 @@ Every generated file contains the comment `Made with Text-Centipede NoCMS`, invi
 | `sitemap.xml`, `feed.xml` | `<!-- Made with Text-Centipede NoCMS -->` in a line of its own directly after the XML declaration, which has to stay first |
 | `robots.txt` | `# Made with Text-Centipede NoCMS` as the first line |
 
-`style.css` and images are only copied and stay as they are.
+`style.css`, `embeds.js` and images are only copied and stay as they are.
 
 ## HTML pages
 
@@ -292,6 +294,8 @@ The credit is inserted into `imageCredit` from `strings`. Parts that should not 
 the class `visually-hidden`, so only screen readers present them. For decoration, leave out the hidden parts,
 and the `<figcaption>` if it is empty.
 
+**Embeds:** If the text, a block or a template contains code that loads something from another server, read [EMBEDS.md](EMBEDS.md). Unless the website has decided otherwise, a placeholder takes its place.
+
 **Images in templates:** `{{image.<file name>}}` in `design/page.html`, for example `{{image.logo.svg}}`, stands
 for an image from `data/media/`. Without an addition, nothing but the image is visible.
 `{{image.logo.svg show=title,credit}}` makes parts visible. The output is `<img>` followed by the same spans,
@@ -317,6 +321,7 @@ then be read out with all metadata.
   a different address.
   With `sitemapSplit`, it is a `<sitemapindex>` naming the parts described in [archives.md](../../skills/create-page/references/archives.md), each with the latest `<lastmod>` of its entries. All of them have the comment from above.
 - `style.css`: copy of `design/style.css`.
+- `embeds.js`: copy of `design/embeds.js`, only if a page has an overlay.
 - `media/`: the images in use in the sizes described in [IMAGES.md](IMAGES.md), without the `.json` files.
 - `robots.txt`: allows everything and names the address of the sitemap.
 - The error page, only if `errorPage` of the backend module names a file: from `design/page.html` in the primary language, with `<h1>` and the text `notFound`, `<p class="abstract">` with `notFoundText`, and a link to

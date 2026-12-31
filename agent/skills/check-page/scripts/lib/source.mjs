@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { codeIn, runsScript } from './embeds.mjs';
+import { codeIn, covered, runsScript } from './embeds.mjs';
 import { DEFAULT_LIMIT, archiveProblems, textsNeeded } from './periods.mjs';
 import { baseOf, regionOf, undecided } from './regions.mjs';
 import { imageSize, letters, listFiles, readText } from './read.mjs';
@@ -73,6 +73,7 @@ export function checkSource(site, { report, note, left, now: time }) {
     const long = [...site.overviews, ...site.profiles].filter((o) => o.shown.length > DEFAULT_LIMIT);
     if (long.length) note('archive-settings', S, `${long.length} ${long.length === 1 ? 'page lists' : 'pages list'} more than ${DEFAULT_LIMIT} articles, such as ${long[0].address}. Ask the user once: archive pages, only the newest ones, or all ("overviewLimit": "all")`);
   }
+  if (config.embedOverlay !== undefined && !flag(config.embedOverlay)) report('embed-overlay', S, '"embedOverlay" must be true or false');
   if (config.authorPages !== undefined && !flag(config.authorPages)) report('author-pages-setting', S, '"authorPages" must be true or false');
   const version = JSON.parse(readText(path.join(site.plugin, '.claude-plugin/plugin.json'))).version;
   if (config.pluginVersion !== version) note('plugin-version', S, `the website was brought in line with version ${config.pluginVersion ?? '(none)'}, the plugin is ${version}. The setup skill brings it up to date`);
@@ -101,7 +102,7 @@ export function checkSource(site, { report, note, left, now: time }) {
   }
 
   const stringsFile = ['assets/strings.json', 'assets/design/nocms/strings.json'].map((f) => path.join(site.plugin, 'render', config.render ?? '?', f)).find(existsSync);
-  const strings = textsNeeded(stringsFile ? Object.keys(JSON.parse(readText(stringsFile))) : [], config);
+  const strings = textsNeeded(stringsFile ? Object.keys(JSON.parse(readText(stringsFile))) : [], config, site.overlays);
   for (const [l, language] of Object.entries(config.languages)) {
     if (!site.byName[`${l}/index.md`]) report('language-complete', `data/pages/${l}/`, 'index.md is missing');
     for (const key of ['label', 'description', 'navigation', 'tagPath', 'authorPath', 'strings']) if (language[key] === undefined) report('settings', S, `"${key}" of the language ${l} is missing`);
@@ -117,6 +118,7 @@ export function checkSource(site, { report, note, left, now: time }) {
       const reserved = `${l}/${language[key]}`;
       if (site.addresses.has(reserved)) report('address-unique', site.addresses.get(reserved), `uses the address ${reserved}, which belongs to "${key}"`);
     }
+    if (language.embedOverviewPage && !site.byName[`${l}/${language.embedOverviewPage}`]?.live) report('embed-overlay', S, `"embedOverviewPage" of ${l} is not a published page: ${language.embedOverviewPage}`);
     if (language.aboutPage && !site.byName[`${l}/${language.aboutPage}`]?.live) report('publisher', S, `"aboutPage" of ${l} is not a published page: ${language.aboutPage}`);
   }
 
@@ -163,6 +165,8 @@ export function checkSource(site, { report, note, left, now: time }) {
     for (const [k, [required]] of Object.entries(site.defined.thirdParty)) if (required === 'yes' && !e?.[k]) report('third-party', T, `${host}: "${k}" is missing`);
     for (const k of Object.keys(e ?? {})) if (!site.defined.thirdParty[k]) report('third-party', T, `${host}: there is no field "${k}"`);
     if (e?.checked) checkTime(e.checked, T, 'checked');
+    if (e?.overlay !== undefined && !flag(e.overlay)) report('third-party', T, `${host}: "overlay" must be true or false`);
+    if (e?.privacyUrl !== undefined) for (const l of site.languages) { const url = typeof e.privacyUrl === 'string' ? e.privacyUrl : e.privacyUrl?.[l]; if (!/^https?:\/\/[^/]+/.test(url ?? '')) { report('third-party', T, `${host}: "privacyUrl" is not a full address${typeof e.privacyUrl === 'string' ? '' : ` in the language ${l}`}`); if (typeof e.privacyUrl === 'string') break; } }
     if (e?.loading && !['always', 'click', 'consent'].includes(e.loading)) report('third-party', T, `${host}: "loading" cannot be "${e.loading}"`);
     for (const [k, what] of [['privacyPolicy', 'the privacy policy'], ['consentTool', 'the consent tool']]) if (e?.[k] === 'open') note('third-party', T, `${host}: ${what} is still open`); else if (e?.[k] && !['done', 'not-needed'].includes(e[k])) report('third-party', T, `${host}: "${k}" cannot be "${e[k]}"`);
   }
@@ -269,6 +273,13 @@ export function checkSource(site, { report, note, left, now: time }) {
     });
     for (const k of code.kinds) if (!confirmed.kinds.has(k)) report('embeds', where, `the text contains ${{ html: 'HTML', css: 'CSS', script: 'a script' }[k]} that is not confirmed. Ask the user, and take it out without a yes`);
     for (const h of code.hosts) if (!confirmed.hosts.has(h)) report('embeds', where, `code in the text contacts ${h}, which is not confirmed`);
+    if (config.embedOverlay !== false) for (const h of covered(code.doc, site.thirdParties, site.isOwn)) {
+      const party = site.thirdParties[h];
+      if (!party) continue; // reported above
+      const lacks = ['service', 'privacyUrl'].filter((k) => !party[k]);
+      if (lacks.length) report('embed-overlay', where, `${h} gets an overlay, for which data/third-party.json has no ${lacks.map((k) => `"${k}"`).join(' and ')}. Ask the user, also whether it needs none`);
+      else if (party.loading !== 'click') report('embed-overlay', where, `${h} gets an overlay, so its "loading" must be "click", not "${party.loading}"`);
+    }
     if (meta.embeds?.length && !code.kinds.size) note('embeds', where, 'the text contains no code any more, so "embeds" can go');
     for (const x of p.md.links) if (runsScript(x.target)) report('embeds', where, `a link runs a script: ${x.target.slice(0, 60)}`);
     // reviews
@@ -288,6 +299,7 @@ export function checkSource(site, { report, note, left, now: time }) {
       else use(target.slice(11));
       if (image.show !== undefined) showValues(image.show, where, `{show=${image.show}}`);
     }
+    for (const e of code.doc.elements) { const name = e.attrs['data-preview-image']; if (!name || name.startsWith('{')) continue; if (site.mediaFiles.includes(name)) use(name); else report('links', where, `the image of the preview does not exist: ${name}`); }
     for (const link of p.md.links) {
       if (link.rel !== undefined && link.rel.split(',').some((r) => !['sponsored', 'nofollow', 'ugc'].includes(r.trim()))) report('link-rel', where, `{rel=${link.rel}}`);
       const target = link.target.split('#')[0];

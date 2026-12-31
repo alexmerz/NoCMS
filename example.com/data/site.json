@@ -2,7 +2,7 @@
   "name": "Example.com",
   "baseUrl": "https://example.com",
   "formatVersion": 1,
-  "pluginVersion": "0.18.0",
+  "pluginVersion": "0.19.0",
   "render": "pure-static-html",
   "store": "files",
   "backend": "manual",
@@ -14,6 +14,7 @@
   "imageInfo": ["description", "credit"],
   "changeInfo": "date",
   "externalLinksNewTab": true,
+  "embedOverlay": true,
   "overviewArchive": "none",
   "siteArchive": "none",
   "overviewLimit": 20,
@@ -38,6 +39,7 @@
       "tagPath": "tags",
       "authorPath": "authors",
       "aboutPage": "about.md",
+      "embedOverviewPage": "privacy.md",
       "strings": {
         "skip": "Skip to content",
         "navigation": "Main navigation",
@@ -76,6 +78,12 @@
         "archiveOlder": "Older: {period}",
         "archiveAll": "All articles",
         "archiveAllDescription": "All articles of {name}, newest first",
+        "embedNotice": "This is content from {provider}. When you turn it on, your browser connects to {provider} and sends at least your IP address there. This applies to all content from {provider} on this website and is remembered in this browser until you turn it off.",
+        "embedPrivacy": "Privacy policy of {provider}",
+        "embedLink": "Open at {provider}",
+        "embedSwitch": "Show content from {provider}",
+        "embedOverview": "Embedded content you have turned on",
+        "embedNone": "So far, you have not turned on any embedded content.",
         "notFound": "Page not found",
         "notFoundText": "There is nothing at this address, or no longer."
       }
@@ -91,6 +99,7 @@
       "tagPath": "schlagwoerter",
       "authorPath": "autoren",
       "aboutPage": "ueber.md",
+      "embedOverviewPage": "datenschutz.md",
       "strings": {
         "skip": "Zum Inhalt springen",
         "navigation": "Hauptnavigation",
@@ -129,6 +138,12 @@
         "archiveOlder": "Älter: {period}",
         "archiveAll": "Alle Artikel",
         "archiveAllDescription": "Alle Artikel von {name}, die neuesten zuerst",
+        "embedNotice": "Hier steht ein Inhalt von {provider}. Wenn du ihn einschaltest, verbindet sich dein Browser mit {provider} und überträgt mindestens deine IP-Adresse dorthin. Das gilt für alle Inhalte von {provider} auf dieser Webseite und wird in diesem Browser gespeichert, bis du es wieder ausschaltest.",
+        "embedPrivacy": "Datenschutzerklärung von {provider}",
+        "embedLink": "Bei {provider} öffnen",
+        "embedSwitch": "Inhalte von {provider} anzeigen",
+        "embedOverview": "Eingebettete Inhalte, die du eingeschaltet hast",
+        "embedNone": "Bisher hast du keine eingebetteten Inhalte eingeschaltet.",
         "notFound": "Seite nicht gefunden",
         "notFoundText": "Unter dieser Adresse gibt es nichts oder nichts mehr."
       }
