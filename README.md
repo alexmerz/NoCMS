@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.16.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.16.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -70,7 +70,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Several domains | ✅ Tested, with Astro and Firebase Hosting | Other ways to get online |
 | Rules for texts | 🔨 Implemented | Importing a real style guide |
 | Redirects and removed pages with `.htaccess` | 🔨 Implemented | Your own redirects on a real server, reading an existing file. Leading to `https` and `www` has worked on one |
-| Upload to Firebase Hosting, with redirects and removed pages | ✅ Tested, on a real website with the plan Blaze | The plan Spark, the Firebase CLI, an upload with a removed page, undo |
+| Upload to Firebase Hosting, with redirects and removed pages | ✅ Tested, on a real website with the plan Blaze | The plan Spark, the Firebase CLI, undo at the live website |
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
 | Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
 | Data from the Google Search Console, as a module of its own | 📋 Planned | |

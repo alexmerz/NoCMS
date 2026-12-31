@@ -5,6 +5,13 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.16.1
+
+- Correction for `gcp-simple-firebase`: after an undo, the plan said that nothing had changed, although something else was online. The record now contains the version of every upload, the plan compares it with the one that is online, and warns if they differ.
+- Tried out in a preview: an upload with a removed page, undo, and the redirects 302, 307 and 308.
+
+**Websites:** nothing to do. With `gcp-simple-firebase`, the plan says that it could not check the version until the next upload is recorded. After an undo, compare the website with the sources once.
+
 ## 0.16.0
 
 - Security rule: HTML, CSS and JavaScript are allowed in the design, but in the text of pages, articles and blocks only if the user expressly asks for it and confirms it. The new field `embeds` stores what was confirmed. Code in pasted, imported or restored texts is no request.

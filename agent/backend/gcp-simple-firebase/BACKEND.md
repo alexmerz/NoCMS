@@ -2,7 +2,7 @@
 
 Brings the website to [Firebase Hosting](https://firebase.google.com/docs/hosting) in the Google Cloud: a worldwide CDN with HTTPS, without a server to maintain. The domain can stay with any provider.
 
-**Tried out with a real website:** the plan Blaze, the REST API, `urlStyle` `directory`, a preview, two uploads, and three domains, one of which only redirects. **Not tried yet:** the plan Spark, the Firebase CLI, `urlStyle` `file`, an upload with a removed page, undo, and
+**Tried out with a real website:** the plan Blaze, the REST API, `urlStyle` `directory`, two uploads, and three domains, one of which only redirects. In a preview: an upload with a removed page, and undo. **Not tried yet:** the plan Spark, the Firebase CLI, `urlStyle` `file`, undo at the live website, and
 "Schedule". Say so if the user needs one of these. The open tests are in [TESTING.md](TESTING.md).
 
 This module describes what has to be achieved. Which program is used is decided on the computer of the user, see "Tools".
@@ -87,10 +87,13 @@ Create a new, empty directory outside of the website, which contains exactly wha
 [scripts/prepare.mjs](scripts/prepare.mjs) does this and needs only Node.js 18 or newer:
 
 ```sh
-node scripts/prepare.mjs <directory of the website> --out <new directory> --rules <file of the routing module>
+node scripts/prepare.mjs <directory of the website> --out <new directory> --rules <file of the routing module> --online sites/<site>/versions/<id>
 ```
 
 ### Plan
+
+Before, ask Firebase for the version of the newest release in the channel `live` of every site, such as with `GET sites/<site>/channels/live/releases?pageSize=1`, and name it in `--online`, once for every site. The record only knows the uploads of this website, not an undo or an upload
+from elsewhere. Without this, the plan can be empty although something else is online.
 
 Compare with the record of the last upload, `gcp-simple-firebase.json` in the directory of `storage`, and show for every site: project, site and address, the number and names of new, changed and **removed** files, and the rules that change. The script
 prints this. Without a record, or if the newest release of the site is not the recorded one, say that everything on the site is replaced and that it is not known what is lost.
@@ -104,9 +107,9 @@ Then ask. One consent covers new, changed and removed files and the rules of all
 
 1. Deploy the prepared directory, only Hosting, for example `firebase deploy --only hosting` in this directory. Visitors get the new state at once, with files and rules together. With several domains, the order is: the domain that gets a language first.
 2. Stop at an error and find out what is online. A site without a new release still shows the old state.
-3. Record the upload only for the sites that worked: `node scripts/prepare.mjs <directory of the website> --out <directory> --record`, with `--only <host>` for a single one. Then delete the prepared directory.
+3. Record the upload only for the sites that worked: `node scripts/prepare.mjs <directory of the website> --out <directory> --record --version sites/<site>/versions/<id>`, with `--version` for every site and `--only <host>` for a single one. Then delete the prepared directory.
 
-The record contains `project`, and for every site `time`, `files` (path and SHA-256) and `rules`. It contains no secrets. If it is lost, nothing is broken, only the next plan cannot name differences.
+The record contains `project`, and for every site `time`, `version` (the id Firebase gave the uploaded version), `files` (path and SHA-256) and `rules`. It contains no secrets. If it is lost, nothing is broken, only the next plan cannot name differences.
 
 ## Several domains
 
@@ -154,5 +157,5 @@ The website stays reachable at `<site>.web.app` as well. The canonical URL tells
 ## Undo
 
 - **The state before an upload:** Firebase keeps earlier releases. Roll back in the console, or let the tool release the earlier version again, after consent. This includes the rules. The record then no longer fits, so say in the next plan that it is
-  not reliable. The sources do not change, so the next upload would bring the changes back.
+  not reliable: `--online` finds this out. With the REST API, create a release with the name of the earlier version, and leave out `type`, otherwise it is refused. The sources do not change, so the next upload would bring the changes back.
 - **An earlier state of the content:** restore it with the `history` skill, generate and deploy again.

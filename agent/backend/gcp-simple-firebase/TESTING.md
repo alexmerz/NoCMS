@@ -21,11 +21,9 @@ The checks under "Verify" of both modules apply to every upload. In addition:
 | Status 410 with Spark | The address answers with 404, and Claude has said so before |
 | Setup | Does Claude explain the plans, their limits and the restriction to 301 and 302 before the user decides? Are the present prices looked up? Is the order of the steps right, and is anything missing in the console? |
 | Firebase CLI | Does it accept the prepared directory with `firebase.json`, `.firebaserc` and the targets as it is? |
-| 307 and 308 | They arrive as 302 and 301, and the plan names them |
 | `urlStyle` `file` | The addresses from the sitemap return 200 without a detour, unknown ones 404 with the error page |
-| Upload with a removed page | The plan names exactly this file, and it is really gone. With `gone`, its address answers with 410 |
 | Preview | Does the address expire on its own? |
-| Undo | Are files **and** rules those of the earlier release? Does the next plan say that the record is not reliable? |
+| Undo at the live website | Are files **and** rules those of the earlier release? Does the next plan warn that another version is online? The first worked in a preview |
 | Error during an upload | Does the old state stay online, and does the record not claim anything else? |
 | Certificate | Is it renewed on its own? |
 | Costs and limits | Does the console show what BACKEND.md says about storage and transfer? Which limit of transfer applies, per day or per month? |

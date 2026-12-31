@@ -1,7 +1,9 @@
 // Prepares an upload to Firebase Hosting as described in BACKEND.md. Changes nothing online, needs no packages.
 //
-//   node prepare.mjs <website> --out <new directory> [--rules <file>]     copies the files, writes the configuration and shows the plan
-//   node prepare.mjs <website> --out <directory> --record [--only <host>] after the upload: remembers what is online
+//   node prepare.mjs <website> --out <new directory> [--rules <file>] [--online <version>]…      copies the files, writes the configuration and shows the plan
+//   node prepare.mjs <website> --out <directory> --record [--only <host>] [--version <version>]… after the upload: remembers what is online
+//
+// <version> is the name Firebase gives it, sites/<site>/versions/<id>, once for every site. --online: the one of the newest release, --version: the one just uploaded.
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -12,6 +14,16 @@ const option = (name) => (args.includes(name) ? args.splice(args.indexOf(name), 
 const [outArg, rulesFile, only] = [option('--out'), option('--rules'), option('--only')];
 const record = args.includes('--record');
 const fail = (text) => { console.error(`ERROR: ${text}`); process.exit(1); };
+const versions = (name) => {
+  const result = {};
+  while (args.includes(name)) {
+    const value = option(name);
+    const [, id, version] = /(?:^|\/)sites\/([a-z0-9-]+)\/versions\/([A-Za-z0-9_-]+)$/.exec(value ?? '') ?? fail(`${name} needs sites/<site>/versions/<id>, not ${value}`);
+    result[id] = version;
+  }
+  return result;
+};
+const [online, uploaded] = [versions('--online'), versions('--version')];
 const site = args.find((a) => !a.startsWith('--'));
 if (!site || !outArg) fail('Needed: <directory of the website> --out <directory>');
 const root = path.resolve(site);
@@ -42,6 +54,8 @@ for (const d of config.domains ?? []) {
 const twice = targets.find((t, i) => targets.findIndex((x) => x.site === t.site) !== i);
 if (twice) fail(`every domain needs a site of its own, ${twice.site} is used twice`);
 
+for (const id of Object.keys({ ...online, ...uploaded })) if (!targets.some((t) => t.site === id)) fail(`${id} is no site of this website`);
+
 const memoryFile = path.join(storage, 'gcp-simple-firebase.json');
 const memory = existsSync(memoryFile) ? json(memoryFile) : { project: settings.project, sites: {} };
 const known = memory.project === settings.project ? memory.sites : {};
@@ -53,12 +67,13 @@ if (record) {
   const done = prepared.sites.filter((s) => !only || s.host === only);
   if (!done.length) fail(`not prepared: ${only}`);
   const sites = { ...known };
-  for (const s of done) sites[s.site] = { time: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), files: s.files, rules: s.rules };
+  for (const s of done) sites[s.site] = { time: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), ...(uploaded[s.site] && { version: uploaded[s.site] }), files: s.files, rules: s.rules };
   mkdirSync(storage, { recursive: true });
   if (!existsSync(path.join(storage, '.gitignore'))) writeFileSync(path.join(storage, '.gitignore'), '*\n');
   writeFileSync(`${memoryFile}.new`, `${JSON.stringify({ project: settings.project, sites }, null, 2)}\n`);
   renameSync(`${memoryFile}.new`, memoryFile);
   console.log(`Recorded: ${done.map((s) => s.host).join(', ')}`);
+  for (const s of done) if (!uploaded[s.site]) console.log(`Note: without --version for ${s.site}, the next plan cannot tell whether something else was released since`);
   process.exit(0);
 }
 
@@ -100,10 +115,17 @@ for (const [i, t] of targets.entries()) {
   const now = [...redirects, ...rewrites].map(text);
   prepared.push({ host: t.host, site: t.site, files, rules: now });
 
-  const last = known[t.site];
+  const saved = known[t.site];
+  const current = online[t.site];
+  const other = saved?.version && current && saved.version !== current;
+  const last = other ? undefined : saved; // the record says nothing about what is online then
   lines.push('', `${t.host}: site ${t.site}, target ${folder}`);
-  if (!last) lines.push('  No earlier upload is recorded. Everything that is on this site is replaced');
-  else lines.push(`  Compared with the upload of ${last.time}`);
+  if (other) lines.push(`  WARNING: version ${current} is online, but the last recorded upload, of ${saved.time}, is ${saved.version}. Something else was released since, for example by an undo. Everything on this site is replaced, and it is not known what differs`);
+  else if (!last) lines.push('  No earlier upload is recorded. Everything that is on this site is replaced');
+  else {
+    lines.push(`  Compared with the upload of ${last.time}`);
+    if (!last.version || !current) lines.push(`  NOT CHECKED whether this upload is still online: ${current ? 'the record names no version' : '--online is missing'}`);
+  }
   const before = last?.files ?? {};
   const names = Object.keys(files).sort();
   list('New', names.filter((n) => !before[n]));
