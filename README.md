@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.17.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.18.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -42,6 +42,7 @@ writes the source, generates the pages, checks the result and records the change
 - **[Rules for your texts](docs/texts.md):** style, wording and structure by language, kind of text and author. You import them or say them while you work, Claude puts them in the right place
 - **An independent reader:** before a text is published, an agent that has not written it checks it against your rules
 - **[Security and privacy](docs/security.md):** code in texts only with your confirmation, and a privacy check before anything is loaded from other servers
+- **[Google Search Console](docs/search-console.md)**, as an optional module: Claude compares what people search for with your articles, and suggests improvements. Without tracking your visitors
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
 
@@ -75,7 +76,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
 | Archive pages by month or week, archive of the whole website, limited overviews, divided sitemap | 🔨 Implemented, tried out with Astro | The questions in a conversation, with `pure-static-html`, a real website |
 | Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
-| Data from the Google Search Console, as a module of its own | 📋 Planned | |
+| Data from the Google Search Console, as a module of its own | 🔨 Implemented, tried out with one export of a real website | The setup of the read access, exports of a single article, making suggested changes |
 
 ### When it does not fit
 
@@ -99,7 +100,7 @@ claude plugin marketplace add alexmerz/NoCMS
 claude plugin install nocms@nocms
 ```
 
-Then start a new chat, because the plugin is only loaded at the beginning.
+Then start a new chat, because the plugin is only loaded at the beginning. The module for the [Google Search Console](docs/search-console.md) is a plugin of its own, which you only install if you want it.
 
 - **In Claude Code in the terminal**, you can enter `/plugin marketplace add alexmerz/NoCMS` and `/plugin install nocms@nocms` instead. The desktop app does not accept `/plugin` with a text after it.
 - **In the cloud**, for example in a project on claude.ai, plugins from your computer are not available. Add NoCMS at [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
@@ -135,6 +136,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | [Rules for your texts](docs/texts.md) | How do I import a style guide, how does an author get their own voice, and who checks the texts? |
 | [Code and content from others](docs/security.md) | May I insert a video, a map or a script, and what does it mean for my privacy policy? |
 | [Long overviews](docs/overviews.md) | What happens when a category has hundreds of articles? |
+| [Google Search Console](docs/search-console.md) | How are my articles doing in Google, and what could be better? |
 | [Several languages and domains](docs/languages.md) | How do I add a translation or a version for another country, what does "synchronized" mean, and how do I use more than one domain? |
 | [Pages with Astro](docs/astro.md) | When is it worth it, what do I have to install, and how do I switch? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |
@@ -206,6 +208,8 @@ Content, output, storage, hosting and redirects do not depend on each other. A w
 | `backend` | How the website gets online | [`manual`](agent/backend/manual/BACKEND.md): you copy the files yourself (default)<br>[`sftp`](agent/backend/sftp/BACKEND.md): uploads them to any hosting with SFTP<br>[`gcp-simple-firebase`](agent/backend/gcp-simple-firebase/BACKEND.md): uploads them to Firebase Hosting in the Google Cloud |
 | `routing` | How redirects and removed addresses take effect | [`pages`](agent/routing/pages/ROUTING.md): forwarding pages, on any server (default)<br>[`htaccess`](agent/routing/htaccess/ROUTING.md): rules for Apache servers<br>[`firebase`](agent/routing/firebase/ROUTING.md): rules for Firebase Hosting<br>[`manual`](agent/routing/manual/ROUTING.md): you enter them at your provider |
 
+The module for the [Google Search Console](search-console/skills/search-console/SKILL.md) is not chosen there. It is a plugin of its own, so that nobody loads it who does not use it.
+
 A module consists mainly of instructions in Markdown. How to write your own, for example for another output format, a database or a hosting
 service, is described for [render modules](agent/render/README.md), [store modules](agent/store/README.md),
 [backend modules](agent/backend/README.md) and [routing modules](agent/routing/README.md).
@@ -237,6 +241,7 @@ Backend and routing modules can live in the website itself, in `config/backend/`
 | --- | --- |
 | `agent/` | The plugin: `skills/`, `agents/`, `render/`, `store/`, `backend/`, `routing/` and `schemas/` |
 | `docs/` | The guides for users |
+| `search-console/` | The optional plugin `nocms-search-console` |
 | `tools/` | Helpers for developing the plugin |
 | `.claude-plugin/` | The marketplace entry for the installation |
 | `example.com/` | The example website. Its history and check reports are only in the repository, not in the release archives |
@@ -250,6 +255,8 @@ Keep the table [State of the features](#state-of-the-features) up to date: with 
 
 The `check-page` skill has a program for everything that can be decided without judgement. The checklists stay the only place that says what is checked: the program reads them and leaves open what it cannot do.
 After every change to the checklists, the data format or the program, run `python tools/test-check.py`. It builds mistakes into the example website, at least one for every item, and the program has to find them.
+
+After changes to `search-console/` or to `--inventory` of the check program, run `node tools/test-search-console.mjs`. It needs no access to Google.
 
 The data formats also exist as [JSON Schemas](agent/schemas/README.md). After every change to a format, run `node tools/test-schemas.mjs`. It compares them with the descriptions, the examples and the example website. With the directory of a
 website, it checks that one as well.
