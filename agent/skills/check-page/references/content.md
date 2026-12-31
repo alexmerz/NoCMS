@@ -13,6 +13,7 @@ How texts are written, such as language, style, title and abstract, is checked w
 - [ ] Names, addresses, prices and opening hours are the same on all pages and in all languages
 - [ ] Figures, quotes and claims that are not common knowledge have a source in `sources` or in the text, and the source supports them
 - [ ] `alt`, `title` and `description` of images fit the image and do not just repeat each other
+- [ ] The privacy policy names every service in `data/third-party.json`, as far as it is `done` there
 - [ ] Images whose license requires a credit show it, or it is given elsewhere on the website
 - [ ] Legal pages such as a privacy policy or legal notice exist and are linked. If they are missing,
       report a note. Which ones are required depends on the country and is up to the operator

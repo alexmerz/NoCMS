@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { codeIn, runsScript } from './embeds.mjs';
 import { baseOf, regionOf, undecided } from './regions.mjs';
 import { imageSize, letters, listFiles, readText } from './read.mjs';
 
@@ -148,6 +149,16 @@ export function checkSource(site, { report, note, left, now: time }) {
     if (zone) { const offset = /(Z|[+-]\d\d:\d\d)$/.exec(value)[1].replace('Z', '+00:00'); const right = offsetAt(new Date(value)); if (offset !== right) report('times', where, `the offset in "${field}" is ${offset}, in ${config.timeZone} it was ${right} at that time`); }
     return true;
   };
+  // other servers
+  const T = 'data/third-party.json';
+  for (const [host, e] of Object.entries(site.thirdParties)) {
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) report('third-party', T, `"${host}" is not the name of a server`);
+    for (const [k, [required]] of Object.entries(site.defined.thirdParty)) if (required === 'yes' && !e?.[k]) report('third-party', T, `${host}: "${k}" is missing`);
+    for (const k of Object.keys(e ?? {})) if (!site.defined.thirdParty[k]) report('third-party', T, `${host}: there is no field "${k}"`);
+    if (e?.checked) checkTime(e.checked, T, 'checked');
+    if (e?.loading && !['always', 'click', 'consent'].includes(e.loading)) report('third-party', T, `${host}: "loading" cannot be "${e.loading}"`);
+    for (const [k, what] of [['privacyPolicy', 'the privacy policy'], ['consentTool', 'the consent tool']]) if (e?.[k] === 'open') note('third-party', T, `${host}: ${what} is still open`); else if (e?.[k] && !['done', 'not-needed'].includes(e[k])) report('third-party', T, `${host}: "${k}" cannot be "${e[k]}"`);
+  }
   // planned changes to public pages
   for (const p of site.planned) {
     const { where, meta } = p;
@@ -238,6 +249,21 @@ export function checkSource(site, { report, note, left, now: time }) {
       if (!empty('recheckFrom') && (!period || !meta.firstPublished)) report('recheck', where, '"recheckFrom" belongs only to a period on content that was published before');
       if (good.recheckFrom > now) report('recheck', where, '"recheckFrom" is in the future');
     } else if (!empty('recheckFrom')) report('recheck', where, '"recheckFrom" without "recheck"');
+    // code in the text
+    const code = codeIn(p.body);
+    const confirmed = { kinds: new Set(), hosts: new Set() };
+    if (meta.embeds !== undefined && !Array.isArray(meta.embeds)) report('embeds', where, '"embeds" must be a list');
+    else (meta.embeds ?? []).forEach((e, i) => {
+      for (const [k, [required]] of Object.entries(site.defined.embeds)) if (required === 'yes' && !e?.[k]) report('embeds', where, `entry ${i + 1} of "embeds" has no "${k}"`);
+      for (const k of Object.keys(e ?? {})) if (!site.defined.embeds[k]) report('embeds', where, `there is no field "${k}" in "embeds"`);
+      if (e?.confirmed && checkTime(e.confirmed, where, 'confirmed') && Date.parse(e.confirmed) > now) report('embeds', where, '"confirmed" is in the future');
+      for (const k of [e?.kinds ?? []].flat()) if (['html', 'css', 'script'].includes(k)) confirmed.kinds.add(k); else report('embeds', where, `"kinds" cannot be "${k}"`);
+      for (const h of [e?.hosts ?? []].flat()) { confirmed.hosts.add(h); if (!site.thirdParties[h]) report('third-party', where, `${h} is not in data/third-party.json`); }
+    });
+    for (const k of code.kinds) if (!confirmed.kinds.has(k)) report('embeds', where, `the text contains ${{ html: 'HTML', css: 'CSS', script: 'a script' }[k]} that is not confirmed. Ask the user, and take it out without a yes`);
+    for (const h of code.hosts) if (!confirmed.hosts.has(h)) report('embeds', where, `code in the text contacts ${h}, which is not confirmed`);
+    if (meta.embeds?.length && !code.kinds.size) note('embeds', where, 'the text contains no code any more, so "embeds" can go');
+    for (const x of p.md.links) if (runsScript(x.target)) report('embeds', where, `a link runs a script: ${x.target.slice(0, 60)}`);
     // reviews
     if (empty('reviewedBy') !== empty('reviewedAt')) report('reviews', where, '"reviewedBy" and "reviewedAt" belong together');
     for (const id of p.reviewedBy ?? []) if (p.authors?.includes(id)) report('reviews', where, `${id} reviews their own content`);

@@ -18,7 +18,7 @@ the modules in `config/backend/` and `config/routing/` are no customizations, se
    - Facts, values, credits and licenses are not invented.
    - The required fields and the format of `site.json`, pages, blocks, authors and media stay as they are.
    - `check-page` changes nothing except its report.
-   - Whatever needs the user's confirmation still needs it.
+   - Whatever needs the user's confirmation still needs it. This includes HTML, CSS and JavaScript in the text of pages, articles and blocks, and the privacy check of third parties.
 2. **`config/rules.md`, `config/fields.json`, `config/layouts.json` and `config/editorial/`** come next. They may add to, tighten or replace any
    other default of the plugin, such as the length of descriptions or the number of articles in a feed.
 3. **Defaults of the skills and the render module** apply to everything else.

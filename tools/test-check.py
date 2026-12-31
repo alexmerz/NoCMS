@@ -67,6 +67,9 @@ def copy(a, b):
 def meta(file, line): return sub(file, '\nstatus: ', f'\n{line}\nstatus: ')  # adds a line to the metadata
 def body(file, text): return lambda site: (site / file).open('a', encoding='utf8', newline='\n').write('\n' + text + '\n')
 def many(*fs): return lambda site: [f(site) for f in fs]
+EMBED = 'embeds:\n  - what: "A map"\n    kinds: [html]\n    hosts: [map.example.org]\n    confirmed: 2026-12-26T09:00:00+01:00'
+MAP = '<iframe src="https://map.example.org/x" title="Map"></iframe>'
+def party(**changes): return write('data/third-party.json', {'map.example.org': {k: v for k, v in {'provider': 'Example, Germany', 'purpose': 'Map', 'loading': 'always', 'privacyPolicy': 'done', 'consentTool': 'not-needed', 'checked': '2026-12-26T09:00:00+01:00', **changes}.items() if v}})
 PLAN = '2027-01-04T09:00:00+01:00'
 
 
@@ -146,6 +149,11 @@ CASES = [
     ('sources', sub(EN, '  - title: "CommonMark Spec"\n    url', '  - url')), ('sources', sub(EN, 'accessed: 2026', 'accessed: 2090')), ('sources', sub(EN, '    year: 2024', '    pages: 2024')), ('sources', sub(EN, 'recheck: P6M', '  - title: "Again"\n    url: "https://spec.commonmark.org/0.31.2/"\nrecheck: P6M')),
     ('editors', key('config/editors.json', 'jane/author', 'john')), ('editors', key('config/editors.json', 'jane/email', 'x')), ('editors', many(key('config/editors.json', 'jane/responsibility', 'Everything about recipes'), sub(ABO, '</main>', '<p>Everything about recipes</p></main>'))),
     ('publish-at', meta(EN, 'publishAt: 2027-01-04T09:00:00+01:00')), ('publish-due', sub(ABOUT, '\nstatus: published', '\npublishAt: 2026-12-26T09:00:00+01:00\nstatus: unpublished')), ('times', sub(ABOUT, '\nstatus: published', '\npublishAt: monday\nstatus: unpublished')),
+    ('embeds', body(ABOUT, 'One<br>two')), ('embeds', body(ABOUT, '<script>x()</script>')), ('embeds', body(ABOUT, '[x](javascript:alert(1))')), ('embeds', body(BOX, '<b onclick="x()">x</b>')), ('embeds', many(meta(ABOUT, EMBED), party(), body(ABOUT, '<p style="color:red">x</p>'))),
+    ('embeds', many(meta(ABOUT, EMBED), party(), body(ABOUT, MAP + '<img src="//other.example.org/x.png">'))), ('embeds', many(meta(ABOUT, EMBED.replace('    confirmed', '    confirm')), party(), body(ABOUT, MAP))), ('embeds', many(meta(ABOUT, EMBED), party())), ('embeds', many(meta(ABOUT, EMBED.replace('[html]', '[html, frame]')), party(), body(ABOUT, MAP))),
+    ('third-party', many(meta(ABOUT, EMBED), body(ABOUT, MAP))), ('third-party', party(privacyPolicy='open')), ('third-party', party(consentTool='open')), ('third-party', party(provider=None)), ('third-party', party(loading='later')), ('third-party', party(cookies='x')),
+    ('output-third-party', sub(ABO, '</main>', MAP + '</main>')), ('output-third-party', body(W + 'style.css', '@import "https://fonts.example.org/x.css";')), ('output-third-party', body(W + 'style.css', 'body { background: url(//cdn.example.org/x.png) }')), ('output-third-party', sub(ABO, '</head>', '<script src="https://cdn.example.org/x.js"></script></head>')),
+    ('output-third-party', many(party(loading='click'), sub(ABO, '</main>', MAP + '</main>'))), ('output-third-party', sub(ABO, '</main>', '<div data-src="https://map.example.org/x"></div></main>')), ('output-third-party', write(W + 'x.js', 'fetch("https://api.example.org/x")')), ('output-third-party', sub(ABO, '</main>', '<div style="background:url(https://cdn.example.org/x.png)"></div></main>')),
     ('planned', plan(EN)), ('planned', plan(EN, DE, change={'\nbasedOn: 2026-12-25': '\nbasedOn: 2026-12-24'})), ('planned', plan(WHY, change={'\nslug: ': '\nslug: x-'})), ('planned', plan(WHY, change={'\nstatus: unpublished': '\nstatus: published'})),
     ('planned', many(plan(WHY), remove(WHY))), ('planned', plan(WHY, change={f'\npublishAt: {PLAN}': ''})), ('planned', meta(WHY, 'basedOn: 2026-12-24T15:26:00+01:00')), ('publish-due', plan(WHY, when='2026-12-26T09:00:00+01:00')), ('links', many(plan(WHY), lambda site: body(WHY.replace('pages', 'planned', 1), '[x](gibt-es-nicht.md)')(site))),
     ('variant-values', many(plan(EN, DE), sub(EN.replace('pages', 'planned', 1), '\nversion: "1.1"', '\nversion: "1.2"'))), ('fields', plan(WHY, change={'\nstatus: ': '\ncolour: red\nstatus: '})),

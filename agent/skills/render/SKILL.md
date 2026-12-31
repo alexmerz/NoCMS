@@ -42,6 +42,8 @@ When another skill calls this one, it takes care of recording and reporting. Gen
 
 1. Sync with the store module, as described in the `create-page` skill.
 2. Change the files in `design/`, never the templates of the plugin. Keep the accessibility described in the checklists of `check-page`.
+   HTML, CSS and JavaScript are allowed here. Before something is loaded from another server, such as a font, a script, a map or a video, do the privacy check in
+   `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/embedding.md`. Nothing from others comes in unasked: suggest a copy on the own server first.
 3. Generate everything the scope table names, check, record with the store module and report.
 
 **One frame for all pages.** This applies to every render module. Header, navigation, footer and the width of the page are the same on every page, including the start page, pages with

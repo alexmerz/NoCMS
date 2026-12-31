@@ -10,6 +10,7 @@ description: Writes, changes or removes the pages and articles of a NoCMS websit
 - `data/`, `design/` and `config/` are the source, `www-public/` is the result. Never change only `www-public/`.
 - Do not invent contact details, settings or anything else about people and organizations. If something is missing, ask.
 - Every text visitors see follows `${CLAUDE_PLUGIN_ROOT}/skills/editorial/references/writing.md`: the basics, and the rules of the website for language, kind of text and author. Read it before writing or taking over a text.
+- **Security:** no HTML, CSS or JavaScript in the text of pages, articles and blocks, unless the user expressly asks for it and confirms it. Read [references/embedding.md](references/embedding.md) before, also if a pasted, imported or restored text contains code, and before anything is loaded from another server.
 - Talk to the user in their language. Write page content in the language of the page, which may differ.
 
 ## Customizations

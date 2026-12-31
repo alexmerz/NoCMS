@@ -105,6 +105,8 @@ const TABLES = [
   [P + 'addresses.md', 'Field | Meaning', 'schemas/redirects.schema.json', '/items', null],
   [P + 'data-format.md', 'Field | Article | Page | Meaning', 'schemas/page.schema.json', '', null],
   ['skills/blocks/references/block-format.md', FORMAT, 'schemas/block.schema.json', '', 0],
+  [P + 'embedding.md', FORMAT, 'schemas/common.schema.json', '/$defs/embeds/items', 0],
+  [P + 'embedding.md', FORMAT, 'schemas/third-party.schema.json', '/additionalProperties', 0, [], 1],
   ['skills/setup/references/editors.md', FORMAT, 'schemas/editors.schema.json', '/additionalProperties', 0],
   [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '', 0],
   [LAYOUTS, PROPERTY, 'schemas/layouts.schema.json', '/properties/layouts/additionalProperties', 0, [], 1],
@@ -186,7 +188,7 @@ const fit = (value, name, where) => { for (const e of errorsOf(value, name)) bad
 function website(root) {
   const json = (f) => JSON.parse(readText(path.join(root, f)));
   const label = (f) => `${path.basename(root)}/${f}`;
-  for (const [f, s] of [['data/site.json', 'site'], ['data/categories.json', 'categories'], ['data/tags.json', 'tags'], ['data/redirects.json', 'redirects'], ['data/block-categories.json', 'block-categories'], ['config/fields.json', 'fields'], ['config/layouts.json', 'layouts'], ['config/editorial/types.json', 'text-types'], ['config/editors.json', 'editors']])
+  for (const [f, s] of [['data/site.json', 'site'], ['data/categories.json', 'categories'], ['data/tags.json', 'tags'], ['data/redirects.json', 'redirects'], ['data/block-categories.json', 'block-categories'], ['data/third-party.json', 'third-party'], ['config/fields.json', 'fields'], ['config/layouts.json', 'layouts'], ['config/editorial/types.json', 'text-types'], ['config/editors.json', 'editors']])
     if (existsSync(path.join(root, f))) fit(json(f), `schemas/${s}.schema.json`, label(f));
   for (const f of listFiles(path.join(root, 'data')).map((x) => `data/${x}`)) {
     if (/^data\/authors\/.*\.json$/.test(f)) fit(json(f), 'schemas/author.schema.json', label(f));
@@ -216,6 +218,7 @@ const EXAMPLES = [
   ['skills/blocks/references/block-format.md', '{ "legal"', 'schemas/block-categories.schema.json'],
   ['skills/customize/references/customization.md', '{ "page"', 'schemas/fields.schema.json'],
   [LAYOUTS, '{ "default"', 'schemas/layouts.schema.json'],
+  [P + 'embedding.md', '{ "www.', 'schemas/third-party.schema.json'],
   ['skills/editorial/references/rulebook.md', '{ "news"', 'schemas/text-types.schema.json'],
   ['skills/setup/references/editors.md', '{ "maria"', 'schemas/editors.schema.json'],
   ['store/files/STORE.md', '{ "time"', 'store/files/schemas/change.schema.json'],
@@ -237,7 +240,7 @@ const BLOCK = 'data/blocks/en/project-box.md';
 const TIME = '2026-12-24T15:26:00+01:00';
 const MISTAKES = {
   page: [[ART, { type: 'news' }], [ART, { status: 'draft' }], [ART, { id: 'first' }], [ART, { version: 1 }], [ART, { lastModified: '2026-12-24' }], [ART, { slug: 'Not A Slug' }], [ART, { firstPublished: undefined }], [ART, { colour: 'red' }], [ART, { title: null }],
-    [ART, { reviewedBy: ['jane-doe'], reviewedAt: undefined }], [ART, { synchronized: undefined }], [ART, { recheck: 'soon' }], [ART, { recheck: 'P' }], [ART, { recheck: undefined, recheckFrom: TIME }], [ART, { robotsIndex: 'no' }], [ART, { hashtags: ['#web'] }], [ART, { tags: 'html' }], [ART, { notShownIn: 'de-ch' }], [ART, { notShownIn: [] }], [ART, { publishAt: TIME }], [ART, { basedOn: TIME }], [ART, { status: 'unpublished', basedOn: TIME }], [ART, { status: 'unpublished', publishAt: 'monday' }],
+    [ART, { reviewedBy: ['jane-doe'], reviewedAt: undefined }], [ART, { synchronized: undefined }], [ART, { recheck: 'soon' }], [ART, { recheck: 'P' }], [ART, { recheck: undefined, recheckFrom: TIME }], [ART, { robotsIndex: 'no' }], [ART, { hashtags: ['#web'] }], [ART, { tags: 'html' }], [ART, { notShownIn: 'de-ch' }], [ART, { notShownIn: [] }], [ART, { publishAt: TIME }], [ART, { embeds: [] }], [ART, { embeds: [{ what: 'x', kinds: ['html'] }] }], [ART, { embeds: [{ what: 'x', kinds: ['iframe'], confirmed: TIME }] }], [ART, { embeds: [{ what: 'x', kinds: ['html'], hosts: ['https://a.org/'], confirmed: TIME }] }], [ART, { basedOn: TIME }], [ART, { status: 'unpublished', basedOn: TIME }], [ART, { status: 'unpublished', publishAt: 'monday' }],
     [ART, { sources: [{ title: 'x' }] }], [ART, { sources: [{ title: 'x', url: 'https://example.com', page: 3 }] }], [ART, { changes: [{ date: TIME, type: 'fix', note: 'x' }] }], [ART, { leadImageShow: ['all', 'credit'] }], [ART, { canonical: '/en/' }],
     [ABOUT, { primaryCategory: 'web' }], [ABOUT, { seoDescription: undefined }], [ABOUT, { type: 'block' }]],
   block: [[BLOCK, { slug: 'x' }], [BLOCK, { mode: 'fields', fields: undefined }], [BLOCK, { mode: 'text' }], [BLOCK, { useWhen: undefined }], [BLOCK, { changeInfo: 'list' }], [BLOCK, { show: ['credit'] }], [BLOCK, { fields: [{ name: 'Price', label: 'x', type: 'text' }] }]],
@@ -256,6 +259,7 @@ const H = 'a'.repeat(64);
 for (const [name, value] of [['schemas/redirects', [{ from: 'en/a' }]], ['schemas/redirects', [{ from: 'en/a', to: 'en', status: 410 }]], ['schemas/redirects', [{ from: '/en/a/', to: 'en' }]], ['schemas/redirects', [{ from: 'en/a', to: 'en', status: 303 }]],
   ['schemas/categories', { a: { label: { en: 'A' }, slug: { en: 'a' }, children: { b: { label: { en: 'B' } } } } }], ['schemas/tags', { a: { label: { en: 'A' }, slug: { en: 'a' }, children: {} } }], ['schemas/block-categories', { a: {} }],
   ['schemas/fields', { page: { x: { type: 'text', label: { en: 'x' }, localized: true } } }], ['schemas/fields', { site: {} }], ['schemas/editors', { a: { name: 'A', email: 'x' } }],
+  ['schemas/third-party', { 'a.org': { provider: 'x' } }], ['schemas/third-party', { 'https://a.org': { provider: 'x', purpose: 'x', loading: 'click', privacyPolicy: 'done', consentTool: 'done', checked: TIME } }], ['schemas/third-party', { 'a.org': { provider: 'x', purpose: 'x', loading: 'later', privacyPolicy: 'done', consentTool: 'done', checked: TIME } }],
   ['schemas/text-types', { news: { label: { en: 'News' } } }], ['schemas/text-types', { News: { label: { en: 'News' }, useWhen: 'x' } }], ['schemas/layouts', { rules: [] }], ['schemas/layouts', { layouts: {} }], ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'price'] } } }], ['schemas/layouts', { layouts: { a: { elements: ['title', 'text'] } } }],
   ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'text'] } }, rules: [{ layout: 'a', when: {} }] }], ['schemas/layouts', { layouts: { a: { purpose: 'x', elements: ['title', 'text'] } }, rules: [{ layout: 'a', when: { colour: 'red' } }] }],
   ...[{ when: { category: 'a' } }, { elements: ['title'] }, { when: {}, order: 'date' }, { when: { author: 'a' }, order: 'date' }, { when: { tag: 'a' }, order: 'random' }, { when: { tag: 'a' }, order: [] }, { when: { tag: 'a' }, elements: ['title', 'text'] }].map((x) => ['schemas/layouts', { overviews: [x] }]),

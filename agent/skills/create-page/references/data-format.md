@@ -15,6 +15,7 @@ date alone.
 | `sources` of a page | [sources.md](sources.md) |
 | `changes`, what visitors see of changes | [public-changes.md](public-changes.md) |
 | `recheck`, `recheckFrom`, `recheckNote` | [recheck.md](recheck.md) |
+| HTML, CSS or JavaScript in a text (`embeds`), anything loaded from other servers, `data/third-party.json` | [embedding.md](embedding.md) |
 | Defining or changing categories and tags | [categories-tags.md](categories-tags.md) |
 
 ## `data/authors/<id>.json`
@@ -72,6 +73,7 @@ is everything else, such as the start page or a legal notice. Both use the same 
 | `leadImageShow` | optional | optional | Which metadata of the lead image is visible, see [images.md](images.md) |
 | `blocksDeclined` | optional | optional | List of names of reusable blocks the user does not want on this page |
 | `textType` | optional | optional | Kind of text, such as `news`: an id from `config/editorial/types.json`, see [rulebook.md](../../editorial/references/rulebook.md). Decides which rules for texts apply. Internal, never in the output |
+| `embeds` | with code in the text | with code in the text | Confirmed HTML, CSS or JavaScript, see [embedding.md](embedding.md). Internal |
 | `template` | optional | optional | Name of the layout of this single page, such as `product`, whatever the rules in `config/layouts.json` say. Only if the user wants it, see [layouts.md](../../render/references/layouts.md). Without that file, the name of a template in `design/` |
 | `custom` | optional | optional | Values of the fields defined in `config/fields.json` |
 
@@ -111,6 +113,8 @@ website may display it smaller. Never enlarge a smaller image to reach the size.
 one instead. For pages without one, `defaultImage` in `data/site.json` can name an image for the whole website, see [images.md](images.md).
 
 ### Text
+
+Only Markdown. HTML, CSS and JavaScript only if the user expressly asks for it and confirms it, see [embedding.md](embedding.md).
 
 Put values containing a colon in quotation marks. The text starts with a paragraph or `##`, never
 with `#`. Internal links point to the `.md` file, relative to the current file, or to an overview page

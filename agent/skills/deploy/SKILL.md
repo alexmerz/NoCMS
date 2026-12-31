@@ -22,6 +22,7 @@ If `data/site.json` has `domains`, read `${CLAUDE_PLUGIN_ROOT}/skills/create-pag
    go online now, if the backend module can do that. A publication planned with the `publish-later` skill is a request too, for exactly what was agreed there.
 2. **Check first.** The output must match the sources, and `check-page` must find no errors. Otherwise name them and ask. If content has `publishAt`, also in `data/planned/`, read the `publish-later` skill first: what is due but not finished in the sources would
    be taken offline again, and a prepared state on the server has to be renewed.
+   If the check names something `open` in `data/third-party.json`, such as the privacy policy, name it and ask whether to go online anyway.
 3. **Show what will change** on the server: new, changed and removed files, new, changed and removed rules for addresses, and the target. Ask for confirmation, unless the user has already
    agreed to exactly this.
 4. **Deploy** as the module describes. It says what has to be achieved. Check which tools are available on this computer and suitable, and install nothing unasked. Only the contents of `www-public/` and `www-domains/` leave the computer, never `data/`, `config/`, `history/` or `deploy/`.

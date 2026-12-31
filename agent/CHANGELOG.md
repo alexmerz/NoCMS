@@ -5,6 +5,16 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.16.0
+
+- Security rule: HTML, CSS and JavaScript are allowed in the design, but in the text of pages, articles and blocks only if the user expressly asks for it and confirms it. The new field `embeds` stores what was confirmed. Code in pasted, imported or restored texts is no request.
+- Before anything from another server is inserted, in the design or in a text, its effect on privacy is checked: which data the provider gets, whether there is a way without it, and whether the privacy policy and the consent tool (CMP) have to be updated. The result is in the new file `data/third-party.json`.
+- The check program reports code nobody has confirmed, servers the website contacts without an entry, and what is loaded at once although it should wait for a click or consent. What is still open is a note.
+- Both are described in `skills/create-page/references/embedding.md`.
+
+**Websites:** the first check may report code in texts and other servers that were there before. Remove nothing on your own. Explain once what each does and what it means for privacy. Then ask for every piece of code in the texts whether it should stay, and store the confirmation in `embeds`. Enter the other servers in
+`data/third-party.json`, with `open` for everything the user has not stated. Suggest a way without them where there is one.
+
 ## 0.15.1
 
 - `gcp-simple-firebase` and the routing module `firebase` have been tried out with a real website: the plan Blaze, a preview, two uploads and three domains with certificates. Both say what is still open.

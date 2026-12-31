@@ -47,6 +47,8 @@ Pages existing in only one language are not an error.
 - [ ] `site.json` and `config/` contain no passwords, keys or tokens
 - [ ] `recheck`: `recheck` is a point in time or a period like `P6M`. `recheckFrom` is present exactly with a period on content that was published before, and is not in
       the future
+- [ ] `embeds`: HTML, CSS or JavaScript in the text of a page or block, other than as an example, is confirmed in `embeds` with its kinds and hosts. No link runs a script
+- [ ] `third-party`: Every entry of `data/third-party.json` has all fields, and every host in `embeds` has an entry. Something `open` is a note
 - [ ] `change-info`: `changeInfo` is `none`, `date`, `count` or `list`
 - [ ] `external-links-setting`: `externalLinksNewTab`, if present, is `true` or `false`
 - [ ] `author-pages-setting`: `authorPages`, if present, is `true` or `false`

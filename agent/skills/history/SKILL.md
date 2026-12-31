@@ -40,7 +40,8 @@ Restoring never goes back in the history. The old state becomes a new change, so
 
    `lastModified` is the current time. If the user explicitly wants an old address or status back, follow
    the usual rules for changing them.
-5. **Check what it refers to.** Categories, tags, authors, blocks, images, link targets and customized fields may have been
+5. **Code:** if the old state contains HTML, CSS or JavaScript the present one does not, it needs a new confirmation, see `embedding.md` of the `create-page` skill.
+   **Check what it refers to.** Categories, tags, authors, blocks, images, link targets and customized fields may have been
    removed or changed since. Name them and ask whether to restore them too, replace them or leave them out. Never
    bring back an old format: adapt the content to the current data format.
 6. **Language variants.** If they are synchronized, bring all of them to the same state. If one has no state from

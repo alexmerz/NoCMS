@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { decode, imageSize, letters, listFiles, markdown, parseHtml, readText, xmlProblem } from './read.mjs';
+import { hostsOfCss, hostsOfHtml, hostsOfScript } from './embeds.mjs';
 import { generalCode } from './regions.mjs';
 import { safeDecode } from './source.mjs';
 
@@ -400,6 +401,21 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     }
     for (const m of marked.filter((x) => x.rel && !x.target.includes('{'))) if (!anchors.some((e) => e.attrs.href === m.target && m.rel.split(',').every((r) => (e.attrs.rel ?? '').split(/\s+/).includes(r.trim())))) report('output-rel', where, `the link ${m.target} needs rel="${m.rel}"`);
   }
+
+  // --- Other servers ---
+  const own = new Set([...outputs.map((d) => d.base), ...site.forwarded].map(host));
+  const contacts = { sure: new Map(), maybe: new Map() };
+  for (const f of files) {
+    const hosts = docs.has(f) ? hostsOfHtml(docs.get(f)) : /\.css$/i.test(f) ? hostsOfCss(readText(at(f))) : /\.m?js$/i.test(f) ? hostsOfScript(readText(at(f))) : null;
+    for (const kind of ['sure', 'maybe']) for (const h of hosts?.[kind] ?? []) if (!own.has(h.replace(/^www\./, ''))) contacts[kind].set(h, [...(contacts[kind].get(h) ?? []), f]);
+  }
+  const places = (list) => `${list.slice(0, 3).join(', ')}${list.length > 3 ? ` and ${list.length - 3} more` : ''}`;
+  for (const [h, list] of contacts.sure) {
+    const loading = site.thirdParties[h]?.loading;
+    if (!site.thirdParties[h]) report('output-third-party', W, `something is loaded from ${h}, which is not in data/third-party.json: ${places(list)}`);
+    else if (['click', 'consent'].includes(loading)) report('output-third-party', W, `${h} is contacted at once, but only should be after ${loading === 'click' ? 'a click' : 'consent'}: ${places(list)}`);
+  }
+  for (const [h, list] of contacts.maybe) if (!site.thirdParties[h] && !contacts.sure.has(h)) note('output-third-party', W, `${h} appears in a script, a form or a data attribute, and is not in data/third-party.json. Find out whether it is contacted: ${places(list)}`);
 
   // --- Images and CSS ---
   if (site.requirement.images === 'output') for (const f of files) {

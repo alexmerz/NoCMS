@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.15.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.16.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -40,6 +40,7 @@ writes the source, generates the pages, checks the result and records the change
 - **[Several layouts](docs/layouts.md)**, for example for blog articles and products. Claude shows what a page can contain and gives advice, you decide. It never guesses which page gets which layout
 - **[Rules for your texts](docs/texts.md):** style, wording and structure by language, kind of text and author. You import them or say them while you work, Claude puts them in the right place
 - **An independent reader:** before a text is published, an agent that has not written it checks it against your rules
+- **[Security and privacy](docs/security.md):** code in texts only with your confirmation, and a privacy check before anything is loaded from other servers
 - **Editors:** the history shows who asked for a change
 - **Your own rules and fields**, kept apart from the plugin, so updates never overwrite them
 
@@ -71,6 +72,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Redirects and removed pages with `.htaccess` | 🔨 Implemented | Your own redirects on a real server, reading an existing file. Leading to `https` and `www` has worked on one |
 | Upload to Firebase Hosting, with redirects and removed pages | ✅ Tested, on a real website with the plan Blaze | The plan Spark, the Firebase CLI, an upload with a removed page, undo |
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
+| Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
 | Data from the Google Search Console, as a module of its own | 📋 Planned | |
 
 ### When it does not fit
@@ -129,6 +131,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | [Publish later](docs/publish-later.md) | How does an article go online at a set time, and does my computer have to be on? |
 | [Several layouts](docs/layouts.md) | How do products get another layout than blog articles, and who decides which page gets which? |
 | [Rules for your texts](docs/texts.md) | How do I import a style guide, how does an author get their own voice, and who checks the texts? |
+| [Code and content from others](docs/security.md) | May I insert a video, a map or a script, and what does it mean for my privacy policy? |
 | [Several languages and domains](docs/languages.md) | How do I add a translation or a version for another country, what does "synchronized" mean, and how do I use more than one domain? |
 | [Pages with Astro](docs/astro.md) | When is it worth it, what do I have to install, and how do I switch? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |

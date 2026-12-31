@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Other servers the website contacts: data/third-party.json",
+  "description": "Described in agent/skills/create-page/references/embedding.md",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/host"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "minLength": 1
+      },
+      "purpose": {
+        "type": "string",
+        "minLength": 1
+      },
+      "loading": {
+        "enum": [
+          "always",
+          "click",
+          "consent"
+        ]
+      },
+      "privacyPolicy": {
+        "enum": [
+          "done",
+          "open",
+          "not-needed"
+        ]
+      },
+      "consentTool": {
+        "enum": [
+          "done",
+          "open",
+          "not-needed"
+        ]
+      },
+      "checked": {
+        "$ref": "common.schema.json#/$defs/time"
+      }
+    },
+    "required": [
+      "provider",
+      "purpose",
+      "loading",
+      "privacyPolicy",
+      "consentTool",
+      "checked"
+    ],
+    "additionalProperties": false
+  }
+}
