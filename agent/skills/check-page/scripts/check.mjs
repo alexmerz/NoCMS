@@ -4,6 +4,7 @@
 //   node check.mjs <directory of the website> --at <time>     checks as if it were this time, for a state prepared for a later publication
 //   node check.mjs <directory of the website> --layouts        only lists which layout every page gets, and why
 //   node check.mjs <directory of the website> --addresses      only lists all published addresses, for example to compare them after a change
+//   node check.mjs <directory of the website> --inventory       only prints the content as JSON: addresses, titles, purpose, dates. For other modules, such as nocms-search-console
 //
 // What is checked is defined by the checklists of the plugin: `- [ ] \`id\`: text`. Items without an id, and those this program
 // could not decide for this website, are printed at the end. Exit code: 0 no errors, 1 errors, 2 the check was not possible.
@@ -13,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { readText } from './lib/read.mjs';
 import { loadSite } from './lib/site.mjs';
 import { checkSource } from './lib/source.mjs';
+import { inventory } from './lib/inventory.mjs';
 import { checkOutput } from './lib/output.mjs';
 
 const plugin = fileURLToPath(new URL('../../..', import.meta.url));
@@ -35,6 +37,7 @@ const site = loadSite(root, plugin, tools.report);
 if (site.broken.length) stop(site.broken);
 const { config } = site;
 if (args.includes('--addresses')) { console.log([...site.addresses].map(([address, where]) => `${address}  (${where})`).sort().join('\n')); process.exit(0); }
+if (args.includes('--inventory')) { await new Promise((ready) => { process.stdout.write(`${JSON.stringify(inventory(site), null, 1)}\n`, ready); }); process.exit(0); }
 if (args.includes('--layouts')) {
   if (site.layoutProblems.length) stop(site.layoutProblems.map((p) => `config/layouts.json: ${p}`));
   const overviews = site.overviews.filter((o) => o.layout);

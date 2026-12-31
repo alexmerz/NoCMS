@@ -49,4 +49,4 @@ Each language has these fields:
 | `authorPath` | First part of the address of author pages, e.g. `authors` |
 | `archivePath` | Only with `siteArchive`: address of the archive of the whole website, e.g. `archive` |
 | `aboutPage` | Optional: page introducing the publisher, relative to `data/pages/<language>/` |
-| `strings` | Fixed texts for the output. The render module defines which ones. Every language needs all of them |
+| `strings` | Fixed texts for the output. The render module defines which ones. Every language needs all of them, those beginning with `archive` only with archive pages, see [archives.md](archives.md) |

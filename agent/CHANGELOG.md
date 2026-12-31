@@ -5,6 +5,13 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.18.0
+
+- New optional module `nocms-search-console`, a plugin of its own in the same marketplace: it compares the data of the Google Search Console with the content of the website, suggests improvements and makes those the user agrees to. Whoever does not install it has nothing of it. See `docs/search-console.md` in the repository.
+- The check program prints the content of a website as data for such modules, with `--inventory`.
+
+**Websites:** nothing to do.
+
 ## 0.17.0
 
 - Archive pages: long overviews of categories, tags and authors can be divided by month or week. The overview shows the newest articles and links to its archive pages, such as `/en/web/2026-12/` or `/en/web/2026-w52/`. There are no numbered pages, so a new article changes only the present month. New setting `overviewArchive`.

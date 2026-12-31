@@ -30,6 +30,7 @@ Sync with the store module before and record afterwards, as described in the `cr
 | Render module | Use the `render` skill |
 | Store module | Use the `history` skill |
 | Backend module | Use the `deploy` skill |
+| Data of the Google Search Console | The skill of the optional plugin `nocms-search-console`, from the same marketplace. Install it only if the user wants it |
 | How redirects and removed addresses take effect | Use the `deploy` skill |
 | How often limits of redirects are mentioned | Nothing. Only change `routingNotices` |
 | Editors | [references/editors.md](references/editors.md) |
