@@ -2,7 +2,7 @@
 
 Puts the rules into the configuration of Firebase Hosting. Works only with a backend module that uploads to Firebase Hosting, such as [gcp-simple-firebase](../../backend/gcp-simple-firebase/BACKEND.md).
 
-**Tried out with a real website:** 301, redirects between domains, and 410 with Blaze. **Not tried yet:** 302, 307 and 308, and `urlStyle` `file`. The open tests are in [TESTING.md](../../backend/gcp-simple-firebase/TESTING.md).
+**Tried out with a real website or a preview:** 301, 302, 307 and 308, redirects between domains, and 410 with Blaze. **Not tried yet:** `urlStyle` `file`. The open tests are in [TESTING.md](../../backend/gcp-simple-firebase/TESTING.md).
 
 ## Capabilities
 
