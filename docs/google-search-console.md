@@ -7,7 +7,7 @@ Which articles are found in Google, and which are not? What do people search for
 It is a plugin of its own. Without it, nothing of it is loaded.
 
 ```sh
-claude plugin install nocms-search-console@nocms
+claude plugin install nocms-google-search-console@nocms
 ```
 
 If NoCMS has been installed for a while, update it first. Then start a new chat.
