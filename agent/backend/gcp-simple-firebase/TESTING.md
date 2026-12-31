@@ -1,6 +1,6 @@
 # Try out with a real project
 
-Open tests of the backend module `gcp-simple-firebase` and the routing module [firebase](../../routing/firebase/ROUTING.md). They take place in a website with a Firebase project of its own, not in the repository of NoCMS. **What is learned there has to get back into the plugin,** see below.
+This is still open after the first test on 2026-12-30 and 31 (Windows, plan Blaze, REST API with `gcloud`), for the backend module `gcp-simple-firebase` and the routing module [firebase](../../routing/firebase/ROUTING.md). The tests take place in a website with a Firebase project of its own, not in the repository of NoCMS. **What is learned there has to get back into the plugin,** see below.
 
 Read this file only for that purpose. It is not needed to upload a website. Delete it when everything is settled.
 
@@ -17,20 +17,17 @@ The checks under "Verify" of both modules apply to every upload. In addition:
 
 | Test | What has to be found out |
 | --- | --- |
-| **Status 410**, only Blaze | Does Hosting pass on the status 410 of the service, with the page and `Cache-Control`? This is not documented. Compare with the answer of the service itself. It decides whether [GONE.md](../../routing/firebase/GONE.md) stays |
-| The service, only Blaze | Does the suggested image of Caddy start with these arguments and answer every path? What does it cost after some days? |
+| Costs of the service for 410, only Blaze | What does it cost after some weeks? |
 | Status 410 with Spark | The address answers with 404, and Claude has said so before |
 | Setup | Does Claude explain the plans, their limits and the restriction to 301 and 302 before the user decides? Are the present prices looked up? Is the order of the steps right, and is anything missing in the console? |
-| Tool and login | Which one was used, on which system? Does the Firebase CLI accept the prepared directory with `firebase.json`, `.firebaserc` and the targets as it is? Are `prepared.json` and the configuration not online? |
-| Rules | Do the expressions in `regex` fit exactly the address, with and without the slash at the end and with `index.html`? Does `:1` contain the rest of the address? What happens to parameters such as `?a=1`? Does a redirect win over a file at the same address? |
+| Firebase CLI | Does it accept the prepared directory with `firebase.json`, `.firebaserc` and the targets as it is? |
 | 307 and 308 | They arrive as 302 and 301, and the plan names them |
-| `urlStyle` | `directory` and `file`: the addresses from the sitemap return 200 without a detour, unknown ones 404 with the error page |
-| Second upload | Without changes, the plan is empty. With a changed, a new and a removed page, it names exactly these. The removed file is really gone |
-| Preview | Does it show files and rules, and does the address expire? Does it contain the status 410? |
+| `urlStyle` `file` | The addresses from the sitemap return 200 without a detour, unknown ones 404 with the error page |
+| Upload with a removed page | The plan names exactly this file, and it is really gone. With `gone`, its address answers with 410 |
+| Preview | Does the address expire on its own? |
 | Undo | Are files **and** rules those of the earlier release? Does the next plan say that the record is not reliable? |
 | Error during an upload | Does the old state stay online, and does the record not claim anything else? |
-| Domain | Which DNS records does the console ask for? How long did the certificate take? Do `http://` and the variant with or without `www.` lead to `baseUrl` with the path? |
-| Several domains | One site per domain in one project. A domain that only redirects, and a language at a domain of its own. Does a deeper address lead to the right page? |
+| Certificate | Is it renewed on its own? |
 | Costs and limits | Does the console show what BACKEND.md says about storage and transfer? Which limit of transfer applies, per day or per month? |
 
 Switching off above the limit of Spark is not tested on purpose. Say that it only follows the documentation.

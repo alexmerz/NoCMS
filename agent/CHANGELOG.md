@@ -5,6 +5,14 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.15.1
+
+- `gcp-simple-firebase` and the routing module `firebase` have been tried out with a real website: the plan Blaze, a preview, two uploads and three domains with certificates. Both say what is still open.
+- Removed pages at Firebase: the status 410 through a small service in Cloud Run works. Cloud Run records every request on its own. `GONE.md` says how to exclude this.
+- Learned in the test: a project with a billing account is on Blaze at once, a preview leads to the real domains when the language is changed, and the login can expire every day.
+
+**Websites:** nothing to do, and no new upload is needed. If `gone` is already in use, offer once to exclude the request logs of the service, see `routing/firebase/GONE.md`.
+
 ## 0.15.0
 
 - Planned publications: an unpublished page or article can go online at a set time. The new field `publishAt` stores it, and the new skill `publish-later` plans, shows, moves and cancels it. The user agrees in advance to exactly this content and what changes because of it. If anything else would change, nothing is uploaded.
