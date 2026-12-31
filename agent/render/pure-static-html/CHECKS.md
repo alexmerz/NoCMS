@@ -8,7 +8,7 @@ Several domains: the items apply to the directory of each domain, with its addre
 - [ ] `output-overviews`: Every category and tag with published articles has an overview page listing exactly its articles, or the newest ones according to `overviewLimit`, others
       have none
 - [ ] `output-authors`: Every author and reviewer of published articles has a page listing exactly their articles, or the newest ones, others have none. With `authorPages` set to `false`, nobody has one
-- [ ] `output-archives`: With `overviewArchive`, every overview and author page that does not show everything has a page for each month or week with exactly its articles, and links to all of them. These pages link to the next newer and older one
+- [ ] `output-archives`: With `overviewArchive`, every overview and author page that does not show everything has a page for each month or week with exactly its articles, and links to all of them. These pages link to the next newer and older one. With `siteArchive`, the same applies to the archive of the whole website. If no other page leads to it, this is a note
 - [ ] `output-forwarding`: If the routing module has `pages` set to `yes`, every entry with `to` in `redirects.json` has a page forwarding to the right address, otherwise none has
 - [ ] `output-gone`: There is no file at the address of an entry with the status 410
 - [ ] `output-unpublished`: No unpublished page is in `www-public/`, the sitemap or a feed

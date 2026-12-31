@@ -20,7 +20,7 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 | --- | --- |
 | A page | This page and the sitemap. For the start page of the primary language, also `www-public/index.html` |
 | An article | The article, the overview pages of all its categories (with their parents) and tags, the pages of its authors and reviewers, before and after the change, the pages linking to it if its title or address changed, the feed of the language and the sitemap |
-| With `overviewArchive`, in addition | The archive page of the month or week of the article, for each of these overview and author pages. If it is new or removed, also the next newer and older one. Not the other archive pages |
+| With `overviewArchive` or `siteArchive`, in addition | The archive page of the month or week of the article, for each of these overview and author pages, and the first page of the archive of the whole website. If it is new or removed, also the next newer and older one. Not the other archive pages |
 | An author | Their page in all languages, all articles they wrote or reviewed, and the sitemap |
 | Anything in the default version of a language | The same in all country versions that show it, see [country-versions.md](../../skills/create-page/references/country-versions.md) |
 | Variants added, removed, published, unpublished or with a new address | In addition, all variants of the group |
@@ -212,6 +212,8 @@ The `title` is the name as in the `<h1>`, `{{seo_description}}` is the `summary`
 
 **Archive pages** are built like overview pages: `<h1>` with `archiveTitle`, all articles of the month or week, for authors followed by `<h2>` with `reviewedArticles` and those reviewed, and a `nav` as above that only links to the next newer
 (`archiveNewer`) and older one (`archiveOlder`). The breadcrumb contains the overview, and the month or week as its last entry. `{{seo_description}}` is `archiveDescription`. `{name}` is the `label` of the category or tag or the name of the author, `{period}` the month or week.
+
+The first page of the **archive of the whole website** (`siteArchive`) is built like the overview of a tag, with `archiveAll` as `<h1>` and `archiveAllDescription` as description and abstract. `{name}` in its months or weeks is `archiveAll`.
 
 The `title` of an overview page is the `label`. `{{seo_description}}` is the `description`, otherwise the
 `overview` text from `strings`. Overview pages are always `index, follow` and have `og:type` `website`.

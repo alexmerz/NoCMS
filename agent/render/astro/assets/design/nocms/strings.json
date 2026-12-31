@@ -34,6 +34,8 @@
   "archiveWeek": "week {week}, {year}",
   "archiveNewer": "Newer: {period}",
   "archiveOlder": "Older: {period}",
+  "archiveAll": "All articles",
+  "archiveAllDescription": "All articles of {name}, newest first",
   "notFound": "Page not found",
   "notFoundText": "There is nothing at this address, or no longer."
 }

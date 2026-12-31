@@ -108,9 +108,10 @@ export function checkSource(site, { report, note, left, now: time }) {
     const missing = strings.filter((k) => typeof language.strings?.[k] !== 'string');
     if (missing.length) report('language-complete', S, `texts missing in "strings" of ${l}: ${missing.join(', ')}`);
     for (const entry of language.navigation ?? []) {
-      const ok = entry.page ? site.byName[`${l}/${entry.page}`]?.live : entry.category ? site.addresses.has(site.categoryAddress(l, entry.category)) : entry.tag ? site.addresses.has(site.tagAddress(l, entry.tag)) : entry.author && site.addresses.has(site.authorAddress(l, entry.author));
+      const ok = entry.page ? site.byName[`${l}/${entry.page}`]?.live : entry.category ? site.addresses.has(site.categoryAddress(l, entry.category)) : entry.tag ? site.addresses.has(site.tagAddress(l, entry.tag)) : entry.archive ? site.addresses.has(site.archiveAddress(l)) : entry.author && site.addresses.has(site.authorAddress(l, entry.author));
       if (!ok) report('navigation', S, `the entry "${entry.label}" (${l}) leads to nothing that is published`);
     }
+    if (language.archivePath && !SLUG.test(language.archivePath)) report('address-characters', S, `"archivePath" of ${l}: ${language.archivePath}`);
     for (const key of ['tagPath', 'authorPath']) {
       if (language[key] && !SLUG.test(language[key])) report('address-characters', S, `"${key}" of ${l}: ${language[key]}`);
       const reserved = `${l}/${language[key]}`;
@@ -290,12 +291,12 @@ export function checkSource(site, { report, note, left, now: time }) {
     for (const link of p.md.links) {
       if (link.rel !== undefined && link.rel.split(',').some((r) => !['sponsored', 'nofollow', 'ugc'].includes(r.trim()))) report('link-rel', where, `{rel=${link.rel}}`);
       const target = link.target.split('#')[0];
-      const special = /^(category|tag|author):(.+)$/.exec(target);
+      const special = /^(category|tag|author|archive):(.+)$/.exec(target);
       if (special) {
         const [, kind, id] = special;
-        const known = { category: categories, tag: tags, author: authors }[kind][id];
+        const known = { category: categories, tag: tags, author: authors, archive: { all: true } }[kind][id];
         if (!known) report(kind === 'author' ? 'author-references' : 'links', where, `there is no ${kind} "${id}"`);
-        else if (!site.addresses.has({ category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress }[kind](p.l, id))) report('links', where, `${target} has no page in the language ${p.l}`);
+        else if (!site.addresses.has({ category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress, archive: site.archiveAddress }[kind](p.l, id))) report('links', where, `${target} has no page in the language ${p.l}`);
       } else if (target && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(target) && !target.startsWith('{')) {
         const to = resolve(target);
         if (to.endsWith('.md')) {

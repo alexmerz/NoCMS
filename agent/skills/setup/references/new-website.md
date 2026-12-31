@@ -18,7 +18,7 @@
    | How the website gets to the web server | The user copies the finished files themselves |
    | How earlier versions of the content are kept | See "Earlier versions" below |
    | What happens to old addresses, and how often Claude should say that something does not work | See "Old addresses" below |
-   | Long overviews: archive pages by month or week? If not: only the newest articles, or all of them? | No archive pages, the newest 20. Always needs an answer, see `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/archives.md` |
+   | Long overviews: archive pages by month or week? If not: only the newest articles, or all of them? Also an archive of the whole website? | No archive pages, the newest 20, no archive of the whole website. Always needs an answer, see `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/archives.md` |
    | An image for the whole website, such as a logo, shown when somebody shares a page (`defaultImage`) | Leave out if there is none yet. It can be added at any time |
    | Rules for texts, such as a style guide or the form of address | Leave out if there are none. NoCMS brings none of its own. They can be imported at any time with the `editorial` skill |
    | Text for the start page | The sentence about the topic |

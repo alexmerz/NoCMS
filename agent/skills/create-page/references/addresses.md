@@ -11,6 +11,7 @@ stays the same with every render module. The render module turns it into files a
 | Article | address of its `primaryCategory` + `/<slug>` | `en/web/static-websites/how-a-page-is-made` |
 | Tag | `<language>/<tagPath>/<slug>` | `en/tags/html` |
 | Author | `<language>/<authorPath>/<slug>` | `en/authors/jane-doe` |
+| Archive of the whole website, only with `siteArchive` | `<language>/<archivePath>` | `en/archive` |
 
 - The address of a page is its path below `data/pages/`, without `.md`. `index.md` stands for its directory.
 - The directory of an article in `data/pages/` does not matter for its address.
@@ -63,7 +64,7 @@ If `data/site.json` has `domains`, languages can be at domains of their own. Rea
 ## Unique addresses
 
 Within a website, every address exists only once. Conflicts are possible between pages, categories,
-articles, `tagPath` and `authorPath`, for example when an article has the same slug as a subcategory. Check this before
+articles, `tagPath`, `authorPath` and `archivePath`, for example when an article has the same slug as a subcategory. Check this before
 writing, and suggest a different slug.
 
 ## Changing addresses
@@ -72,7 +73,7 @@ The address of published content changes when
 
 - an article gets another `slug` or `primaryCategory`,
 - a category gets another slug or parent, which also affects its subcategories and all articles below,
-- a tag or an author gets another slug, or `tagPath` or `authorPath` changes,
+- a tag or an author gets another slug, or `tagPath`, `authorPath` or `archivePath` changes,
 - the file of a page is moved or renamed,
 - a language gets another key, see [country-versions.md](country-versions.md).
 

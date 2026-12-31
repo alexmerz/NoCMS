@@ -1,0 +1,9 @@
+{
+  "time": "2026-12-31T12:40:39+01:00",
+  "kind": "change",
+  "reason": "Setting for an archive of the whole website",
+  "content": [],
+  "files": {
+    "data/site.json": "changed"
+  }
+}

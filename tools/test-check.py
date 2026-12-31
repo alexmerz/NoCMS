@@ -351,7 +351,18 @@ def archives(site):  # the overviews show one article, so those with two get an 
     for part, own in parts.items(): write(W + f'sitemap-{part}.xml', f'{head}<urlset {space}>\n{"".join(own)}</urlset>\n')(site)
     write(W + 'sitemap.xml', f'{head}<sitemapindex {space}>\n' + ''.join(f'  <sitemap>\n    <loc>https://example.com/sitemap-{part}.xml</loc>\n    <lastmod>{max(map(mod, own))}</lastmod>\n  </sitemap>\n' for part, own in parts.items()) + '</sitemapindex>\n')(site)
 WEBDE, ARCH = W + 'de/web/index.html', W + 'de/web/2026-12/index.html'
+def whole(*more):  # settings for an archive of the whole website, without its pages
+    def change(site):
+        key(SITE, 'siteArchive', 'month')(site)
+        for l, word in (('en', 'archive'), ('de', 'archiv')): key(SITE, f'languages/{l}/archivePath', word)(site)
+        for other in more: other(site)
+    return change
+
+
 ARCHIVE_CASES = [  # with archives()
+    ('archive-settings', key(SITE, 'siteArchive', 'year')), ('archive-settings', key(SITE, 'siteArchive', 'month')), ('output-archives', whole()), ('language-complete', whole(key(SITE, 'languages/de/strings/archiveAll'))),
+    ('address-characters', whole(key(SITE, 'languages/de/archivePath', 'Archiv!'))), ('address-unique', whole(copy(ABOUT, 'data/pages/en/archive.md'))), ('address-unique', whole(key(SITE, 'languages/en/archivePath', 'web'))),
+    ('navigation', key(SITE, 'languages/de/navigation', [{'label': 'Archiv', 'archive': True}])), ('links', lambda site: (site / ABOUT).write_text((site / ABOUT).read_text('utf8') + '\n[All](archive:all)\n', 'utf8', newline='\n')),
     ('language-complete', key(SITE, 'languages/de/strings/archiveOlder')),
     ('archive-settings', key(SITE, 'overviewArchive', 'year')), ('archive-settings', key(SITE, 'overviewLimit', 0)), ('archive-settings', key(SITE, 'overviewLimit', 'all')), ('archive-settings', key(SITE, 'sitemapSplit', 'day')),
     ('output-archives', remove(ARCH)), ('output-archives', sub(WEBDE, '<a href="2026-12/">', '<a href="./">')), ('output-archives', sub(ARCH, '/warum-statische-seiten/"', '/warum/"')), ('output-archives', sub(ARCH, '</main>', '<a href="../statische-webseiten/2026-12/">x</a></main>')),

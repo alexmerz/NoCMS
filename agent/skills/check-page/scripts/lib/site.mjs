@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
-import { divide, periodLabel } from './periods.mjs';
+import { UNITS, divide, periodLabel } from './periods.mjs';
 import { borrow, fillTexts, groupKey, inherit, regionProblems } from './regions.mjs';
 import { listFiles, markdown, names, readDocument, readText, tableAfter } from './read.mjs';
 
@@ -86,6 +86,7 @@ export function loadSite(root, plugin, report, ahead = false) {
   site.categoryAddress = (l, id) => [l, ...(site.categories[id]?.path ?? ['?']).map((c) => slug(site.categories[c], l))].join('/');
   site.tagAddress = (l, id) => `${l}/${config.languages[l].tagPath}/${slug(site.tags[id], l)}`;
   site.authorAddress = (l, id) => `${l}/${config.languages[l].authorPath}/${site.authors[id]?.slug ?? '?'}`;
+  site.archiveAddress = (l) => `${l}/${config.languages[l].archivePath}`;
   const flat = (address) => config.urlStyle === 'file' && !site.isStart(address);
   site.fileOf = (address) => (flat(address) ? `${address}.html` : `${address}/index.html`);
   site.domainOf = (address) => site.domains.find((d) => d.languages.includes(address.split('/')[0])) ?? site.domains[0];
@@ -101,7 +102,7 @@ export function loadSite(root, plugin, report, ahead = false) {
   site.livePages = [...site.pages.filter((p) => p.live && p.inLanguage), ...borrowed];
   // What a country version only shows from its default version counts there
   const counts = (x, address) => site.urlOf(!config.languages[x.l].fallback || x.items.some((p) => !p.origin) ? x.address : address(config.languages[x.l].fallback, x.id));
-  site.canonicalOf = (x) => (x.of ? archiveCanonical(x) : x.items ? counts(x, { category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress }[x.kind]) : x.canonical ?? site.urlOf((x.origin ?? x).address));
+  site.canonicalOf = (x) => (x.of ? archiveCanonical(x) : x.items ? counts(x, { category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress, all: site.archiveAddress }[x.kind]) : x.canonical ?? site.urlOf((x.origin ?? x).address));
   // An archive page with nothing of its own country counts in the default version, if that has the same one
   const archiveCanonical = (x) => {
     const { fallback } = config.languages[x.l];
@@ -132,10 +133,11 @@ export function loadSite(root, plugin, report, ahead = false) {
   for (const l of site.languages) {
     for (const id of Object.keys(site.categories)) { const items = articles(l).filter((p) => p.allCategories.some((c) => site.categories[c]?.path.includes(id))); if (items.length) site.overviews.push({ kind: 'category', l, id, entry: site.categories[id], items, address: site.categoryAddress(l, id) }); }
     for (const id of Object.keys(site.tags)) { const items = articles(l).filter((p) => p.tags?.includes(id)); if (items.length) site.overviews.push({ kind: 'tag', l, id, entry: site.tags[id], items, address: site.tagAddress(l, id) }); }
+    if (UNITS.includes(config.siteArchive) && config.languages[l].archivePath && articles(l).length) { const t = config.languages[l].strings ?? {}; site.overviews.push({ kind: 'all', l, id: 'all', entry: { label: { [l]: t.archiveAll ?? '' }, description: { [l]: (t.archiveAllDescription ?? '').replace('{name}', config.name) } }, items: articles(l), address: site.archiveAddress(l) }); }
     for (const id of Object.keys(site.authors)) { const items = articles(l).filter((p) => p.authors?.includes(id) || p.reviewedBy?.includes(id)); if (site.authorPages && items.length) site.profiles.push({ kind: 'author', l, id, items, address: site.authorAddress(l, id) }); }
   }
   if (layoutFile?.overviews && !site.layoutProblems.length) {
-    for (const o of site.overviews) {
+    for (const o of site.overviews.filter((x) => x.kind !== 'all')) {
       o.layout = overviewOf(layoutFile, { kind: o.kind, id: o.id, language: o.l }, (id) => site.categories[id]?.path ?? [id]);
       if (o.layout.problem || o.layout.reason === 'normal') continue;
       const navigation = (config.languages[o.l].navigation ?? []).map((entry) => entry.page && site.byName[`${o.l}/${entry.page}`]?.address);
@@ -148,7 +150,7 @@ export function loadSite(root, plugin, report, ahead = false) {
   for (const o of [...site.overviews, ...site.profiles]) {
     const newest = (list) => [...list].sort((a, b) => Date.parse(b.displayPublished) - Date.parse(a.displayPublished) || a.title.localeCompare(b.title, o.l));
     const lists = o.kind === 'author' ? [newest(o.items.filter((p) => p.authors?.includes(o.id))), newest(o.items.filter((p) => p.reviewedBy?.includes(o.id)))] : [newest(o.items)];
-    const { shown, periods } = (o.layout?.order ?? 'date') === 'date' ? divide(lists, config) : { shown: [o.items], periods: [] };
+    const { shown, periods } = (o.layout?.order ?? 'date') === 'date' ? divide(lists, config, o.kind === 'all') : { shown: [o.items], periods: [] };
     o.shown = [...new Set(shown.flat())];
     o.archives = periods.map(({ period, lists: own }) => ({ kind: 'archive', id: `${o.kind}:${o.id}, ${period}`, l: o.l, of: o, period, items: [...new Set(own.flat())], layout: o.layout, address: `${o.address}/${period}`, label: periodLabel(period, o.l, config.languages[o.l].strings?.archiveWeek ?? '{week} {year}') }));
     site.archives.push(...o.archives);

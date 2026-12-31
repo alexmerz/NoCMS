@@ -33,6 +33,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const canonical = site.canonicalOf;
   const listed = (p) => p.robotsIndex !== 'noindex' && canonical(p) === site.urlOf(p.address);
   const home = (l) => ({ name: config.languages[l].strings?.home, url: site.urlOf(l) });
+  const nameOfList = (o) => (o.kind === 'all' ? 'the whole website' : `${o.kind} ${o.id}`);
   const crumb = (l, id) => ({ name: site.categories[id]?.label?.[l], url: site.urlOf(site.categoryAddress(l, id)) });
   const expected = new Map();
   for (const p of pagesHere) {
@@ -53,7 +54,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const title = o.entry.label?.[o.l];
     const description = o.entry.description?.[o.l] ?? config.languages[o.l].strings?.overview?.replace('{name}', title);
     expected.set(site.fileOf(o.address), {
-      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.shown, all: o.items, archives: o.archives, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: canonical(o), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
+      kind: o.kind, l: o.l, where: nameOfList(o), items: o.shown, all: o.items, archives: o.archives, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: canonical(o), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
       variants: Object.fromEntries(site.overviews.filter((x) => x.kind === o.kind && x.id === o.id).map((x) => [x.l, x.address])), data: [...(config.defaultImage ? ['CollectionPage'] : []), 'BreadcrumbList'],
       trail: [home(o.l), ...(o.kind === 'category' ? o.entry.path.slice(0, -1).map((c) => crumb(o.l, c)) : []), { name: title, url: site.urlOf(o.address) }],
     });
@@ -72,7 +73,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const siblings = [...site.overviews, ...site.profiles].filter((x) => x.kind === of.kind && x.id === of.id);
     const at = of.archives.indexOf(a);
     expected.set(site.fileOf(a.address), {
-      kind: 'archive', l, where: `archive page of ${of.kind} ${of.id}`, items: a.items, archives: [of.archives[at - 1], of.archives[at + 1]].filter(Boolean), layout: a.layout, title: text('archiveTitle'), seoTitle: `${text('archiveTitle')} – ${config.name}`, description: text('archiveDescription'),
+      kind: 'archive', l, where: `archive page of ${nameOfList(of)}`, items: a.items, archives: [of.archives[at - 1], of.archives[at + 1]].filter(Boolean), layout: a.layout, title: text('archiveTitle'), seoTitle: `${text('archiveTitle')} – ${config.name}`, description: text('archiveDescription'),
       canonical: canonical(a), url: site.urlOf(a.address), robots: 'index, follow', alternates: [], address: a.address, variants: Object.fromEntries(siblings.map((x) => [x.l, (x.archives.find((y) => y.period === period) ?? x).address])), data: [...(config.defaultImage ? ['CollectionPage'] : []), 'BreadcrumbList'],
       trail: [home(l), ...(of.kind === 'category' ? of.entry.path.slice(0, -1).map((c) => crumb(l, c)) : []), { name, url: site.urlOf(of.address) }, { name: label, url: site.urlOf(a.address) }],
     });
@@ -86,7 +87,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const drafts = new Map(site.pages.filter((p) => !p.live && p.address).map((p) => [site.fileOf(p.address), p.where]));
   const gone = new Set(site.redirects.filter((r) => r.status === 410 && ruleHere(r)).map((r) => site.fileOf(r.from)));
   const html = [...files].filter((f) => f.endsWith('.html'));
-  for (const [f, page] of expected) if (!files.has(f)) report({ category: 'output-overviews', tag: 'output-overviews', author: 'output-authors', archive: 'output-archives' }[page.kind] ?? (f === 'index.html' ? 'output-root' : 'output-pages'), page.where, `the page is missing in the output: ${f}`);
+  for (const [f, page] of expected) if (!files.has(f)) report({ category: 'output-overviews', tag: 'output-overviews', author: 'output-authors', archive: 'output-archives', all: 'output-archives' }[page.kind] ?? (f === 'index.html' ? 'output-root' : 'output-pages'), page.where, `the page is missing in the output: ${f}`);
   for (const f of html) {
     if (expected.has(f) || redirects.has(f) || f === errorPage) continue;
     if (gone.has(f)) report('output-gone', `${W}/${f}`, 'the address has the status 410, but there is still a page');
@@ -290,7 +291,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
 
     // listed articles
     if (page.items) {
-      const id = { author: 'output-authors', archive: 'output-archives' }[page.kind] ?? 'output-overviews';
+      const id = { author: 'output-authors', archive: 'output-archives', all: 'output-archives' }[page.kind] ?? 'output-overviews';
       const linked = new Set(doc.all((e) => e.tag === 'a' && e.attrs.href && doc.inside(e, main)).map((e) => absolute(e.attrs.href)));
       for (const p of page.items) if (!linked.has(site.urlOf(p.address))) report(id, where, `the article "${p.title}" is missing`);
       for (const p of site.livePages) if (p.article && linked.has(site.urlOf(p.address)) && !page.items.includes(p)) report(id, where, `the article "${p.title}" does not belong here`);
@@ -415,6 +416,12 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
       for (const e of declared.filter((x) => x.startsWith('custom.'))) { const v = s.custom?.[e.slice(7)]; if (v !== undefined && v !== null && v !== '' && v !== false && !text.includes(letters(site.fields.page[e.slice(7)].label?.[l] ?? ''))) differ(e, false); }
     }
     for (const m of marked.filter((x) => x.rel && !x.target.includes('{'))) if (!anchors.some((e) => e.attrs.href === m.target && m.rel.split(',').every((r) => (e.attrs.rel ?? '').split(/\s+/).includes(r.trim())))) report('output-rel', where, `the link ${m.target} needs rel="${m.rel}"`);
+  }
+
+  // --- The archive of the whole website can be found ---
+  for (const o of site.overviews.filter((x) => x.kind === 'all' && here(x))) {
+    const outside = [...expected].some(([f, page]) => page.l === o.l && !page.address.startsWith(o.address) && docs.get(f)?.first((e) => e.tag === 'a' && e.attrs.href && URL.canParse(e.attrs.href, pageUrl(f)) && new URL(e.attrs.href, pageUrl(f)).href === site.urlOf(o.address)));
+    if (!outside) note('output-archives', `${W}/${site.fileOf(o.address)}`, 'no other page leads to the archive of the whole website. Suggest an entry in the navigation or a link in the footer');
   }
 
   // --- Other servers ---

@@ -2,5 +2,5 @@
 const { page } = Astro.props;
 ---
 <footer>
-  <p>{page.siteName} · <a href={page.feedUrl}>{page.strings.feed}</a></p>
+  <p>{page.siteName} · <a href={page.feedUrl}>{page.strings.feed}</a>{page.archiveUrl && <> · <a href={page.archiveUrl}>{page.strings.archiveAll}</a></>}</p>
 </footer>

@@ -19,6 +19,10 @@ With numbered pages, every new article moves all others on: what was on page 2 y
 
 Archive pages only exist where an overview does not show everything itself. If you have given an overview a [fixed order](layouts.md#overviews), such as for products, it always shows everything.
 
+## An archive of the whole website
+
+If you want, there is also one archive with the articles of all categories, again by month or by week: `https://example.com/en/archive/` with the newest articles, and `https://example.com/en/archive/2026-12/` for December 2026. You choose the word in the address for each language, and whether it is in the navigation or the footer.
+
 ## A divided sitemap
 
 The sitemap tells search engines which pages exist. One file may contain at most 50,000 addresses. Large websites can divide it by month or week as well. The address `sitemap.xml` stays the same, so you do not have to change anything at Google. Most websites do not need this. Claude points it out when it gets close.
@@ -26,6 +30,7 @@ The sitemap tells search engines which pages exist. One file may contain at most
 ## Say, for example
 
 - "Divide the overviews into archive pages by month."
+- "I want an archive with all articles by month. Put it into the footer."
 - "Show only the newest 10 articles in the overviews."
 - "Show all articles on one page again."
 - "Divide the sitemap by month."

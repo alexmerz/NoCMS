@@ -16,6 +16,7 @@ You do not have to edit any file: say what you want, and Claude changes the sett
 | `externalLinksNewTab` | Whether links to other websites open in a new tab | Yes | "Open external links in the same tab." |
 | `authorPages` | Whether authors have pages of their own | Yes | "I do not want author pages." |
 | `overviewArchive`, `overviewLimit` | How many articles an overview shows, and whether there are archive pages, see [overviews.md](overviews.md) | You decide during the setup | "Divide the overviews by month." |
+| `siteArchive` | Whether there is an archive of all articles by month or week, see [overviews.md](overviews.md) | No | "I want an archive with all articles." |
 | `sitemapSplit` | Whether the sitemap is divided by month or week | No | "Divide the sitemap by month." |
 | `urlStyle` | Whether addresses end in `/` or in `.html` | `/` | "The addresses should end in .html." |
 | `defaultCategory` | Category for articles without one | "General" | "New articles belong to 'News' by default." |

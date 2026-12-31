@@ -26,7 +26,7 @@ writes the source, generates the pages, checks the result and records the change
 - **Several domains:** `example.de` can lead to the German pages at `example.com`, or show them itself. Search engines always learn which address counts
 - **Author pages** with verifiable profiles, and expert reviews of articles
 - **Search engines:** readable addresses, canonical URLs, language links, structured data, sitemap and RSS feeds
-- **[Archive pages](docs/overviews.md):** long overviews can be divided by month or week, and so can the sitemap
+- **[Archive pages](docs/overviews.md):** long overviews can be divided by month or week, and so can the sitemap. An archive of all articles is possible as well
 - **Internal links** and overlaps between articles, which Claude looks for on its own
 - **Reusable blocks** such as a disclaimer or a product box, which Claude suggests where they fit
 - **Images** in several sizes, created automatically
@@ -73,7 +73,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Redirects and removed pages with `.htaccess` | 🔨 Implemented | Your own redirects on a real server, reading an existing file. Leading to `https` and `www` has worked on one |
 | Upload to Firebase Hosting, with redirects and removed pages | ✅ Tested, on a real website with the plan Blaze | The plan Spark, the Firebase CLI, undo at the live website |
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
-| Archive pages by month or week, limited overviews, divided sitemap | 🔨 Implemented, tried out with Astro | The questions in a conversation, with `pure-static-html`, a real website |
+| Archive pages by month or week, archive of the whole website, limited overviews, divided sitemap | 🔨 Implemented, tried out with Astro | The questions in a conversation, with `pure-static-html`, a real website |
 | Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
 | Data from the Google Search Console, as a module of its own | 📋 Planned | |
 

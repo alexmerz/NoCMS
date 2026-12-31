@@ -4,7 +4,7 @@ export const UNITS = ['month', 'week'];
 export const DEFAULT_LIMIT = 20;
 
 // The texts for archive pages are only needed by websites that have some
-export const textsNeeded = (keys, config) => keys.filter((key) => !key.startsWith('archive') || UNITS.includes(config.overviewArchive));
+export const textsNeeded = (keys, config) => keys.filter((key) => !key.startsWith('archive') || (key.startsWith('archiveAll') ? [config.siteArchive] : [config.overviewArchive, config.siteArchive]).some((unit) => UNITS.includes(unit)));
 
 const formats = new Map();
 const parts = (time, timeZone) => {
@@ -31,23 +31,27 @@ export function periodLabel(period, language, weekText) {
   return new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, rest - 1, 1)));
 }
 
-export function archiveProblems({ overviewArchive: archive, overviewLimit: limit, sitemapSplit: split }) {
+export function archiveProblems({ overviewArchive: archive, siteArchive: all, overviewLimit: limit, sitemapSplit: split, languages = {} }) {
   const problems = [];
   if (archive !== undefined && !['none', ...UNITS].includes(archive)) problems.push(`"overviewArchive" cannot be "${archive}"`);
   if (limit !== undefined && limit !== 'all' && !(Number.isInteger(limit) && limit > 0)) problems.push('"overviewLimit" must be a number from 1, or "all"');
   if (UNITS.includes(archive) && limit === 'all') problems.push('"overviewLimit" cannot be "all" together with an archive: there would be nothing left for it');
+  if (all !== undefined && !['none', ...UNITS].includes(all)) problems.push(`"siteArchive" cannot be "${all}"`);
+  if (UNITS.includes(all)) for (const [l, language] of Object.entries(languages)) if (!language.archivePath) problems.push(`"archivePath" of ${l} is missing. "siteArchive" needs it`);
   if (split !== undefined && !['none', ...UNITS].includes(split)) problems.push(`"sitemapSplit" cannot be "${split}"`);
   return problems;
 }
 
 // lists: the articles of an overview, or those written and those reviewed by an author, newest first
+// The archive of the whole website (all) always has periods, and never lists everything itself
 // shown: what the page itself lists. periods: what its archive pages list, newest first. Empty if the page shows everything anyway
-export function divide(lists, config) {
-  const unit = UNITS.includes(config.overviewArchive) ? config.overviewArchive : null;
-  const limit = config.overviewLimit ?? (unit ? DEFAULT_LIMIT : 'all');
+export function divide(lists, config, all = false) {
+  const wanted = all ? config.siteArchive : config.overviewArchive;
+  const unit = UNITS.includes(wanted) ? wanted : null;
+  const limit = all && !Number.isInteger(config.overviewLimit) ? DEFAULT_LIMIT : config.overviewLimit ?? (unit ? DEFAULT_LIMIT : 'all');
   const shown = limit === 'all' ? lists : lists.map((list) => list.slice(0, limit));
   const periods = new Map();
-  if (unit && lists.some((list, i) => list.length > shown[i].length)) {
+  if (unit && (all || lists.some((list, i) => list.length > shown[i].length))) {
     lists.forEach((list, i) => { for (const s of list) {
       const period = periodOf(s.displayPublished, unit, config.timeZone);
       if (!period) continue;

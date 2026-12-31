@@ -140,6 +140,13 @@
         "week"
       ]
     },
+    "siteArchive": {
+      "enum": [
+        "none",
+        "month",
+        "week"
+      ]
+    },
     "overviewLimit": {
       "anyOf": [
         {
@@ -238,6 +245,9 @@
                 },
                 "author": {
                   "$ref": "common.schema.json#/$defs/slug"
+                },
+                "archive": {
+                  "const": true
                 }
               },
               "required": [
@@ -264,6 +274,11 @@
                   "required": [
                     "author"
                   ]
+                },
+                {
+                  "required": [
+                    "archive"
+                  ]
                 }
               ]
             }
@@ -272,6 +287,9 @@
             "$ref": "common.schema.json#/$defs/slug"
           },
           "authorPath": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "archivePath": {
             "$ref": "common.schema.json#/$defs/slug"
           },
           "aboutPage": {

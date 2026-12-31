@@ -99,6 +99,7 @@ export async function loadSite(root) {
   const categoryAddress = (l, id) => [l, ...categories[id].path.map((c) => slugOf(categories[c], l, `data/categories.json, ${c}`))].join('/');
   const tagAddress = (l, id) => `${l}/${config.languages[l].tagPath}/${slugOf(tags[id], l, `data/tags.json, ${id}`)}`;
   const authorAddress = (l, id) => `${l}/${config.languages[l].authorPath}/${authors[id].slug}`;
+  const archiveAddress = (l) => `${l}/${config.languages[l].archivePath}`;
   const isStart = (address) => languages.includes(address);
   const fileOf = (address) => (asDirectory || isStart(address) ? `${address}/index.html` : `${address}.html`);
   const domainAt = (address) => domainOf(address.split('/')[0]);
@@ -259,6 +260,8 @@ export async function loadSite(root) {
       const items = articles(l).filter((s) => s.tags?.includes(id));
       if (items.length) overviews.push({ l, kind: 'tag', id, entry: tags[id], items, address: tagAddress(l, id) });
     }
+    // the archive of the whole website
+    if (UNITS.includes(config.siteArchive) && articles(l).length) overviews.push({ l, kind: 'all', id: 'all', entry: { label: { [l]: config.languages[l].strings.archiveAll }, description: { [l]: config.languages[l].strings.archiveAllDescription.replace('{name}', config.name) } }, items: articles(l), address: archiveAddress(l) });
     for (const id of Object.keys(authors)) {
       const wrote = articles(l).filter((s) => s.authors.includes(id));
       const reviewed = articles(l).filter((s) => s.reviewedBy?.includes(id));
@@ -268,9 +271,9 @@ export async function loadSite(root) {
   // What overviews and author pages list themselves, and their archive pages. A fixed order is never cut off
   const archives = [];
   for (const o of [...overviews, ...profiles]) {
-    o.own = o.kind ? overviewOf(layoutFile, { kind: o.kind, id: o.id, language: o.l }, (c) => categories[c].path) : { order: 'date' };
+    o.own = o.kind && o.kind !== 'all' ? overviewOf(layoutFile, { kind: o.kind, id: o.id, language: o.l }, (c) => categories[c].path) : { order: 'date' };
     const lists = (o.wrote ? [o.wrote, o.reviewed] : [o.items]).map(sorted);
-    const { shown, periods } = o.own.order === 'date' ? divide(lists, config) : { shown: lists, periods: [] };
+    const { shown, periods } = o.own.order === 'date' ? divide(lists, config, o.kind === 'all') : { shown: lists, periods: [] };
     o.shown = shown;
     o.archives = periods.map(({ period, lists: own }) => ({ l: o.l, of: o, period, lists: own, items: own.flat(), address: `${o.address}/${period}`, label: periodLabel(period, o.l, config.languages[o.l].strings.archiveWeek) }));
     archives.push(...o.archives);
@@ -296,10 +299,11 @@ export async function loadSite(root) {
       if (!titles.has(address)) problem(`${source}: the link to ${what} leads to nothing that is published`);
       return clean({ href: linkTo(page, address) + hash, rel });
     };
-    const special = /^(category|tag|author):(.+)$/.exec(target);
+    const special = /^(category|tag|author|archive):(.+)$/.exec(target);
     if (special) {
       const [, kind, id] = special;
-      if (!{ category: categories, tag: tags, author: authors }[kind][id]) { problem(`${source}: there is no ${kind} "${id}"`); return { href }; }
+      if (target === 'archive:all') return to(archiveAddress(page.l), target);
+      if (!{ category: categories, tag: tags, author: authors }[kind]?.[id]) { problem(`${source}: there is no ${kind} "${id}"`); return { href }; }
       return to({ category: categoryAddress, tag: tagAddress, author: authorAddress }[kind](page.l, id), target);
     }
     if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(target) || target.startsWith('/')) return external(href, rel);
@@ -425,16 +429,17 @@ export async function loadSite(root) {
     const link = (address) => linkTo(page, address);
     page.root = from === null ? domain.basePath : relative(from, '', domain).replace(/^\.\/$/, '');
     page.homeUrl = link(l);
+    if (titles.has(archiveAddress(l))) page.archiveUrl = link(archiveAddress(l));
     page.feedUrl = relative(from, `${l}/feed.xml`, domain);
     page.link = (target) => {
       const [kind, id] = target.includes(':') && !target.includes('/') ? target.split(':') : [null, target];
-      const address = kind === 'category' ? categoryAddress(l, id) : kind === 'tag' ? tagAddress(l, id) : kind === 'author' ? authorAddress(l, id) : byName[id.includes('/') && languages.includes(id.split('/')[0]) ? id : `${l}/${id}`]?.address;
+      const address = kind === 'category' ? categoryAddress(l, id) : kind === 'tag' ? tagAddress(l, id) : kind === 'author' ? authorAddress(l, id) : kind === 'archive' ? archiveAddress(l) : byName[id.includes('/') && languages.includes(id.split('/')[0]) ? id : `${l}/${id}`]?.address;
       if (!titles.has(address)) throw new Error(`design/: the link to ${target} leads to nothing that is published`);
       return link(address);
     };
     page.external = external;
     page.navigation = (config.languages[l].navigation ?? []).map((entry) => {
-      const address = entry.page ? byName[`${l}/${entry.page}`]?.address : entry.category ? categories[entry.category] && categoryAddress(l, entry.category) : entry.tag ? tags[entry.tag] && tagAddress(l, entry.tag) : authors[entry.author] && authorAddress(l, entry.author);
+      const address = entry.page ? byName[`${l}/${entry.page}`]?.address : entry.category ? categories[entry.category] && categoryAddress(l, entry.category) : entry.tag ? tags[entry.tag] && tagAddress(l, entry.tag) : entry.archive ? archiveAddress(l) : authors[entry.author] && authorAddress(l, entry.author);
       if (!titles.has(address)) problem(`data/site.json: the navigation entry "${entry.label}" (${l}) leads to nothing that is published`);
       return { label: entry.label, href: link(address ?? l), current: address === at };
     });
@@ -593,9 +598,9 @@ export async function loadSite(root) {
     const title = entry.label[l];
     const description = entry.description?.[l];
     const page = frame(address, l, fileOf(address), `${kind} ${id}`, {
-      kind, id, title, variants: Object.fromEntries(overviews.filter((o) => o.kind === kind && o.id === id).map((o) => [o.l, o.address])),
+      kind: kind === 'all' ? 'archive' : kind, id, title, variants: Object.fromEntries(overviews.filter((o) => o.kind === kind && o.id === id).map((o) => [o.l, o.address])),
       crumbs: kind === 'category' ? entry.path.slice(0, -1).map((c) => ({ label: categories[c].label[l], address: categoryAddress(l, c) })) : [],
-      seoTitle: `${title} – ${config.name}`, description: description ?? strings(l).overview.replace('{name}', title), canonical: urlOf(ownList({ l, items }) ? address : { category: categoryAddress, tag: tagAddress }[kind](config.languages[l].fallback, id)), robots: 'index, follow', abstract: description,
+      seoTitle: `${title} – ${config.name}`, description: description ?? strings(l).overview.replace('{name}', title), canonical: urlOf(ownList({ l, items }) ? address : { category: categoryAddress, tag: tagAddress, all: archiveAddress }[kind](config.languages[l].fallback, id)), robots: 'index, follow', abstract: description,
     });
     page.social = social('website', title, page.description, page.canonical);
     const common = fallback(page);
@@ -603,6 +608,7 @@ export async function loadSite(root) {
     page.subcategories = kind === 'category' ? overviews.filter((o) => o.l === l && o.kind === 'category' && o.entry.path.at(-2) === id).map((o) => ({ label: o.entry.label[l], href: linkTo(page, o.address) })) : [];
     if (own.problem) { problem(`config/layouts.json: it is not clear what the overview of the ${kind} "${id}" (${l}) shows, ${own.problem}`); continue; }
     page.articles = summary(page, shown[0], own);
+    page.reviewed = [];
     page.archive = archiveLinks(page, periods);
     page.structuredData.push(page.crumbData);
     result.push(page);
