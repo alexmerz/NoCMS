@@ -1,0 +1,13 @@
+---
+// The articles of one month or week, from a category, a tag or an author
+import Archive from '../components/Archive.astro';
+import ArticleList from '../components/ArticleList.astro';
+import Base from '../layouts/Base.astro';
+const { page } = Astro.props;
+---
+<Base page={page}>
+  <h1>{page.title}</h1>
+  {page.articles.length > 0 && <ArticleList articles={page.articles} />}
+  {page.reviewed.length > 0 && <><h2>{page.strings.reviewedArticles}</h2><ArticleList articles={page.reviewed} heading="h3" /></>}
+  <Archive page={page} />
+</Base>

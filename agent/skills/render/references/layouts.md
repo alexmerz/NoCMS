@@ -149,7 +149,7 @@ visitors more. As with layouts: only on request, recommend it in one sentence, a
 | `order` | no | `date`: newest first, the default. `title`: by title. `navigation`: as in the main navigation of the language. Or a list with the `id` of articles, or their `variantGroup`, which applies to all languages |
 
 An entry has `elements`, `order` or both. With `navigation` or a list, articles not named there come last, newest first. If entries with different results fit the same overview, **it is not generated**: ask the user and add an exception. If the
-articles show no date, suggest to leave it out in their overview too. The order of the feeds does not change. The heading, the description and the links to subcategories stay, and so do the lists on author pages.
+articles show no date, suggest to leave it out in their overview too. An overview with an `order` other than `date` always shows all articles, see [archives.md](../../create-page/references/archives.md). The order of the feeds does not change. The heading, the description and the links to subcategories stay, and so do the lists on author pages.
 
 If a new article is not in the list or the navigation, say that it comes last, and ask whether that is right.
 

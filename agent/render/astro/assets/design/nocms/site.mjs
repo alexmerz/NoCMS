@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import { Images } from './images.mjs';
 import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
 import { esc, render } from './markdown.mjs';
+import { UNITS, archiveProblems, divide, periodLabel, periodOf, textsNeeded } from './periods.mjs';
 import { borrow, fillTexts, generalCode, groupKey, inherit, regionProblems } from './regions.mjs';
 
 const DETAILS = ['title', 'description', 'credit'];
@@ -49,6 +50,7 @@ export async function loadSite(root) {
   const asDirectory = config.urlStyle !== 'file';
   const authorPages = config.authorPages !== false;
   if (!languages.includes(primary)) problem(`data/site.json: defaultLanguage "${primary}" is not one of the languages`);
+  for (const text of archiveProblems(config)) problem(`data/site.json: ${text}`);
   if (!['primary', 'copy', 'redirect'].includes(rootPage)) problem(`data/site.json: rootPage "${rootPage}" is not known`);
 
   // Every language belongs to one domain. Each has its own directory, its own primary language and everything a website needs
@@ -69,7 +71,7 @@ export async function loadSite(root) {
   const domains = [domainFor(config.baseUrl, null, [primary, ...languages.filter((l) => l !== primary && !elsewhere.includes(l))]), ...others.map((d) => domainFor(d.url, new URL(d.url).host, d.languages))];
   const domainOf = (l) => domains.find((d) => d.languages.includes(l)) ?? domains[0];
   const ownHosts = new Set([config.baseUrl, ...(config.domains ?? []).map((d) => d.url)].map(hostOf));
-  const expected = Object.keys(JSON.parse(await readFile(new URL('./strings.json', import.meta.url), 'utf8')));
+  const expected = textsNeeded(Object.keys(JSON.parse(await readFile(new URL('./strings.json', import.meta.url), 'utf8'))), config);
   for (const l of languages) {
     const missing = expected.filter((key) => typeof config.languages[l].strings?.[key] !== 'string');
     if (missing.length) problem(`data/site.json: texts missing in "strings" of ${l}: ${missing.join(', ')}`);
@@ -263,10 +265,22 @@ export async function loadSite(root) {
       if (authorPages && (wrote.length || reviewed.length)) profiles.push({ l, id, wrote, reviewed, items: [...wrote, ...reviewed], address: authorAddress(l, id) });
     }
   }
+  // What overviews and author pages list themselves, and their archive pages. A fixed order is never cut off
+  const archives = [];
+  for (const o of [...overviews, ...profiles]) {
+    o.own = o.kind ? overviewOf(layoutFile, { kind: o.kind, id: o.id, language: o.l }, (c) => categories[c].path) : { order: 'date' };
+    const lists = (o.wrote ? [o.wrote, o.reviewed] : [o.items]).map(sorted);
+    const { shown, periods } = o.own.order === 'date' ? divide(lists, config) : { shown: lists, periods: [] };
+    o.shown = shown;
+    o.archives = periods.map(({ period, lists: own }) => ({ l: o.l, of: o, period, lists: own, items: own.flat(), address: `${o.address}/${period}`, label: periodLabel(period, o.l, config.languages[o.l].strings.archiveWeek) }));
+    archives.push(...o.archives);
+  }
+  if (archives.length && !existsSync(file('design/src/templates/archive.astro'))) problem('design/src/templates/archive.astro is missing. It is the template for archive pages, a copy is in the plugin');
   const titles = new Map(); // every address in use
   for (const s of pages) register(s.address, s.title, s.source);
   for (const o of overviews) register(o.address, o.entry.label?.[o.l], `${o.kind} ${o.id}`);
   for (const p of profiles) register(p.address, nameOf(p.id), `author ${p.id}`);
+  for (const a of archives) register(a.address, a.label, `archive page of ${a.of.kind ?? 'author'} ${a.of.id}`);
   function register(address, title, where) {
     if (titles.has(address)) problem(`The address ${address} is used twice: ${titles.get(address).where} and ${where}`);
     titles.set(address, { title, where });
@@ -426,7 +440,7 @@ export async function loadSite(root) {
     });
     page.languages = languages.length < 2 ? [] : languages.map((k) => ({ code: k, label: config.languages[k].label, href: link(more.variants?.[k] ?? k), current: k === l }));
     if (more.crumbs) {
-      const trail = [{ label: strings(l).home, address: l }, ...more.crumbs, { label: more.title, address: at }];
+      const trail = [{ label: strings(l).home, address: l }, ...more.crumbs, { label: more.crumb ?? more.title, address: at }];
       page.breadcrumb = trail.map((c, i) => ({ label: c.label, href: i < trail.length - 1 ? link(c.address) : undefined }));
       page.crumbData = { '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: urlOf(c.address) })) };
     }
@@ -532,9 +546,17 @@ export async function loadSite(root) {
   for (const s of pages) buildPage(s, fileOf(s.address));
   if (rootPage !== 'redirect') for (const d of domains) buildPage(byName[`${d.primary}/index.md`], 'index.html');
 
+  const archiveLinks = (page, list) => (list.length ? list.map((a) => ({ label: a.label, href: linkTo(page, a.address) })) : undefined);
+  // An archive page with nothing of its own country counts in the default version, if that has the same one
+  const archiveCanonical = (a) => {
+    if (ownList(a)) return urlOf(a.address);
+    const other = archives.find((x) => x.l === config.languages[a.l].fallback && x.of.kind === a.of.kind && x.of.id === a.of.id && x.period === a.period);
+    return urlOf((other ?? a).address);
+  };
+
   // --- Authors and overviews --------------------------------------------------------------------------
 
-  for (const { l, id, wrote, reviewed, items, address } of profiles) {
+  for (const { l, id, shown, archives: own, items, address } of profiles) {
     const a = authors[id];
     const text = a.summary?.[l] ?? '';
     if (!text) problem(`data/authors/${id}.json: "summary" in the language ${l} is missing`);
@@ -555,8 +577,8 @@ export async function loadSite(root) {
       credentials: (a.credentials ?? []).map((c) => clean({ name: c.name[l], link: c.url && external(c.url), details: [c.issuer, c.year].filter(Boolean).join(', ') })),
       profiles: (a.profiles ?? []).map((p) => ({ label: p.label, link: external(p.url, 'me') })),
     });
-    page.articles = summary(page, wrote);
-    page.reviewed = summary(page, reviewed);
+    [page.articles, page.reviewed] = shown.map((list) => summary(page, list));
+    page.archive = archiveLinks(page, own);
     const person = a.type === 'person';
     const entity = clean({
       ...reference(l, id), description: text, image: page.leadImage ? 'image' : undefined, sameAs: (a.profiles ?? []).map((p) => p.url), knowsAbout: (a.expertise ?? []).map((e) => e.label[l]),
@@ -567,7 +589,7 @@ export async function loadSite(root) {
     page.structuredData.push(clean({ '@type': 'ProfilePage', url: page.canonical, inLanguage: l, primaryImageOfPage: common && mainImage(common), mainEntity: entity }), page.crumbData);
     result.push(page);
   }
-  for (const { l, kind, id, entry, items, address } of overviews) {
+  for (const { l, kind, id, entry, items, shown, archives: periods, own, address } of overviews) {
     const title = entry.label[l];
     const description = entry.description?.[l];
     const page = frame(address, l, fileOf(address), `${kind} ${id}`, {
@@ -579,9 +601,29 @@ export async function loadSite(root) {
     const common = fallback(page);
     if (common) page.structuredData.push(pageData(page, 'CollectionPage', common));
     page.subcategories = kind === 'category' ? overviews.filter((o) => o.l === l && o.kind === 'category' && o.entry.path.at(-2) === id).map((o) => ({ label: o.entry.label[l], href: linkTo(page, o.address) })) : [];
-    const own = overviewOf(layoutFile, { kind, id, language: l }, (c) => categories[c].path);
     if (own.problem) { problem(`config/layouts.json: it is not clear what the overview of the ${kind} "${id}" (${l}) shows, ${own.problem}`); continue; }
-    page.articles = summary(page, items, own);
+    page.articles = summary(page, shown[0], own);
+    page.archive = archiveLinks(page, periods);
+    page.structuredData.push(page.crumbData);
+    result.push(page);
+  }
+  for (const a of archives) {
+    const { l, of, period, label, address } = a;
+    const [kind, name] = of.kind ? [of.kind, of.entry.label[l]] : ['author', nameOf(of.id)];
+    const text = (key) => strings(l)[key].replace('{name}', name).replace('{period}', label);
+    const siblings = (of.kind ? overviews : profiles).filter((o) => o.kind === of.kind && o.id === of.id);
+    const page = frame(address, l, fileOf(address), `archive page of ${kind} ${of.id}`, {
+      kind: 'archive', id: of.id, period, title: text('archiveTitle'), crumb: label, variants: Object.fromEntries(siblings.map((o) => [o.l, (o.archives.find((x) => x.period === period) ?? o).address])),
+      crumbs: [...(of.kind === 'category' ? of.entry.path.slice(0, -1).map((c) => ({ label: categories[c].label[l], address: categoryAddress(l, c) })) : []), { label: name, address: of.address }],
+      seoTitle: `${text('archiveTitle')} – ${config.name}`, description: text('archiveDescription'), canonical: archiveCanonical(a), robots: 'index, follow',
+    });
+    page.social = social('website', page.title, page.description, page.canonical);
+    const common = fallback(page);
+    if (common) page.structuredData.push(pageData(page, 'CollectionPage', common));
+    [page.articles, page.reviewed = []] = a.lists.map((list) => summary(page, list, of.own.problem ? undefined : of.own));
+    const at = of.archives.indexOf(a);
+    page.archive = [['archiveNewer', of.archives[at - 1]], ['archiveOlder', of.archives[at + 1]]].filter(([, x]) => x).map(([key, x]) => ({ label: strings(l)[key].replace('{period}', x.label), href: linkTo(page, x.address) }));
+    if (!page.archive.length) delete page.archive;
     page.structuredData.push(page.crumbData);
     result.push(page);
   }
@@ -630,11 +672,21 @@ export async function loadSite(root) {
   const latest = (items) => items.map(changed).sort(newest)[0];
   const inside = (d) => (x) => d.languages.includes(x.l);
   const entriesOf = (d) => [
-    ...pages.filter((s) => listed(s) && inside(d)(s)).map((s) => [urlOf(s.address), changed(s)]),
-    ...[...overviews, ...profiles].filter((x) => inside(d)(x) && ownList(x)).map((x) => [urlOf(x.address), latest(x.items)]),
+    ...pages.filter((s) => listed(s) && inside(d)(s)).map((s) => [urlOf(s.address), changed(s), s.article && s.displayPublished]),
+    ...[...overviews, ...profiles].filter((x) => inside(d)(x) && ownList(x)).map((x) => [urlOf(x.address), latest(x.shown.flat())]),
+    ...archives.filter((x) => inside(d)(x) && archiveCanonical(x) === urlOf(x.address)).map((x) => [urlOf(x.address), latest(x.items), x.items[0].displayPublished]),
   ].sort((a, b) => (a[0] < b[0] ? -1 : 1));
   for (const d of domains) {
-    d.files.set('sitemap.xml', `${xml}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entriesOf(d).map(([url, date]) => `  <url>\n    <loc>${esc(url)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ''}\n  </url>\n`).join('')}</urlset>\n`);
+    const entries = entriesOf(d);
+    const lastmod = (date) => (date ? `\n    <lastmod>${date}</lastmod>` : '');
+    const sitemap = (name, list) => d.files.set(name, `${xml}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.map(([url, date]) => `  <url>\n    <loc>${esc(url)}</loc>${lastmod(date)}\n  </url>\n`).join('')}</urlset>\n`);
+    if (UNITS.includes(config.sitemapSplit)) {
+      // articles and archive pages by month or week, everything else together. sitemap.xml names the parts
+      const groups = Map.groupBy(entries, ([, , date]) => (date ? periodOf(date, config.sitemapSplit, config.timeZone) : 'pages'));
+      const names = [...groups.keys()].sort((a, b) => (a === 'pages' ? -1 : b === 'pages' ? 1 : a < b ? 1 : -1));
+      for (const name of names) sitemap(`sitemap-${name}.xml`, groups.get(name));
+      d.files.set('sitemap.xml', `${xml}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${names.map((name) => `  <sitemap>\n    <loc>${esc(`${d.base}/sitemap-${name}.xml`)}</loc>${lastmod(groups.get(name).map(([, date]) => date).filter(Boolean).sort(newest)[0])}\n  </sitemap>\n`).join('')}</sitemapindex>\n`);
+    } else sitemap('sitemap.xml', entries);
     d.files.set('robots.txt', `# Made with Text-Centipede NoCMS\nUser-agent: *\nAllow: /\n\nSitemap: ${d.base}/sitemap.xml\n`);
   }
   const feedDate = (value) => {

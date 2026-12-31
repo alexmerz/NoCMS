@@ -20,6 +20,7 @@ If `data/site.json` has `domains`, read [domains.md](../../skills/create-page/re
 | --- | --- |
 | A page | This page and the sitemap. For the start page of the primary language, also `www-public/index.html` |
 | An article | The article, the overview pages of all its categories (with their parents) and tags, the pages of its authors and reviewers, before and after the change, the pages linking to it if its title or address changed, the feed of the language and the sitemap |
+| With `overviewArchive`, in addition | The archive page of the month or week of the article, for each of these overview and author pages. If it is new or removed, also the next newer and older one. Not the other archive pages |
 | An author | Their page in all languages, all articles they wrote or reviewed, and the sitemap |
 | Anything in the default version of a language | The same in all country versions that show it, see [country-versions.md](../../skills/create-page/references/country-versions.md) |
 | Variants added, removed, published, unpublished or with a new address | In addition, all variants of the group |
@@ -200,11 +201,17 @@ The `title` is the name as in the `<h1>`, `{{seo_description}}` is the `summary`
 2. `<p class="abstract">` with the `description`, if there is one
 3. For categories, `<ul class="subcategories">` with links to the direct subcategories that have an
    overview page. Leave it out if there are none
-4. `<ul class="articles">` with all articles, sorted by `displayPublished`, newest first, then by `title`.
+4. `<ul class="articles">` with all articles, or the newest ones according to `overviewLimit`, see [archives.md](../../skills/create-page/references/archives.md), sorted by `displayPublished`, newest first, then by `title`.
    Each `<li>` contains `<h2>` with the linked title, `<p class="meta">` with `displayPublished` and `<p>`
    with the `abstract`. If an entry in `overviews` of `config/layouts.json` fits, it decides the order and which of these are there,
    see "Overviews" in [layouts.md](../../skills/render/references/layouts.md). With the order `navigation`, a change of `navigation` in
    `data/site.json` changes these pages too
+
+5. If it has archive pages, `<nav class="archive" aria-labelledby="archive">` with `<h2 id="archive">` and the text `archive`, and a `<ul>` with a link to each of them, newest first. The text is the month with the year,
+   such as "December 2026", or `archiveWeek`. Author pages have the same at their end
+
+**Archive pages** are built like overview pages: `<h1>` with `archiveTitle`, all articles of the month or week, for authors followed by `<h2>` with `reviewedArticles` and those reviewed, and a `nav` as above that only links to the next newer
+(`archiveNewer`) and older one (`archiveOlder`). The breadcrumb contains the overview, and the month or week as its last entry. `{{seo_description}}` is `archiveDescription`. `{name}` is the `label` of the category or tag or the name of the author, `{period}` the month or week.
 
 The `title` of an overview page is the `label`. `{{seo_description}}` is the `description`, otherwise the
 `overview` text from `strings`. Overview pages are always `index, follow` and have `og:type` `website`.
@@ -302,10 +309,11 @@ then be read out with all metadata.
   `abstract`, one `category` with the `label` per category (primary one first) and tag, and `pubDate` with `displayPublished` in
   the format `Thu, 24 Dec 2026 15:26:00 +0100`. The weekday must be right. The `channel` contains
   `language` and an `atom:link` with `rel="self"`.
-- `sitemap.xml`: one for all languages, with every generated page including overview and
+- `sitemap.xml`: one for all languages, with every generated page including overview, archive and
   author pages, but without redirects. `<loc>` is the URL of the page, `<lastmod>` is the `date` of the newest entry in
-  `changes`, otherwise `displayPublished`, for overview and author pages the latest one of their articles. Leave out pages with `robotsIndex: noindex` and pages whose `canonical` is
+  `changes`, otherwise `displayPublished`, for overview, archive and author pages the latest one of the articles they list. Leave out pages with `robotsIndex: noindex` and pages whose `canonical` is
   a different address.
+  With `sitemapSplit`, it is a `<sitemapindex>` naming the parts described in [archives.md](../../skills/create-page/references/archives.md), each with the latest `<lastmod>` of its entries. All of them have the comment from above.
 - `style.css`: copy of `design/style.css`.
 - `media/`: the images in use in the sizes described in [IMAGES.md](IMAGES.md), without the `.json` files.
 - `robots.txt`: allows everything and names the address of the sitemap.

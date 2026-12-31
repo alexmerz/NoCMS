@@ -26,6 +26,8 @@ belongs to them. A category also contains the articles of its subcategories, eac
 are no overview pages for empty categories and tags, for hashtags, or for `tagPath` and
 `authorPath` themselves. When authors have a page is described in [authors.md](authors.md).
 
+How many articles they list, and their archive pages by month or week, such as `/en/web/2026-12/`: [archives.md](archives.md).
+
 ## URL style
 
 `urlStyle` in `data/site.json` applies to all addresses:

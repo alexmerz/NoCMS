@@ -45,7 +45,7 @@ Search engines should not find the same text several times. Therefore:
 | --- | --- | --- |
 | Has a text of its own | Its own URL | Yes |
 | Shows the default version | The URL there, or the `canonical` of the page there | No |
-| Overview or author page listing only shown articles | The URL of this page in the default version | No |
+| Overview, archive or author page listing only shown articles | The URL of this page in the default version | No |
 
 Tell the user the consequence: as long as a country shows only the texts of the default version, visitors can use its pages, but search engines list those of the default version. Whoever wants to be found in a country needs texts for it, at
 least for the most important pages.

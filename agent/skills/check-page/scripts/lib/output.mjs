@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { decode, imageSize, letters, listFiles, markdown, parseHtml, readText, xmlProblem } from './read.mjs';
 import { hostsOfCss, hostsOfHtml, hostsOfScript } from './embeds.mjs';
+import { UNITS, periodOf } from './periods.mjs';
 import { generalCode } from './regions.mjs';
 import { safeDecode } from './source.mjs';
 
@@ -52,7 +53,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
     const title = o.entry.label?.[o.l];
     const description = o.entry.description?.[o.l] ?? config.languages[o.l].strings?.overview?.replace('{name}', title);
     expected.set(site.fileOf(o.address), {
-      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.items, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: canonical(o), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
+      kind: o.kind, l: o.l, where: `${o.kind} ${o.id}`, items: o.shown, all: o.items, archives: o.archives, layout: o.layout, title, seoTitle: `${title} – ${config.name}`, description, canonical: canonical(o), url: site.urlOf(o.address), robots: 'index, follow', alternates: [], address: o.address,
       variants: Object.fromEntries(site.overviews.filter((x) => x.kind === o.kind && x.id === o.id).map((x) => [x.l, x.address])), data: [...(config.defaultImage ? ['CollectionPage'] : []), 'BreadcrumbList'],
       trail: [home(o.l), ...(o.kind === 'category' ? o.entry.path.slice(0, -1).map((c) => crumb(o.l, c)) : []), { name: title, url: site.urlOf(o.address) }],
     });
@@ -60,8 +61,20 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   for (const a of site.profiles.filter(here)) {
     const title = site.nameOf(a.id);
     expected.set(site.fileOf(a.address), {
-      kind: 'author', id: a.id, l: a.l, where: `data/authors/${a.id}.json`, items: a.items, title, seoTitle: `${title} – ${config.name}`, description: site.authors[a.id].summary?.[a.l], canonical: canonical(a), url: site.urlOf(a.address), robots: 'index, follow', alternates: [],
+      kind: 'author', id: a.id, l: a.l, where: `data/authors/${a.id}.json`, items: a.shown, archives: a.archives, title, seoTitle: `${title} – ${config.name}`, description: site.authors[a.id].summary?.[a.l], canonical: canonical(a), url: site.urlOf(a.address), robots: 'index, follow', alternates: [],
       address: a.address, variants: Object.fromEntries(site.profiles.filter((x) => x.id === a.id).map((x) => [x.l, x.address])), data: ['ProfilePage', 'BreadcrumbList'], trail: [home(a.l), { name: title, url: site.urlOf(a.address) }],
+    });
+  }
+  for (const a of site.archives.filter(here)) {
+    const { of, l, period, label } = a;
+    const name = of.kind === 'author' ? site.nameOf(of.id) : of.entry.label?.[l];
+    const text = (key) => (config.languages[l].strings?.[key] ?? '').replace('{name}', name).replace('{period}', label);
+    const siblings = [...site.overviews, ...site.profiles].filter((x) => x.kind === of.kind && x.id === of.id);
+    const at = of.archives.indexOf(a);
+    expected.set(site.fileOf(a.address), {
+      kind: 'archive', l, where: `archive page of ${of.kind} ${of.id}`, items: a.items, archives: [of.archives[at - 1], of.archives[at + 1]].filter(Boolean), layout: a.layout, title: text('archiveTitle'), seoTitle: `${text('archiveTitle')} – ${config.name}`, description: text('archiveDescription'),
+      canonical: canonical(a), url: site.urlOf(a.address), robots: 'index, follow', alternates: [], address: a.address, variants: Object.fromEntries(siblings.map((x) => [x.l, (x.archives.find((y) => y.period === period) ?? x).address])), data: [...(config.defaultImage ? ['CollectionPage'] : []), 'BreadcrumbList'],
+      trail: [home(l), ...(of.kind === 'category' ? of.entry.path.slice(0, -1).map((c) => crumb(l, c)) : []), { name, url: site.urlOf(of.address) }, { name: label, url: site.urlOf(a.address) }],
     });
   }
   const redirects = new Map();
@@ -73,7 +86,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const drafts = new Map(site.pages.filter((p) => !p.live && p.address).map((p) => [site.fileOf(p.address), p.where]));
   const gone = new Set(site.redirects.filter((r) => r.status === 410 && ruleHere(r)).map((r) => site.fileOf(r.from)));
   const html = [...files].filter((f) => f.endsWith('.html'));
-  for (const [f, page] of expected) if (!files.has(f)) report({ category: 'output-overviews', tag: 'output-overviews', author: 'output-authors' }[page.kind] ?? (f === 'index.html' ? 'output-root' : 'output-pages'), page.where, `the page is missing in the output: ${f}`);
+  for (const [f, page] of expected) if (!files.has(f)) report({ category: 'output-overviews', tag: 'output-overviews', author: 'output-authors', archive: 'output-archives' }[page.kind] ?? (f === 'index.html' ? 'output-root' : 'output-pages'), page.where, `the page is missing in the output: ${f}`);
   for (const f of html) {
     if (expected.has(f) || redirects.has(f) || f === errorPage) continue;
     if (gone.has(f)) report('output-gone', `${W}/${f}`, 'the address has the status 410, but there is still a page');
@@ -277,10 +290,12 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
 
     // listed articles
     if (page.items) {
-      const id = page.kind === 'author' ? 'output-authors' : 'output-overviews';
+      const id = { author: 'output-authors', archive: 'output-archives' }[page.kind] ?? 'output-overviews';
       const linked = new Set(doc.all((e) => e.tag === 'a' && e.attrs.href && doc.inside(e, main)).map((e) => absolute(e.attrs.href)));
       for (const p of page.items) if (!linked.has(site.urlOf(p.address))) report(id, where, `the article "${p.title}" is missing`);
       for (const p of site.livePages) if (p.article && linked.has(site.urlOf(p.address)) && !page.items.includes(p)) report(id, where, `the article "${p.title}" does not belong here`);
+      for (const a of page.archives) if (!linked.has(site.urlOf(a.address))) report('output-archives', where, `the link to the archive page ${a.period} is missing`);
+      for (const a of site.archives) if (linked.has(site.urlOf(a.address)) && !page.archives.includes(a)) report('output-archives', where, `the link to ${a.address} does not belong here`);
       if (page.layout?.elements && page.layout.reason !== 'normal') { // an entry in "overviews" of config/layouts.json
         const own = new Map(page.items.map((p) => [site.urlOf(p.address), p]));
         const order = [...new Set(doc.all((e) => e.tag === 'a' && e.attrs.href && doc.inside(e, main)).map((e) => absolute(e.attrs.href)).filter((href) => own.has(href)))].map((href) => own.get(href));
@@ -439,13 +454,34 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   const map = xml('sitemap.xml');
   if (map) {
     const latest = (items) => items.map(changed).sort(newest)[0];
-    const should = new Map([...pagesHere.filter(listed).map((p) => [site.urlOf(p.address), changed(p)]), ...[...site.overviews, ...site.profiles].filter((x) => here(x) && canonical(x) === site.urlOf(x.address)).map((o) => [site.urlOf(o.address), latest(o.items)])]);
-    const is = new Map([...map.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [tag(m[1], 'loc'), tag(m[1], 'lastmod')]));
-    for (const [url, date] of should) {
-      if (!is.has(url)) report('output-sitemap', `${W}/sitemap.xml`, `${url} is missing`);
-      else if (date && is.get(url) !== date) report('output-changes', `${W}/sitemap.xml`, `<lastmod> of ${url} is ${is.get(url)}, expected ${date}`);
-    }
-    for (const url of is.keys()) if (!should.has(url)) report('output-sitemap', `${W}/sitemap.xml`, `${url} does not belong here`);
+    const counted = (x) => here(x) && canonical(x) === site.urlOf(x.address);
+    const should = [
+      ...pagesHere.filter(listed).map((p) => [site.urlOf(p.address), changed(p), p.article && p.displayPublished]),
+      ...[...site.overviews, ...site.profiles].filter(counted).map((o) => [site.urlOf(o.address), latest(o.shown)]),
+      ...site.archives.filter(counted).map((a) => [site.urlOf(a.address), latest(a.items), [...a.items].sort((x, y) => newest(x.displayPublished, y.displayPublished))[0].displayPublished]),
+    ];
+    const entries = (text, name) => new Map([...text.matchAll(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, 'g'))].map((m) => [tag(m[1], 'loc'), tag(m[1], 'lastmod')]));
+    const compareMap = (f, text, name, wanted) => {
+      const is = entries(text, name);
+      for (const [url, date] of wanted) {
+        if (!is.has(url)) report('output-sitemap', `${W}/${f}`, `${url} is missing`);
+        else if (date && is.get(url) !== date) report('output-changes', `${W}/${f}`, `<lastmod> of ${url} is ${is.get(url)}, expected ${date}`);
+      }
+      for (const url of is.keys()) if (!wanted.has(url)) report('output-sitemap', `${W}/${f}`, `${url} does not belong here`);
+      if (is.size > 50000 || Buffer.byteLength(text) > 50 * 1024 * 1024) report('output-sitemap', `${W}/${f}`, `is too long with ${is.size} addresses. Search engines read at most 50,000 and 50 MB per file. Divide it with "sitemapSplit" by month or week`);
+      else if (name === 'url' && is.size > 40000) note('output-sitemap', `${W}/${f}`, `has ${is.size} addresses, at most 50,000 are allowed. Suggest "sitemapSplit" by month or week`);
+    };
+    const parts = new Map();
+    if (UNITS.includes(config.sitemapSplit)) {
+      for (const [url, date, published] of should) { const name = `sitemap-${published ? periodOf(published, config.sitemapSplit, config.timeZone) : 'pages'}.xml`; parts.set(name, [...(parts.get(name) ?? []), [url, date]]); }
+      if (!/<sitemapindex\b/.test(map)) report('output-sitemap', `${W}/sitemap.xml`, 'must name the sitemaps by month or week, see "sitemapSplit"');
+      else {
+        compareMap('sitemap.xml', map, 'sitemap', new Map([...parts].map(([name, list]) => [`${base}/${name}`, list.map(([, date]) => date).filter(Boolean).sort(newest)[0]])));
+        for (const [name, list] of parts) { const text = xml(name); if (text) compareMap(name, text, 'url', new Map(list)); }
+      }
+    } else if (/<sitemapindex\b/.test(map)) report('output-sitemap', `${W}/sitemap.xml`, 'is divided, but "sitemapSplit" does not say so');
+    else compareMap('sitemap.xml', map, 'url', new Map(should.map(([url, date]) => [url, date])));
+    for (const f of files) if (/^sitemap-(pages|\d{4}-w?\d\d)\.xml$/.test(f) && !parts.has(f)) report('output-sitemap', `${W}/${f}`, 'does not belong to the sitemap (any more)');
   }
   for (const l of domain.languages) {
     const f = `${l}/feed.xml`;
@@ -465,7 +501,7 @@ function checkDomain(site, domain, outputs, { report, note, left }) {
   if (!files.has('robots.txt') || !readText(at('robots.txt')).split('\n').some((x) => x.trim() === `Sitemap: ${base}/sitemap.xml`)) report('output-robots-txt', `${W}/robots.txt`, `must name ${base}/sitemap.xml`);
 
   // --- Render module astro ---
-  const unmarked = [...files].filter((f) => (/\.html$/.test(f) || /(^|\/)feed\.xml$/.test(f) || ['sitemap.xml', 'robots.txt'].includes(f)) && !(f === 'robots.txt' ? /^# Made with Text-Centipede NoCMS$/m : /<!-- Made with Text-Centipede NoCMS -->/).test(readText(at(f))));
+  const unmarked = [...files].filter((f) => (/\.html$/.test(f) || /(^|\/)feed\.xml$/.test(f) || /^sitemap(-[\w-]+)?\.xml$/.test(f) || f === 'robots.txt') && !(f === 'robots.txt' ? /^# Made with Text-Centipede NoCMS$/m : /<!-- Made with Text-Centipede NoCMS -->/).test(readText(at(f))));
   if (unmarked.length) note('output-mark', W, `the comment "Made with Text-Centipede NoCMS" is missing in ${unmarked.length} ${unmarked.length === 1 ? 'file' : 'files'}: ${unmarked.slice(0, 5).join(', ')}${unmarked.length > 5 ? ' …' : ''}. Generate the website again`);
 
   if (config.render === 'astro' && domain === outputs[0]) {

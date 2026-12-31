@@ -5,6 +5,17 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.17.0
+
+- Archive pages: long overviews of categories, tags and authors can be divided by month or week. The overview shows the newest articles and links to its archive pages, such as `/en/web/2026-12/` or `/en/web/2026-w52/`. There are no numbered pages, so a new article changes only the present month. New setting `overviewArchive`.
+- `overviewLimit` says how many of the newest articles an overview shows, or `all`. The user decides it during the setup.
+- `sitemapSplit` divides the sitemap by month or week. `sitemap.xml` then names the parts and keeps its address. The check program warns before a sitemap gets too long.
+- New texts in `strings`, only needed with archive pages: `archive`, `archiveTitle`, `archiveDescription`, `archiveWeek`, `archiveNewer` and `archiveOlder`.
+- Everything is described in `skills/create-page/references/archives.md`.
+
+**Websites:** ask the user once what overviews should show, see "The decision" in `archives.md`, and store the answer. Until then, everything stays as it is. Only if the user wants archive pages, translate the new texts into every language. For `astro`: replace `design/nocms/`, add `src/templates/archive.astro` and `src/components/Archive.astro`, and use this component in
+`category.astro` and `author.astro`, as in the templates of the plugin. For `pure-static-html`, add the rule for `.archive ul` to `design/style.css`.
+
 ## 0.16.1
 
 - Correction for `gcp-simple-firebase`: after an undo, the plan said that nothing had changed, although something else was online. The record now contains the version of every upload, the plan compares it with the one that is online, and warns if they differ.

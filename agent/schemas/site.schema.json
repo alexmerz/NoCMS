@@ -133,6 +133,31 @@
     "authorPages": {
       "type": "boolean"
     },
+    "overviewArchive": {
+      "enum": [
+        "none",
+        "month",
+        "week"
+      ]
+    },
+    "overviewLimit": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "const": "all"
+        }
+      ]
+    },
+    "sitemapSplit": {
+      "enum": [
+        "none",
+        "month",
+        "week"
+      ]
+    },
     "defaultLanguage": {
       "$ref": "common.schema.json#/$defs/language"
     },

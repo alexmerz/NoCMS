@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.16.1, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.17.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -26,6 +26,7 @@ writes the source, generates the pages, checks the result and records the change
 - **Several domains:** `example.de` can lead to the German pages at `example.com`, or show them itself. Search engines always learn which address counts
 - **Author pages** with verifiable profiles, and expert reviews of articles
 - **Search engines:** readable addresses, canonical URLs, language links, structured data, sitemap and RSS feeds
+- **[Archive pages](docs/overviews.md):** long overviews can be divided by month or week, and so can the sitemap
 - **Internal links** and overlaps between articles, which Claude looks for on its own
 - **Reusable blocks** such as a disclaimer or a product box, which Claude suggests where they fit
 - **Images** in several sizes, created automatically
@@ -72,6 +73,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Redirects and removed pages with `.htaccess` | 🔨 Implemented | Your own redirects on a real server, reading an existing file. Leading to `https` and `www` has worked on one |
 | Upload to Firebase Hosting, with redirects and removed pages | ✅ Tested, on a real website with the plan Blaze | The plan Spark, the Firebase CLI, undo at the live website |
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
+| Archive pages by month or week, limited overviews, divided sitemap | 🔨 Implemented, tried out with Astro | The questions in a conversation, with `pure-static-html`, a real website |
 | Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
 | Data from the Google Search Console, as a module of its own | 📋 Planned | |
 
@@ -79,7 +81,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 
 If you want a finished system with themes, an editor in the browser and plugins to click together, a classic CMS is the better choice.
 
-There is no search, no forms and no comments. Overview pages list all their articles on one page, which gets long with hundreds of articles in one category. Nothing goes online without your consent. For a [planned publication](docs/publish-later.md), you give it in advance.
+There is no search, no forms and no comments. Long overviews are divided by month or week, not into numbered pages. Nothing goes online without your consent. For a [planned publication](docs/publish-later.md), you give it in advance.
 
 ### Small and large websites
 
@@ -132,6 +134,7 @@ A complete example in English and German is in [example.com](example.com). Its p
 | [Several layouts](docs/layouts.md) | How do products get another layout than blog articles, and who decides which page gets which? |
 | [Rules for your texts](docs/texts.md) | How do I import a style guide, how does an author get their own voice, and who checks the texts? |
 | [Code and content from others](docs/security.md) | May I insert a video, a map or a script, and what does it mean for my privacy policy? |
+| [Long overviews](docs/overviews.md) | What happens when a category has hundreds of articles? |
 | [Several languages and domains](docs/languages.md) | How do I add a translation or a version for another country, what does "synchronized" mean, and how do I use more than one domain? |
 | [Pages with Astro](docs/astro.md) | When is it worth it, what do I have to install, and how do I switch? |
 | [Settings](docs/settings.md) | What can I change, and what do I say for it? |

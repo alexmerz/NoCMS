@@ -306,6 +306,62 @@ ASTRO_CASES = [('astro-core', body('design/nocms/site.mjs', '// x')), ('astro-pa
 WITHOUT = {'online-sources', 'online-links', 'online-profiles', 'own-modules', 'own-rules', 'own-rules-fixed'}
 
 
+def archives(site):  # the overviews show one article, so those with two get an archive page
+    for name, value in (('overviewArchive', 'month'), ('overviewLimit', 1), ('sitemapSplit', 'month')): key(SITE, name, value)(site)
+    new = {}
+    for f in sorted((site / W / 'de').rglob('index.html')):
+        text = f.read_text('utf8')
+        lists = [m for m in re.finditer(r'( *)<ul class="articles">\n([\s\S]*?)\1</ul>\n', text) if len(re.findall('<li>', m[2])) > 1]
+        if not lists or '"Article"' in text: continue
+        address = f.parent.relative_to(site / W).as_posix()
+        name = html.unescape(re.search('<h1>(.*?)</h1>', text)[1])
+        both = lists[0][0]
+        items = sorted(re.findall(r' *<li>[\s\S]*?</li>\n', both), key=lambda x: re.search('">(.*?)</a>', x)[1])
+        nav = '<nav class="archive" aria-labelledby="archive"><h2 id="archive">Archiv</h2><ul><li><a href="2026-12/">Dezember 2026</a></li></ul></nav>'
+        f.write_text(text.replace(both, f'<ul class="articles">\n{items[0]}</ul>\n').replace('</main>', nav + '</main>'), 'utf8', newline='\n')
+        # the archive page is one level deeper
+        page = re.sub(r'<main id="content">[\s\S]*</main>', lambda m: f'<main id="content"><h1>{name}: Dezember 2026</h1>{both}</main>', text)
+        page = re.sub(r'(href|src)="(?!https?:|#|data:)([^"]*)"(?! lang="de")', lambda m: f'{m[1]}="../{"" if m[2] == "./" else m[2]}"', page)
+        page = re.sub(r'srcset="[^"]*"', '', page)
+        url = f'https://example.com/{address}/'
+        for old, now in ((f'<title>{name} – ', f'<title>{name}: Dezember 2026 – '), (f'property="og:title" content="{name}"', f'property="og:title" content="{name}: Dezember 2026"'), (f'<li aria-current="page">{name}</li>', f'<li><a href="../">{name}</a></li><li aria-current="page">Dezember 2026</li>'),
+                         (f'rel="canonical" href="{url}"', f'rel="canonical" href="{url}2026-12/"'), (f'property="og:url" content="{url}"', f'property="og:url" content="{url}2026-12/"')):
+            assert old in page, (address, old)
+            page = page.replace(old, now)
+        page = re.sub(r'(name="description" content=|property="og:description" content=)"[^"]*"', rf'\1"{name}: alle Artikel aus Dezember 2026"', page)
+        page = page.replace('property="og:type" content="profile"', 'property="og:type" content="website"')
+        data = json.loads(next(x for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page) if 'BreadcrumbList' in x))
+        data['itemListElement'].append({'@type': 'ListItem', 'position': len(data['itemListElement']) + 1, 'name': 'Dezember 2026', 'item': f'{url}2026-12/'})
+        page = re.sub(r' *<script type="application/ld\+json">.*?</script>\n', '', page).replace('</head>', f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script></head>')
+        new[f'{address}/2026-12/index.html'] = page
+    for f, page in new.items(): write(W + f, page)(site)
+    urls = re.findall(r'  <url>.*?</url>\n', (site / W / 'sitemap.xml').read_text('utf8'), re.S)
+    head = (site / W / 'sitemap.xml').read_text('utf8').split('<urlset')[0]
+    loc = lambda u: re.search('<loc>(.*?)</loc>', u)[1]
+    mod = lambda u: (re.findall('<lastmod>(.*?)</lastmod>', u) or [''])[0]
+    dates = {loc(u): mod(u) for u in urls}
+    is_article = lambda u: '"Article"' in (site / W / loc(u).replace('https://example.com/', '') / 'index.html').read_text('utf8')
+    first = {}
+    for f in new:  # an overview now has the date of the only article it shows
+        parent = f[:-len('2026-12/index.html')]
+        link = re.search(r'<ul class="articles">[\s\S]*?href="([^"]*)"', (site / W / parent / 'index.html').read_text('utf8'))[1]
+        first['https://example.com/' + parent] = dates['https://example.com/' + os.path.normpath(parent + link).replace(os.sep, '/') + '/']
+    parts = {'pages': [re.sub('<lastmod>.*?</lastmod>', lambda m: f'<lastmod>{first.get(loc(u), mod(u))}</lastmod>', u) for u in urls if not is_article(u)], '2026-12': [u for u in urls if is_article(u)] + [f'  <url>\n    <loc>https://example.com/{f[:-10]}</loc>\n    <lastmod>{dates["https://example.com/" + f[:-18]]}</lastmod>\n  </url>\n' for f in new]}
+    space = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+    for part, own in parts.items(): write(W + f'sitemap-{part}.xml', f'{head}<urlset {space}>\n{"".join(own)}</urlset>\n')(site)
+    write(W + 'sitemap.xml', f'{head}<sitemapindex {space}>\n' + ''.join(f'  <sitemap>\n    <loc>https://example.com/sitemap-{part}.xml</loc>\n    <lastmod>{max(map(mod, own))}</lastmod>\n  </sitemap>\n' for part, own in parts.items()) + '</sitemapindex>\n')(site)
+WEBDE, ARCH = W + 'de/web/index.html', W + 'de/web/2026-12/index.html'
+ARCHIVE_CASES = [  # with archives()
+    ('language-complete', key(SITE, 'languages/de/strings/archiveOlder')),
+    ('archive-settings', key(SITE, 'overviewArchive', 'year')), ('archive-settings', key(SITE, 'overviewLimit', 0)), ('archive-settings', key(SITE, 'overviewLimit', 'all')), ('archive-settings', key(SITE, 'sitemapSplit', 'day')),
+    ('output-archives', remove(ARCH)), ('output-archives', sub(WEBDE, '<a href="2026-12/">', '<a href="./">')), ('output-archives', sub(ARCH, '/warum-statische-seiten/"', '/warum/"')), ('output-archives', sub(ARCH, '</main>', '<a href="../statische-webseiten/2026-12/">x</a></main>')),
+    ('output-overviews', key(SITE, 'overviewLimit', 2)), ('output-orphans', key(SITE, 'overviewArchive', 'none')), ('output-orphans', copy(ARCH, W + 'de/web/2026-11/index.html')), ('output-canonical', sub(ARCH, 'rel="canonical" href="https://example.com/de/web/2026-12/"', 'rel="canonical" href="https://example.com/de/web/"')),
+    ('output-breadcrumb', sub(ARCH, '<li aria-current="page">Dezember 2026</li>', '')), ('output-metadata', sub(ARCH, '<h1>Web: Dezember 2026', '<h1>Web')), ('output-languages', sub(ARCH, 'en/web/" lang="en"', '" lang="en"')),
+    ('output-sitemap', key(SITE, 'sitemapSplit', 'none')), ('output-sitemap', key(SITE, 'sitemapSplit', 'week')), ('output-sitemap', sub(W + 'sitemap.xml', 'sitemap-2026-12.xml', 'sitemap-2026-11.xml')), ('output-sitemap', copy(W + 'sitemap-2026-12.xml', W + 'sitemap-2026-11.xml')), ('output-sitemap', sub(W + 'sitemap-2026-12.xml', '/de/web/2026-12/', '/de/web/')),
+    ('output-changes', sub(W + 'sitemap-pages.xml', '/de/web/</loc>\n    <lastmod>2026', '/de/web/</loc>\n    <lastmod>2025')), ('output-xml', remove(W + 'sitemap-2026-12.xml')), ('output-mark', sub(W + 'sitemap-pages.xml', '<!-- Made with Text-Centipede NoCMS -->\n', '')),
+]
+
+
 def run(site): return subprocess.run(['node', str(SCRIPTS / 'check.mjs'), str(site)], capture_output=True, text=True, encoding='utf8')
 def summary(out): return re.sub(r'\n\nLeft for you[\s\S]*', '', out)
 
@@ -317,9 +373,9 @@ def main():
     code = '\n'.join(f.read_text('utf8') for f in SCRIPTS.rglob('*.mjs'))
     used = {i for i in listed if f"'{i}'" in code}
     direct = set(re.findall(r"\b(?:report|note|left|own|link|differs)\(\s*'([a-z-]+)'", code)) | set(re.findall(r"'((?:output|store|astro|online)-[a-z-]+)'", code))
-    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + COUNTRY_CASES + PLANNED_CASES + ASTRO_CASES})):
+    for text, ids in (('In a list, but not in the program', listed - used), ('In the program, but not in a list', direct - listed), ('Without a test', listed - WITHOUT - {c[0] for c in CASES + DOMAIN_CASES + LAYOUT_CASES + COUNTRY_CASES + PLANNED_CASES + ARCHIVE_CASES + ASTRO_CASES})):
         if ids: ok = False; print(f'{text}: {", ".join(sorted(ids))}')
-    for name in ('layouts.mjs', 'regions.mjs'):
+    for name in ('layouts.mjs', 'regions.mjs', 'periods.mjs'):
         if (SCRIPTS / 'lib' / name).read_bytes() != (AGENT / 'render/astro/assets/design/nocms' / name).read_bytes(): ok = False; print(f'The two copies of {name} differ')
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         pair = Path(tmp) / 'two'
@@ -334,7 +390,10 @@ def main():
         ahead = Path(tmp) / 'planned'
         shutil.copytree(ROOT / 'example.com', ahead)
         planned(ahead)
-        cases = [(ahead, *c) for c in PLANNED_CASES] + [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + [(laid, *c) for c in LAYOUT_CASES] + [(many_countries, *c) for c in COUNTRY_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
+        old = Path(tmp) / 'archives'
+        shutil.copytree(ROOT / 'example.com', old)
+        archives(old)
+        cases = [(old, *c) for c in ARCHIVE_CASES] + [(ahead, *c) for c in PLANNED_CASES] + [(ROOT / 'example.com', *c) for c in CASES] + [(pair, *c) for c in DOMAIN_CASES] + [(laid, *c) for c in LAYOUT_CASES] + [(many_countries, *c) for c in COUNTRY_CASES] + ([(ASTRO, *c) for c in ASTRO_CASES] if ASTRO else [])
         if args: cases = [c for c in cases if c[1] in args]
         for base in {c[0] for c in cases}:
             r = run(base)

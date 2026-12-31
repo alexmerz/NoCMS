@@ -34,7 +34,7 @@ Criteria can be combined, and can have exceptions. You can also name a standard 
 ## Overviews
 
 The overview of a category or tag lists its articles with title, date and summary, newest first. You can change this for each category or tag: "The overview of my products should show no dates and follow the main navigation." Possible are the
-order by date, by title, as in the navigation, or one you name, and you can leave out the date or the summary.
+order by date, by title, as in the navigation, or one you name, and you can leave out the date or the summary. An overview with another order than by date always shows all articles, see [Long overviews](overviews.md).
 
 ## Good to know
 

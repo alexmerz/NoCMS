@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { codeIn, runsScript } from './embeds.mjs';
+import { DEFAULT_LIMIT, archiveProblems, textsNeeded } from './periods.mjs';
 import { baseOf, regionOf, undecided } from './regions.mjs';
 import { imageSize, letters, listFiles, readText } from './read.mjs';
 
@@ -67,6 +68,11 @@ export function checkSource(site, { report, note, left, now: time }) {
   if (config.routingNotices !== undefined && !['always', 'once'].includes(config.routingNotices)) report('routing-notices', S, '"routingNotices" must be "always" or "once"');
   if (config.changeInfo !== undefined && !['none', 'date', 'count', 'list'].includes(config.changeInfo)) report('change-info', S, `"changeInfo" cannot be "${config.changeInfo}"`);
   if (config.externalLinksNewTab !== undefined && !flag(config.externalLinksNewTab)) report('external-links-setting', S, '"externalLinksNewTab" must be true or false');
+  for (const text of archiveProblems(config)) report('archive-settings', S, text);
+  if (config.overviewLimit === undefined && !['month', 'week'].includes(config.overviewArchive)) {
+    const long = [...site.overviews, ...site.profiles].filter((o) => o.shown.length > DEFAULT_LIMIT);
+    if (long.length) note('archive-settings', S, `${long.length} ${long.length === 1 ? 'page lists' : 'pages list'} more than ${DEFAULT_LIMIT} articles, such as ${long[0].address}. Ask the user once: archive pages, only the newest ones, or all ("overviewLimit": "all")`);
+  }
   if (config.authorPages !== undefined && !flag(config.authorPages)) report('author-pages-setting', S, '"authorPages" must be true or false');
   const version = JSON.parse(readText(path.join(site.plugin, '.claude-plugin/plugin.json'))).version;
   if (config.pluginVersion !== version) note('plugin-version', S, `the website was brought in line with version ${config.pluginVersion ?? '(none)'}, the plugin is ${version}. The setup skill brings it up to date`);
@@ -95,7 +101,7 @@ export function checkSource(site, { report, note, left, now: time }) {
   }
 
   const stringsFile = ['assets/strings.json', 'assets/design/nocms/strings.json'].map((f) => path.join(site.plugin, 'render', config.render ?? '?', f)).find(existsSync);
-  const strings = stringsFile ? Object.keys(JSON.parse(readText(stringsFile))) : [];
+  const strings = textsNeeded(stringsFile ? Object.keys(JSON.parse(readText(stringsFile))) : [], config);
   for (const [l, language] of Object.entries(config.languages)) {
     if (!site.byName[`${l}/index.md`]) report('language-complete', `data/pages/${l}/`, 'index.md is missing');
     for (const key of ['label', 'description', 'navigation', 'tagPath', 'authorPath', 'strings']) if (language[key] === undefined) report('settings', S, `"${key}" of the language ${l} is missing`);

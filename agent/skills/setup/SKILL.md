@@ -25,6 +25,7 @@ Sync with the store module before and record afterwards, as described in the `cr
 | Further domains, or a language at a domain of its own | "Change domains" in `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/domains.md` |
 | Primary language, or what is at the top level `/` | "The top level" in `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/addresses.md`. Explain what changes, and ask |
 | Versions of a language for countries, such as German for Austria | "Add or change" in `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/country-versions.md`. Addresses can change, so explain the ways and ask |
+| How many articles overviews show, archive pages by month or week, a divided sitemap | `${CLAUDE_PLUGIN_ROOT}/skills/create-page/references/archives.md`. Addresses can disappear, so explain and ask |
 | Author, language, navigation | Use the `create-page` skill |
 | Render module | Use the `render` skill |
 | Store module | Use the `history` skill |

@@ -5,9 +5,10 @@ Several domains: the items apply to the directory of each domain, with its addre
 ## Source and result
 
 - [ ] `output-pages`: Every page with `status: published` has an HTML file at the right address in `www-public/`
-- [ ] `output-overviews`: Every category and tag with published articles has an overview page listing exactly its articles, others
+- [ ] `output-overviews`: Every category and tag with published articles has an overview page listing exactly its articles, or the newest ones according to `overviewLimit`, others
       have none
-- [ ] `output-authors`: Every author and reviewer of published articles has a page listing exactly their articles, others have none. With `authorPages` set to `false`, nobody has one
+- [ ] `output-authors`: Every author and reviewer of published articles has a page listing exactly their articles, or the newest ones, others have none. With `authorPages` set to `false`, nobody has one
+- [ ] `output-archives`: With `overviewArchive`, every overview and author page that does not show everything has a page for each month or week with exactly its articles, and links to all of them. These pages link to the next newer and older one
 - [ ] `output-forwarding`: If the routing module has `pages` set to `yes`, every entry with `to` in `redirects.json` has a page forwarding to the right address, otherwise none has
 - [ ] `output-gone`: There is no file at the address of an entry with the status 410
 - [ ] `output-unpublished`: No unpublished page is in `www-public/`, the sitemap or a feed
@@ -62,7 +63,7 @@ Several domains: the items apply to the directory of each domain, with its addre
 ## Sitemap and feeds
 
 - [ ] `output-xml`: All are well-formed XML
-- [ ] `output-sitemap`: The sitemap contains exactly the published pages and overview pages of all languages of the domain, without redirects
+- [ ] `output-sitemap`: The sitemap, or its parts with `sitemapSplit`, contains exactly the published pages, overview pages and archive pages of all languages of the domain, without redirects
       and those with `noindex` or a
       `canonical` of their own
 - [ ] `output-feeds`: Each feed contains the latest articles of its language only, newest first, with a valid `pubDate`

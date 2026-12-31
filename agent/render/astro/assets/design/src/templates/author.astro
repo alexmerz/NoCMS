@@ -1,5 +1,6 @@
 ---
 import Image from '../../nocms/components/Image.astro';
+import Archive from '../components/Archive.astro';
 import ArticleList from '../components/ArticleList.astro';
 import Base from '../layouts/Base.astro';
 const { page } = Astro.props;
@@ -19,4 +20,5 @@ const { strings, profile } = page;
   {profile.profiles && <><h2>{strings.profiles}</h2><ul>{profile.profiles.map((p) => <li><a {...p.link}>{p.label}</a></li>)}</ul></>}
   {page.articles.length > 0 && <><h2>{strings.articles}</h2><ArticleList articles={page.articles} heading="h3" /></>}
   {page.reviewed.length > 0 && <><h2>{strings.reviewedArticles}</h2><ArticleList articles={page.reviewed} heading="h3" /></>}
+  <Archive page={page} />
 </Base>

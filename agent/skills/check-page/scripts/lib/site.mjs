@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { STANDARD, arrange, layoutOf, layoutProblems, overviewOf } from './layouts.mjs';
+import { divide, periodLabel } from './periods.mjs';
 import { borrow, fillTexts, groupKey, inherit, regionProblems } from './regions.mjs';
 import { listFiles, markdown, names, readDocument, readText, tableAfter } from './read.mjs';
 
@@ -100,7 +101,13 @@ export function loadSite(root, plugin, report, ahead = false) {
   site.livePages = [...site.pages.filter((p) => p.live && p.inLanguage), ...borrowed];
   // What a country version only shows from its default version counts there
   const counts = (x, address) => site.urlOf(!config.languages[x.l].fallback || x.items.some((p) => !p.origin) ? x.address : address(config.languages[x.l].fallback, x.id));
-  site.canonicalOf = (x) => (x.items ? counts(x, { category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress }[x.kind]) : x.canonical ?? site.urlOf((x.origin ?? x).address));
+  site.canonicalOf = (x) => (x.of ? archiveCanonical(x) : x.items ? counts(x, { category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress }[x.kind]) : x.canonical ?? site.urlOf((x.origin ?? x).address));
+  // An archive page with nothing of its own country counts in the default version, if that has the same one
+  const archiveCanonical = (x) => {
+    const { fallback } = config.languages[x.l];
+    const other = fallback && x.items.every((p) => p.origin) && site.archives.find((a) => a.l === fallback && a.of.kind === x.of.kind && a.of.id === x.of.id && a.period === x.period);
+    return site.urlOf((other || x).address);
+  };
   // Layouts of the user. p.own: the page does not have the normal layout, p.layout.shows: which elements it has
   const layoutFile = json('config/layouts.json', null);
   site.layouts = layoutFile?.layouts ? layoutFile : null;
@@ -136,8 +143,18 @@ export function loadSite(root, plugin, report, ahead = false) {
       o.items = arrange(newest, o.layout.order, navigation, o.l);
     }
   }
+  // What overviews and author pages list themselves, and their archive pages. A fixed order is never cut off
+  site.archives = [];
+  for (const o of [...site.overviews, ...site.profiles]) {
+    const newest = (list) => [...list].sort((a, b) => Date.parse(b.displayPublished) - Date.parse(a.displayPublished) || a.title.localeCompare(b.title, o.l));
+    const lists = o.kind === 'author' ? [newest(o.items.filter((p) => p.authors?.includes(o.id))), newest(o.items.filter((p) => p.reviewedBy?.includes(o.id)))] : [newest(o.items)];
+    const { shown, periods } = (o.layout?.order ?? 'date') === 'date' ? divide(lists, config) : { shown: [o.items], periods: [] };
+    o.shown = [...new Set(shown.flat())];
+    o.archives = periods.map(({ period, lists: own }) => ({ kind: 'archive', id: `${o.kind}:${o.id}, ${period}`, l: o.l, of: o, period, items: [...new Set(own.flat())], layout: o.layout, address: `${o.address}/${period}`, label: periodLabel(period, o.l, config.languages[o.l].strings?.archiveWeek ?? '{week} {year}') }));
+    site.archives.push(...o.archives);
+  }
   site.addresses = new Map();
-  for (const x of [...site.livePages, ...site.overviews, ...site.profiles]) {
+  for (const x of [...site.livePages, ...site.overviews, ...site.profiles, ...site.archives]) {
     const where = x.where ?? `${x.kind} ${x.id} (${x.l})`;
     if (site.addresses.has(x.address)) report('address-unique', where, `the address ${x.address} is also used by ${site.addresses.get(x.address)}`);
     else site.addresses.set(x.address, where);
