@@ -45,8 +45,8 @@ Creating accounts, activating APIs and giving rights changes the project of the 
 - Tell the user where they can withdraw the access again: in their Google account.
 
 ```text
-<command that prints the token> | node "${CLAUDE_PLUGIN_ROOT}/skills/search-console/scripts/fetch.mjs" --list
-<command that prints the token> | node "${CLAUDE_PLUGIN_ROOT}/skills/search-console/scripts/fetch.mjs" --property <property> --out <file outside of the website>
+<command that prints the token> | node "${CLAUDE_PLUGIN_ROOT}/skills/google-search-console/scripts/fetch.mjs" --list
+<command that prints the token> | node "${CLAUDE_PLUGIN_ROOT}/skills/google-search-console/scripts/fetch.mjs" --property <property> --out <file outside of the website>
 ```
 
 It only reads, and sends the token to nobody but Google. The beginning of the file describes the options. Use the shell in which a pipe passes the text on unchanged. Several properties need several files, which are then compared together. Do not ask for the same data again and again: large requests count towards a quota.

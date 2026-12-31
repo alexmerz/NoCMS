@@ -5,6 +5,12 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.19.1
+
+- The optional module for the Google Search Console is now called `nocms-google-search-console`, before `nocms-search-console`. Whoever has it installed updates the marketplace and installs it once under the new name.
+
+**Websites:** nothing to do without the module. With it, run `claude plugin marketplace update nocms` and `claude plugin install nocms-google-search-console@nocms`, with the same `--scope` as before. Rename `config/search-console.json` to `config/google-search-console.json` and correct mentions in `config/rules.md`. The content of the file stays the same.
+
 ## 0.19.0
 
 - Embeds from others, such as videos, posts and maps, are hidden behind an overlay until the visitor turns them on. The overlay names the provider and links to its privacy policy, and can show a sentence or an image as a preview. The choice counts for all embeds of the provider on the website, stays in the browser of the visitor, and can be taken back
@@ -20,7 +26,7 @@ what is missing. For `astro`: replace `design/nocms/`, and add the rules for `if
 
 ## 0.18.0
 
-- New optional module `nocms-search-console`, a plugin of its own in the same marketplace: it compares the data of the Google Search Console with the content of the website, suggests improvements and makes those the user agrees to. Whoever does not install it has nothing of it. See `docs/search-console.md` in the repository.
+- New optional module `nocms-search-console`, a plugin of its own in the same marketplace: it compares the data of the Google Search Console with the content of the website, suggests improvements and makes those the user agrees to. Whoever does not install it has nothing of it. See `docs/google-search-console.md` in the repository.
 - The check program prints the content of a website as data for such modules, with `--inventory`.
 
 **Websites:** nothing to do.

@@ -4,6 +4,9 @@
   "owner": {
     "name": "Alexander Merz"
   },
+  "renames": {
+    "nocms-search-console": "nocms-google-search-console"
+  },
   "plugins": [
     {
       "name": "nocms",
@@ -11,8 +14,8 @@
       "description": "The CMS framework without a CMS, for static websites: content model, workflows and exchangeable modules for output, history and hosting"
     },
     {
-      "name": "nocms-search-console",
-      "source": "./search-console",
+      "name": "nocms-google-search-console",
+      "source": "./google-search-console",
       "description": "Optional module for NoCMS: compares the data of the Google Search Console with the content of the website, suggests improvements and makes the ones the user agrees to"
     }
   ]
