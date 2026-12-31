@@ -12,6 +12,8 @@ claude plugin install nocms-search-console@nocms
 
 If NoCMS has been installed for a while, update it first. Then start a new chat.
 
+Until version 0.19.0, the module was called `nocms-search-console`. If you installed it under that name, run `claude plugin marketplace update nocms` and then the command above.
+
 ## Give access
 
 Say: "Connect the Search Console." Your website needs a property there, which Claude helps you to create. Then you choose:

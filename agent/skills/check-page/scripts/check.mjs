@@ -4,7 +4,7 @@
 //   node check.mjs <directory of the website> --at <time>     checks as if it were this time, for a state prepared for a later publication
 //   node check.mjs <directory of the website> --layouts        only lists which layout every page gets, and why
 //   node check.mjs <directory of the website> --addresses      only lists all published addresses, for example to compare them after a change
-//   node check.mjs <directory of the website> --inventory       only prints the content as JSON: addresses, titles, purpose, dates. For other modules, such as nocms-search-console
+//   node check.mjs <directory of the website> --inventory       only prints the content as JSON: addresses, titles, purpose, dates. For other modules, such as nocms-google-search-console
 //
 // What is checked is defined by the checklists of the plugin: `- [ ] \`id\`: text`. Items without an id, and those this program
 // could not decide for this website, are printed at the end. Exit code: 0 no errors, 1 errors, 2 the check was not possible.

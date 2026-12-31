@@ -1,6 +1,6 @@
 // Compares data of the Search Console with the content of a NoCMS website. Changes nothing, needs no packages and no network.
 //
-//   node compare.mjs --inventory <file> --data <file from fetch.mjs> [--data <another property>]… [--settings <website>/config/search-console.json]
+//   node compare.mjs --inventory <file> --data <file from fetch.mjs> [--data <another property>]… [--settings <website>/config/google-search-console.json]
 //   node compare.mjs --inventory <file> --pages <export.csv> [--queries <export.csv>] [--page-queries <address> <export.csv>]… [--period <from>..<to>]
 //
 //   --min <number>     from how many impressions on something is looked at. Default: 50
@@ -18,7 +18,7 @@ const text = (file) => { if (!file || !existsSync(file)) stop(`The file ${file} 
 const json = (file) => { try { return JSON.parse(text(file)); } catch (error) { return stop(`${file}: not valid JSON, ${error.message}`); } };
 
 const inventory = json(all('inventory')[0]);
-if (inventory.format !== 1) stop(`The format ${inventory.format} of the inventory is not known. Update nocms and nocms-search-console`);
+if (inventory.format !== 1) stop(`The format ${inventory.format} of the inventory is not known. Update nocms and nocms-google-search-console`);
 const MIN = Number(all('min')[0] ?? 50);
 if (!(MIN >= 1)) stop('--min must be a number from 1 on');
 

@@ -1,12 +1,12 @@
-// Tests the module nocms-search-console without Google: node tools/test-search-console.mjs
+// Tests the module nocms-google-search-console without Google: node tools/test-google-search-console.mjs
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPTS = path.join(ROOT, 'search-console/skills/search-console/scripts');
+const SCRIPTS = path.join(ROOT, 'google-search-console/skills/google-search-console/scripts');
 const dir = mkdtempSync(path.join(tmpdir(), 'nocms-gsc-'));
 const at = (name) => path.join(dir, name);
 const save = (name, value) => { writeFileSync(at(name), typeof value === 'string' ? value : JSON.stringify(value)); return at(name); };
@@ -19,7 +19,8 @@ const test = (name, good, detail = '') => { count++; if (!good) failed.push(`${n
 // --- The content as the check program gives it ---
 const real = node([path.join(ROOT, 'agent/skills/check-page/scripts/check.mjs'), path.join(ROOT, 'example.com'), '--inventory']);
 const example = JSON.parse(real.text);
-test('inventory of the example website', real.code === 0 && example.format === 1 && example.pages.length === 7 && example.pages.every((p) => p.url && p.title && p.canonical && p.text !== undefined));
+const files = readdirSync(path.join(ROOT, 'example.com/data/pages'), { recursive: true }).filter((f) => f.endsWith('.md'));
+test('inventory of the example website', real.code === 0 && example.format === 1 && example.pages.length === files.length && example.pages.every((p) => p.url && p.title && p.canonical && p.text !== undefined));
 
 const B = 'https://example.com';
 const page = (name, more = {}) => ({ url: `${B}/en/${name}/`, canonical: `${B}/en/${name}/`, kind: 'article', id: name, language: 'en', where: `data/pages/en/${name}.md`, index: true, title: `About ${name}`, searchIntent: `What is ${name}?`, text: 'bread flour water', firstPublished: '2025-01-01T10:00:00+01:00', lastModified: '2025-01-01T10:00:00+01:00', ...more });
