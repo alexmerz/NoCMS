@@ -76,7 +76,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Planned publications and changes | 🔨 Implemented | A real scheduled task, jobs at a hosting or in the Google Cloud |
 | Archive pages by month or week, archive of the whole website, limited overviews, divided sitemap | 🔨 Implemented, tried out with Astro | The questions in a conversation, with `pure-static-html`, a real website |
 | Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
-| Data from the Google Search Console, as a module of its own | 🔨 Implemented, tried out with one export of a real website | The setup of the read access, exports of a single article, making suggested changes |
+| Data from the Google Search Console, as a module of its own | ✅ Tested, on a real website, with read access and with an export | Exports of a single article, making suggested changes |
 
 ### When it does not fit
 
