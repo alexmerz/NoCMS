@@ -27,6 +27,7 @@ A block has the same fields as an article, with the same meaning as in the
 | `recheck`, `recheckFrom`, `recheckNote` | no | Like for articles |
 | `sources` | no | Like for articles. They are added to the sources of the page |
 | `abstract`, `authors`, `reviewedBy`, `reviewedAt`, `changes`, `leadImage`, `leadImageShow`, `custom` | no | Like for articles. `byline` needs `authors`. The lead image may be of any size and format |
+| `embeds` | with code in the text | Like for articles. Templates of blocks in `design/` belong to the design |
 | `changeInfo` | no | `none`, `date` or `count`. Default: `none`, regardless of the website |
 
 Not allowed are `slug`, `canonical`, `seoTitle`, `seoDescription`, `robotsIndex`, `robotsFollow`, `primaryCategory`,

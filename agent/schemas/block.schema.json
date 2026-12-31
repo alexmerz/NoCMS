@@ -59,6 +59,9 @@
     "displayPublished": {
       "$ref": "common.schema.json#/$defs/time"
     },
+    "embeds": {
+      "$ref": "common.schema.json#/$defs/embeds"
+    },
     "leadImage": {
       "$ref": "common.schema.json#/$defs/mediaFile"
     },

@@ -33,6 +33,7 @@ export function loadSite(root, plugin, report, ahead = false) {
   site.textTypes = texts('config/editorial/types.json', null);
   site.tags = texts('data/tags.json', {});
   site.redirects = json('data/redirects.json', []);
+  site.thirdParties = json('data/third-party.json', {});
   site.blockCategories = texts('data/block-categories.json', {});
   site.categories = {};
   const walk = (tree, parents) => {
@@ -158,6 +159,8 @@ export function loadSite(root, plugin, report, ahead = false) {
     author: Object.fromEntries(rows('create-page/references/authors.md', 'Field | Required | Meaning')),
     block: Object.fromEntries(rows('blocks/references/block-format.md', 'Field | Required | Meaning')),
     media: Object.fromEntries(rows('create-page/references/images.md', 'Field | Required | Meaning')),
+    embeds: Object.fromEntries(rows('create-page/references/embedding.md', 'Field | Required | Meaning')),
+    thirdParty: Object.fromEntries(tableAfter(doc('create-page/references/embedding.md').split('## `data/third-party.json`')[1], 'Field | Required | Meaning').map(([cell, ...rest]) => [names(cell)[0], rest])),
     site: Object.fromEntries(rows('create-page/references/site-settings.md', 'Field | Meaning')),
     editor: Object.fromEntries(rows('setup/references/editors.md', 'Field | Required | Meaning')),
   };

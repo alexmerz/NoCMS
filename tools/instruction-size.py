@@ -46,6 +46,7 @@ TASKS = {
     'The independent agent, for each text': REVIEW,
     'Import rules for texts': [skill('editorial'), 'skills/editorial/references/rulebook.md', 'skills/editorial/references/import.md', W, skill('create-page'), *STORE],
     'Plan a publication, SFTP': [skill('publish-later'), skill('deploy'), 'backend/README.md', 'backend/sftp/BACKEND.md', 'routing/README.md', 'routing/pages/ROUTING.md', skill('create-page'), CP + 'data-format.md', *STORE, *CHECK],
+    'Insert a video or a script into an article': ARTICLE + PURE + [CP + 'embedding.md'],
     'Set a date for a recheck': [skill('recheck'), CP + 'recheck.md', skill('create-page'), *STORE],
 }
 

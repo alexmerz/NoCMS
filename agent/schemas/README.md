@@ -14,6 +14,7 @@ and they decide if both ever differ.
 | `data/tags.json` | [tags](tags.schema.json) | [categories-tags.md](../skills/create-page/references/categories-tags.md) |
 | `data/block-categories.json` | [block-categories](block-categories.schema.json) | [block-format.md](../skills/blocks/references/block-format.md) |
 | `data/redirects.json` | [redirects](redirects.schema.json) | [addresses.md](../skills/create-page/references/addresses.md) |
+| `data/third-party.json` | [third-party](third-party.schema.json) | [embedding.md](../skills/create-page/references/embedding.md) |
 | `config/fields.json` | [fields](fields.schema.json) | [customization.md](../skills/customize/references/customization.md) |
 | `config/layouts.json` | [layouts](layouts.schema.json) | [layouts.md](../skills/render/references/layouts.md) |
 | `config/editorial/types.json` | [text-types](text-types.schema.json) | [rulebook.md](../skills/editorial/references/rulebook.md) |

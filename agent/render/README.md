@@ -44,6 +44,7 @@ Rules for modules:
 - Choose the layout of a page exactly as [layouts.md](../skills/render/references/layouts.md) describes, and show its elements. If the choice is not clear or the template is missing, stop and say so. Without `config/layouts.json`, `template` in a page
   names its template. The same document says what overview pages show and in which order. Say in `RENDER.md` where templates are and how elements get into them.
 - Header, navigation, footer and page width are the same on all pages, also with a layout of their own, see "One frame for all pages" in the [render skill](../skills/render/SKILL.md).
+- Load nothing from other servers on your own. What the user wants is decided as described in [embedding.md](../skills/create-page/references/embedding.md).
 - Generate pages only from `data/pages/`, never from `data/planned/`, which holds planned changes.
 - Mark every generated text file with the comment `Made with Text-Centipede NoCMS`, in the form its format allows, for example `<!-- … -->` in HTML and XML or `# …` in `robots.txt`. It is not visible to visitors, always has
   exactly this text without a version, and stands as early as the format permits. Leave it out of formats without comments, such as JSON, and of files that are only copied, such as images and the CSS of the user.

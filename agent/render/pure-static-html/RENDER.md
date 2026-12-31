@@ -209,7 +209,7 @@ The `title` is the name as in the `<h1>`, `{{seo_description}}` is the `summary`
 The `title` of an overview page is the `label`. `{{seo_description}}` is the `description`, otherwise the
 `overview` text from `strings`. Overview pages are always `index, follow` and have `og:type` `website`.
 
-Never output `searchIntent`, `recheck`, `recheckFrom`, `recheckNote`, `lastModified`, `firstPublished`, `publishAt`, `synchronized` or the `version` of a page. A version is visible only in the
+Never output `searchIntent`, `recheck`, `recheckFrom`, `recheckNote`, `lastModified`, `firstPublished`, `publishAt`, `embeds`, `synchronized` or the `version` of a page. A version is visible only in the
 list of changes. Nothing from the store module is output.
 
 **Dates:** Inside `<time datetime="…">` with the full value from the source, for example:
