@@ -16,7 +16,7 @@ These checks apply to every website. The render module adds the checks for its o
 - [ ] `plugin-version`: `pluginVersion` is the version of the plugin. If not, report a note and refer to the `setup` skill
 - [ ] `language-directories`: Every page is in the directory of a language listed in `site.json`
 - [ ] `language-complete`: Every language, country versions together with their default version, has an `index.md` and all `strings` the render module needs
-- [ ] `navigation`: Every `navigation` entry points to a published page, or to a category, tag or author with a page
+- [ ] `navigation`: Every `navigation` entry points to a published page, to a category, tag or author with a page, or to the archive of the whole website if there is one
 
 Pages existing in only one language are not an error.
 
@@ -47,6 +47,7 @@ Pages existing in only one language are not an error.
 - [ ] `site.json` and `config/` contain no passwords, keys or tokens
 - [ ] `recheck`: `recheck` is a point in time or a period like `P6M`. `recheckFrom` is present exactly with a period on content that was published before, and is not in
       the future
+- [ ] `archive-settings`: `overviewArchive`, `siteArchive`, `overviewLimit` and `sitemapSplit` have possible values that fit together, and `siteArchive` has an `archivePath` in every language. Overviews with more than 20 articles and no decision by the user are a note
 - [ ] `embeds`: HTML, CSS or JavaScript in the text of a page or block, other than as an example, is confirmed in `embeds` with its kinds and hosts. No link runs a script
 - [ ] `third-party`: Every entry of `data/third-party.json` has all fields, and every host in `embeds` has an entry. Something `open` is a note
 - [ ] `change-info`: `changeInfo` is `none`, `date`, `count` or `list`

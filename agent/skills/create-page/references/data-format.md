@@ -118,7 +118,7 @@ Only Markdown. HTML, CSS and JavaScript only if the user expressly asks for it a
 
 Put values containing a colon in quotation marks. The text starts with a paragraph or `##`, never
 with `#`. Internal links point to the `.md` file, relative to the current file, or to an overview page
-by its id: `[Web](category:web)`, `[HTML](tag:html)`, `[Jane Doe](author:jane-doe)`. Images are
+by its id: `[Web](category:web)`, `[HTML](tag:html)`, `[Jane Doe](author:jane-doe)`. The archive of the whole website is `[All articles](archive:all)`. Images are
 relative as well, e.g. `![](../../media/image.svg)` in `data/pages/en/`. The alternative text stays
 empty there, because it comes from the metadata of the image. `{show=…}` after an image determines which
 metadata is visible.

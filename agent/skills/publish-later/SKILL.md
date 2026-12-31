@@ -44,7 +44,7 @@ Find out what this environment offers for a task at a certain time, and look up 
 2. **Finish the content now.** Everything that needs judgement happens today: the check with the texts read by the `review-text` skill, missing fields, layout, images. Links to other unpublished content work only if that is public by then. Public pages cannot link to the planned content before. Suggest such links for afterwards, they are a change of their own. If it uses an unpublished block, ask.
    Synchronized language versions get the same time. With others, ask.
 3. **Choose the way** as described above.
-4. **Ask for the consent in advance.** Name the content, the time, the target, and what goes along with it: overview pages, start page, feed, sitemap and other pages that change because of it are replaced on the server. Say that nobody asks again at that time. This consent covers exactly this, no deletion, no
+4. **Ask for the consent in advance.** Name the content, the time, the target, and what goes along with it: overview and archive pages, start page, feed, sitemap and other pages that change because of it are replaced on the server. Say that nobody asks again at that time. This consent covers exactly this, no deletion, no
    other change and no other time. If the user only wants to be reminded, or to agree at that time, the task does only that.
 5. **Store** `publishAt`. `status` stays `unpublished`, and `lastModified` is set as usual. Record it with the store module.
 6. **Set up** the task or what the backend module describes. If that fails, say so, and do not report the publication as planned.

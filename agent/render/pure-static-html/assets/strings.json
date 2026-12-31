@@ -28,6 +28,14 @@
   "sources": "Sources",
   "accessed": "accessed {date}",
   "overview": "All articles on {name}",
+  "archive": "Archive",
+  "archiveTitle": "{name}: {period}",
+  "archiveDescription": "{name}: all articles from {period}",
+  "archiveWeek": "week {week}, {year}",
+  "archiveNewer": "Newer: {period}",
+  "archiveOlder": "Older: {period}",
+  "archiveAll": "All articles",
+  "archiveAllDescription": "All articles of {name}, newest first",
   "notFound": "Page not found",
   "notFoundText": "There is nothing at this address, or no longer."
 }

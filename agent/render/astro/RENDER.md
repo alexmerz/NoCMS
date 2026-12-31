@@ -76,7 +76,7 @@ To view the website, use a local web server for `www-public/`.
 
 | Directory | Content |
 | --- | --- |
-| `templates/` | One file per kind of page: `page`, `article`, `category`, `tag`, `author`, `notFound`, `redirect`, and one for each layout of the user: `product.astro` for the layout `product`, see "Layouts" |
+| `templates/` | One file per kind of page: `page`, `article`, `category`, `tag`, `author`, `archive`, `notFound`, `redirect`, and one for each layout of the user: `product.astro` for the layout `product`, see "Layouts" |
 | `layouts/`, `components/`, `styles/` | What the templates are made of. All templates share the frame in `layouts/Base.astro`, see "One frame for all pages" in the `render` skill |
 | `blocks/` | `default.astro` for reusable blocks, `<name>.astro` for a single one |
 
@@ -95,7 +95,9 @@ Every template gets `page`. The most important values:
 | `navigation`, `languages`, `breadcrumb`, `homeUrl`, `feedUrl` | Entries with `label`, `href`, and `current` |
 | `terms`, `authors`, `sources`, `changes` | Parts of articles, see the supplied components |
 | `articles`, `subcategories`, `reviewed`, `profile` | Parts of overview and author pages. `articles` is already in the right order. `date` and `abstract` of an article are missing if `overviews` in `config/layouts.json` leaves them out, so test for them |
-| `link('about.md')`, `link('category:web')` | Address of a page, category (`category:`), tag (`tag:`) or author (`author:`) in the same language, or `link('de/ueber.md')` in another one. A full URL if it is at another domain |
+| `archiveUrl` | Address of the archive of the whole website. Missing without `siteArchive`, so test for it |
+| `archive` | On overview and author pages: links to their archive pages, with `label` and `href`. On an archive page: to the next newer and older one. Missing if there are none. The component `Archive.astro` shows them |
+| `link('about.md')`, `link('category:web')` | Address of a page, category (`category:`), tag (`tag:`) or author (`author:`) or the archive of the whole website (`archive:all`) in the same language, or `link('de/ueber.md')` in another one. A full URL if it is at another domain |
 | `external('https://…')` | Attributes for a link to another website according to `externalLinksNewTab`: `<a {...page.external('…')}>` |
 | `image('logo.svg')` | An image from `data/media/`, for `<Image image={…} plain />`. Name it in `templateImages` |
 | `root` | Path to the top level, for files from `design/public/` |

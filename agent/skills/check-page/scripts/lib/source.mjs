@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { codeIn, runsScript } from './embeds.mjs';
+import { DEFAULT_LIMIT, archiveProblems, textsNeeded } from './periods.mjs';
 import { baseOf, regionOf, undecided } from './regions.mjs';
 import { imageSize, letters, listFiles, readText } from './read.mjs';
 
@@ -67,6 +68,11 @@ export function checkSource(site, { report, note, left, now: time }) {
   if (config.routingNotices !== undefined && !['always', 'once'].includes(config.routingNotices)) report('routing-notices', S, '"routingNotices" must be "always" or "once"');
   if (config.changeInfo !== undefined && !['none', 'date', 'count', 'list'].includes(config.changeInfo)) report('change-info', S, `"changeInfo" cannot be "${config.changeInfo}"`);
   if (config.externalLinksNewTab !== undefined && !flag(config.externalLinksNewTab)) report('external-links-setting', S, '"externalLinksNewTab" must be true or false');
+  for (const text of archiveProblems(config)) report('archive-settings', S, text);
+  if (config.overviewLimit === undefined && !['month', 'week'].includes(config.overviewArchive)) {
+    const long = [...site.overviews, ...site.profiles].filter((o) => o.shown.length > DEFAULT_LIMIT);
+    if (long.length) note('archive-settings', S, `${long.length} ${long.length === 1 ? 'page lists' : 'pages list'} more than ${DEFAULT_LIMIT} articles, such as ${long[0].address}. Ask the user once: archive pages, only the newest ones, or all ("overviewLimit": "all")`);
+  }
   if (config.authorPages !== undefined && !flag(config.authorPages)) report('author-pages-setting', S, '"authorPages" must be true or false');
   const version = JSON.parse(readText(path.join(site.plugin, '.claude-plugin/plugin.json'))).version;
   if (config.pluginVersion !== version) note('plugin-version', S, `the website was brought in line with version ${config.pluginVersion ?? '(none)'}, the plugin is ${version}. The setup skill brings it up to date`);
@@ -95,16 +101,17 @@ export function checkSource(site, { report, note, left, now: time }) {
   }
 
   const stringsFile = ['assets/strings.json', 'assets/design/nocms/strings.json'].map((f) => path.join(site.plugin, 'render', config.render ?? '?', f)).find(existsSync);
-  const strings = stringsFile ? Object.keys(JSON.parse(readText(stringsFile))) : [];
+  const strings = textsNeeded(stringsFile ? Object.keys(JSON.parse(readText(stringsFile))) : [], config);
   for (const [l, language] of Object.entries(config.languages)) {
     if (!site.byName[`${l}/index.md`]) report('language-complete', `data/pages/${l}/`, 'index.md is missing');
     for (const key of ['label', 'description', 'navigation', 'tagPath', 'authorPath', 'strings']) if (language[key] === undefined) report('settings', S, `"${key}" of the language ${l} is missing`);
     const missing = strings.filter((k) => typeof language.strings?.[k] !== 'string');
     if (missing.length) report('language-complete', S, `texts missing in "strings" of ${l}: ${missing.join(', ')}`);
     for (const entry of language.navigation ?? []) {
-      const ok = entry.page ? site.byName[`${l}/${entry.page}`]?.live : entry.category ? site.addresses.has(site.categoryAddress(l, entry.category)) : entry.tag ? site.addresses.has(site.tagAddress(l, entry.tag)) : entry.author && site.addresses.has(site.authorAddress(l, entry.author));
+      const ok = entry.page ? site.byName[`${l}/${entry.page}`]?.live : entry.category ? site.addresses.has(site.categoryAddress(l, entry.category)) : entry.tag ? site.addresses.has(site.tagAddress(l, entry.tag)) : entry.archive ? site.addresses.has(site.archiveAddress(l)) : entry.author && site.addresses.has(site.authorAddress(l, entry.author));
       if (!ok) report('navigation', S, `the entry "${entry.label}" (${l}) leads to nothing that is published`);
     }
+    if (language.archivePath && !SLUG.test(language.archivePath)) report('address-characters', S, `"archivePath" of ${l}: ${language.archivePath}`);
     for (const key of ['tagPath', 'authorPath']) {
       if (language[key] && !SLUG.test(language[key])) report('address-characters', S, `"${key}" of ${l}: ${language[key]}`);
       const reserved = `${l}/${language[key]}`;
@@ -284,12 +291,12 @@ export function checkSource(site, { report, note, left, now: time }) {
     for (const link of p.md.links) {
       if (link.rel !== undefined && link.rel.split(',').some((r) => !['sponsored', 'nofollow', 'ugc'].includes(r.trim()))) report('link-rel', where, `{rel=${link.rel}}`);
       const target = link.target.split('#')[0];
-      const special = /^(category|tag|author):(.+)$/.exec(target);
+      const special = /^(category|tag|author|archive):(.+)$/.exec(target);
       if (special) {
         const [, kind, id] = special;
-        const known = { category: categories, tag: tags, author: authors }[kind][id];
+        const known = { category: categories, tag: tags, author: authors, archive: { all: true } }[kind][id];
         if (!known) report(kind === 'author' ? 'author-references' : 'links', where, `there is no ${kind} "${id}"`);
-        else if (!site.addresses.has({ category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress }[kind](p.l, id))) report('links', where, `${target} has no page in the language ${p.l}`);
+        else if (!site.addresses.has({ category: site.categoryAddress, tag: site.tagAddress, author: site.authorAddress, archive: site.archiveAddress }[kind](p.l, id))) report('links', where, `${target} has no page in the language ${p.l}`);
       } else if (target && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(target) && !target.startsWith('{')) {
         const to = resolve(target);
         if (to.endsWith('.md')) {

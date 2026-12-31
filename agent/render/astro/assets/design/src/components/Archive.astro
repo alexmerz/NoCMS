@@ -1,0 +1,11 @@
+---
+// On overviews: links to all months or weeks. On an archive page: the newer and the older one
+const { page } = Astro.props;
+const { archive, strings } = page;
+---
+{archive && (
+  <nav class="archive" aria-labelledby="archive">
+    <h2 id="archive">{strings.archive}</h2>
+    <ul>{archive.map((entry) => <li><a href={entry.href}>{entry.label}</a></li>)}</ul>
+  </nav>
+)}

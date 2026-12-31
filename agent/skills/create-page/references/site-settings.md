@@ -26,6 +26,10 @@ Part of the [data format](data-format.md).
 | `changeInfo` | What visitors see of `changes` by default: `none`, `date`, `count` or `list`, see [public-changes.md](public-changes.md). Default: `date` |
 | `externalLinksNewTab` | `true` or `false`: whether links to other websites open in a new tab. Default: `true`, also if the field is missing |
 | `authorPages` | `true` or `false`: whether authors have pages of their own, see [authors.md](authors.md). Default: `true`, also if the field is missing |
+| `overviewArchive` | Whether long overviews get archive pages: `none`, `month` or `week`, see [archives.md](archives.md). Default: `none`, also if the field is missing |
+| `siteArchive` | Whether there is an archive of all articles across the categories: `none`, `month` or `week`, see [archives.md](archives.md). Default: `none`, also if the field is missing |
+| `overviewLimit` | How many of the newest articles an overview or author page lists: a number, or `all`. The user decides it, see [archives.md](archives.md) |
+| `sitemapSplit` | Whether the sitemap is divided: `none`, `month` or `week`, see [archives.md](archives.md). Default: `none`, also if the field is missing |
 | `defaultLanguage` | The primary language. Its start page is the content of the top level `/`, see `rootPage`. With several languages, the user decides it, never Claude |
 | `rootPage` | What is at the top level `/`: `primary`, `copy` or `redirect`, see [addresses.md](addresses.md). Default: `primary`, also if the field is missing |
 | `defaultCategory` | Id of the category for articles for which the user names none |
@@ -40,8 +44,9 @@ Each language has these fields:
 | `label` | Name of the language in that language, e.g. `Deutsch` or `Deutsch (Österreich)` |
 | `fallback` | Only for country versions: key of the default version, whose content is shown where this one has none. All other fields besides `label` are optional then, see [country-versions.md](country-versions.md) |
 | `description` | One sentence about the website |
-| `navigation` | List in display order. Each entry has a `label` and one of `page` (relative to `data/pages/<language>/`), `category`, `tag` or `author` (id) |
+| `navigation` | List in display order. Each entry has a `label` and one of `page` (relative to `data/pages/<language>/`), `category`, `tag` or `author` (id), or `archive` with `true` for the archive of the whole website |
 | `tagPath` | First part of the address of tags, e.g. `tags` |
 | `authorPath` | First part of the address of author pages, e.g. `authors` |
+| `archivePath` | Only with `siteArchive`: address of the archive of the whole website, e.g. `archive` |
 | `aboutPage` | Optional: page introducing the publisher, relative to `data/pages/<language>/` |
 | `strings` | Fixed texts for the output. The render module defines which ones. Every language needs all of them |

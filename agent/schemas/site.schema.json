@@ -133,6 +133,38 @@
     "authorPages": {
       "type": "boolean"
     },
+    "overviewArchive": {
+      "enum": [
+        "none",
+        "month",
+        "week"
+      ]
+    },
+    "siteArchive": {
+      "enum": [
+        "none",
+        "month",
+        "week"
+      ]
+    },
+    "overviewLimit": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "const": "all"
+        }
+      ]
+    },
+    "sitemapSplit": {
+      "enum": [
+        "none",
+        "month",
+        "week"
+      ]
+    },
     "defaultLanguage": {
       "$ref": "common.schema.json#/$defs/language"
     },
@@ -213,6 +245,9 @@
                 },
                 "author": {
                   "$ref": "common.schema.json#/$defs/slug"
+                },
+                "archive": {
+                  "const": true
                 }
               },
               "required": [
@@ -239,6 +274,11 @@
                   "required": [
                     "author"
                   ]
+                },
+                {
+                  "required": [
+                    "archive"
+                  ]
                 }
               ]
             }
@@ -247,6 +287,9 @@
             "$ref": "common.schema.json#/$defs/slug"
           },
           "authorPath": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "archivePath": {
             "$ref": "common.schema.json#/$defs/slug"
           },
           "aboutPage": {

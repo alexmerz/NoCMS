@@ -1,4 +1,5 @@
 ---
+import Archive from '../components/Archive.astro';
 import ArticleList from '../components/ArticleList.astro';
 import Base from '../layouts/Base.astro';
 const { page } = Astro.props;
@@ -8,4 +9,5 @@ const { page } = Astro.props;
   {page.abstract && <p class="abstract">{page.abstract}</p>}
   {page.subcategories.length > 0 && <ul class="subcategories">{page.subcategories.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>}
   <ArticleList articles={page.articles} />
+  <Archive page={page} />
 </Base>

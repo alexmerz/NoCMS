@@ -29,7 +29,7 @@ One version of each language is the default version. The others name it in `fall
 | --- | --- |
 | Pages and articles | The published page of the default version, at the same path below `/de-at/`. An unpublished page of its own changes nothing yet |
 | Blocks | The block of the default version, also in pages of its own |
-| `navigation`, `tagPath`, `authorPath`, `aboutPage`, `description`, and each text in `strings` | The value of the default version |
+| `navigation`, `tagPath`, `authorPath`, `archivePath`, `aboutPage`, `description`, and each text in `strings` | The value of the default version |
 | Texts per language, such as labels and slugs of categories and tags, texts of authors, images and fields | The text of the default version. Only add a text for the country where it differs |
 
 - Links in shown texts stay in the country version, as long as it has the page.
@@ -45,7 +45,7 @@ Search engines should not find the same text several times. Therefore:
 | --- | --- | --- |
 | Has a text of its own | Its own URL | Yes |
 | Shows the default version | The URL there, or the `canonical` of the page there | No |
-| Overview or author page listing only shown articles | The URL of this page in the default version | No |
+| Overview, archive or author page listing only shown articles | The URL of this page in the default version | No |
 
 Tell the user the consequence: as long as a country shows only the texts of the default version, visitors can use its pages, but search engines list those of the default version. Whoever wants to be found in a country needs texts for it, at
 least for the most important pages.
