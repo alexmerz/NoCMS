@@ -5,6 +5,14 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.21.0
+
+- Several people or agents can work on the same website in a shared Git repository. The store module `git` looks on the remote before every task and offers to take over what others have added. Before, it did this only if it happened to know that something was missing.
+- Before every upload, the `deploy` skill makes sure that nothing is missing that others have added. Otherwise, an upload from an old state would take their pages offline again. Store modules have the new operation `Current` for this.
+- New guide, for people and not a skill: a best practice for an agentic workflow in the Google Cloud, with Gemini, a pull request as approval, and NoCMS as the tool. See `docs/agentic-workflow-google-cloud.md` in the repository.
+
+**Websites:** nothing to do. With `git` and a remote, a question may appear before a task. Whoever wants to take over changes without being asked says so once, and it is noted in `config/rules.md`.
+
 ## 0.20.0
 
 - New optional module `nocms-bing-webmaster-tools`, a plugin of its own in the same marketplace: it compares the data of the Bing Webmaster Tools with the content of the website, names pages Bing had problems with, suggests improvements and makes those the user agrees to. Whoever does not install it has nothing of it. See `docs/bing-webmaster-tools.md` in the repository.

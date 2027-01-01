@@ -11,6 +11,8 @@ change it at any time.
 
 "Publish the article" does not put anything online. It only makes the article part of the generated website. An upload needs a request of its own, and Claude asks if you have not said it. An article can also go online at a set time, see [Publish later](publish-later.md).
 
+**If several people or agents work on the website** in a shared Git repository, Claude looks there before every upload. If somebody has added something you do not have yet, nothing is uploaded until you have taken it over. Otherwise, their pages would disappear from the website.
+
 ## Copy the files yourself
 
 Copy the **contents** of `www-public/`, not the directory itself, to the directory of your domain. If you are not sure what has changed, copy everything. Then say "Is the live
