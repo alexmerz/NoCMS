@@ -4,21 +4,22 @@ How do you let an agent work on a NoCMS website on its own, with Gemini and with
 
 This is a best practice, not a part of the plugin: no skill reads it, and NoCMS sets up nothing of it for you. It is written for people who know the command line of Google Cloud and some Python. The example is an agent that writes a short article every week about what has changed in a software project. It works the same for other recurring tasks, such as rechecking old articles.
 
-> **How far this has been tried out:** the writing job, started by hand, on a real website with two languages, once each with Gemini 3.8 Flash and Gemini 4 Neon. Both delivered a draft the check program had no errors for. **Not tried out yet:** the separate jobs for fetching and proposing, the GitHub App, the schedule, the automatic new container, and an upload from the cloud. These parts are marked with 📋.
+> **How far this has been tried out:** on a real website with two languages. One complete run with fetching, writing and proposing ended in a pull request and an article that is online. The automatic upload has compared the website with what is online, started by hand and by its schedule, and correctly uploaded nothing. **Not tried out yet**, and marked with 📋: an automatic upload of a new article (only tested against an imitation of GitHub and Firebase), the email after a failed run, and `main` protected by GitHub.
 
 ## The idea
 
 **The agent writes, programs do everything else, and a person decides.**
 
 ```text
-Cloud Scheduler 📋
-      │
-      ▼
-1. Fetch 📋              2. Write                 3. Propose 📋            4. You             5. Upload
-program, no AI     ───▶  agent with Gemini  ───▶  program, no AI     ───▶  pull request ───▶  from your computer,
-reads repositories       no access to GitHub      checks everything        merging is         or a job 📋
-                         or to the hosting        again, opens the         the approval
-                                                  pull request
+Every week, Cloud Scheduler and Workflows:
+
+1. Fetch             2. Write                 3. Propose               4. You
+program, no AI  ──▶  agent with Gemini  ──▶   program, no AI      ──▶  pull request
+reads the            no access to GitHub      checks everything        merging is
+repositories         or to the hosting        again, opens the         the approval
+                                              pull request                 │
+                                                                           ▼
+5. Upload: from your computer, or automatically with three more jobs, without AI
 ```
 
 | Step | May use | May not use |
@@ -26,13 +27,14 @@ reads repositories       no access to GitHub      checks everything        mergi
 | Fetch | reading the repositories | Gemini, the hosting |
 | Write | Gemini, the prepared files | GitHub, the hosting, a command line |
 | Propose | a branch and a pull request | Gemini, the hosting |
-| Upload | the hosting | Gemini |
+| Upload | the hosting | Gemini, GitHub, packages of others |
 
-Three rules follow from this. They matter more than the choice of services:
+Four rules follow from this. They matter more than the choice of services:
 
 1. **The agent never holds a key.** It reads texts written by others, such as commit messages, and somebody could hide instructions in them. An agent without access cannot be talked into using it.
 2. **What can be checked without judgement is checked by a program, after the agent.** What the agent says about its own work is a report, not proof.
 3. **Nothing goes online without a person.** The agent marks its article as `published`, because that is the state after the approval. It only takes effect when you merge the pull request and the website is uploaded.
+4. **A job with a key runs no code of others.** Generating the website runs packages from npm. So this happens in a job without access to GitHub or to the hosting.
 
 ## What you need
 
@@ -210,7 +212,7 @@ What no program notices: whether the article names everything that matters. In t
 
 ## The container
 
-The container holds the agent, the plugin, and the packages for generating the website. The version of the plugin is the one the website uses, from `pluginVersion` in `data/site.json`:
+One container is enough for all jobs, each starts a different program in it. It holds the programs, the mandate and the tools, but neither the website nor the plugin:
 
 ```dockerfile
 FROM node:24-trixie-slim AS node
@@ -223,21 +225,20 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && useradd -
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY website/ website/
-RUN VERSION=$(node -p "require('/app/website/data/site.json').pluginVersion") \
- && git clone --quiet --depth 1 --branch "v$VERSION" https://github.com/alexmerz/NoCMS /tmp/nocms \
- && mv /tmp/nocms/agent nocms && rm -rf /tmp/nocms
-RUN cd website/design && npm ci --no-audit --no-fund
-COPY agent.py mandate.md ./
-RUN mkdir /work /out && chown editor:editor /work /out
+COPY *.py mandate.md ./
+RUN mkdir /work /in /out && chown editor:editor /work /in /out
 ENV GOOGLE_GENAI_USE_VERTEXAI=TRUE GOOGLE_CLOUD_LOCATION=global PYTHONUNBUFFERED=1
 USER editor
 CMD ["python", "agent.py"]
 ```
 
-Here, `website/` is a copy of the website from the time of the build, made with `git archive`. That is enough to try it out. For regular runs 📋, the job "Fetch" brings the current state, and the container only provides the packages and the plugin. If `pluginVersion` of the website and of the container differ, stop: the container has to be built again first.
+Every run gets the rest anew, in versions that fit together:
 
-**Updates of NoCMS.** Do not let the agent load the newest version by itself. Bring the website up to date as usual, look at it, and push. This push triggers a new container 📋, for example with a trigger of Cloud Build for changes to `data/site.json` and `design/package-lock.json`. So the website and the agent always use the same version, and a release of NoCMS changes nothing without you.
+- **The website:** "Fetch" puts the current `main` into a bucket, as an archive. The job that writes may only read there.
+- **The plugin:** the job that writes reads `pluginVersion` in `data/site.json` of this website, and gets the tag `v<version>` from the public repository of NoCMS. The plugin is the directory `agent/` in it.
+- **The packages:** `npm ci` in `design/`, before the agent starts.
+
+**Updates of NoCMS.** Do not let the agent load the newest version by itself. Bring the website up to date as usual, look at it, and push. From the next run on, the agent uses the same version as the website, and a release of NoCMS changes nothing without you. The container only has to be built again when your own programs or the mandate change.
 
 ## Set up the project
 
@@ -248,10 +249,12 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 
 gcloud artifacts repositories create website-agent --repository-format docker --location REGION --project PROJECT
 gcloud storage buckets create gs://PROJECT-website-agent --location REGION --uniform-bucket-level-access --public-access-prevention --project PROJECT
+gcloud storage buckets create gs://PROJECT-website-agent-in --location REGION --uniform-bucket-level-access --public-access-prevention --project PROJECT
 
 gcloud iam service-accounts create website-writer --project PROJECT
 gcloud projects add-iam-policy-binding PROJECT --member serviceAccount:website-writer@PROJECT.iam.gserviceaccount.com --role roles/aiplatform.user --condition None
 gcloud storage buckets add-iam-policy-binding gs://PROJECT-website-agent --member serviceAccount:website-writer@PROJECT.iam.gserviceaccount.com --role roles/storage.objectUser
+gcloud storage buckets add-iam-policy-binding gs://PROJECT-website-agent-in --member serviceAccount:website-writer@PROJECT.iam.gserviceaccount.com --role roles/storage.objectViewer
 ```
 
 Build the container and create the job:
@@ -285,10 +288,18 @@ spec:
                 - { name: GOOGLE_CLOUD_PROJECT, value: PROJECT }
                 - { name: MODEL, value: gemini-4-neon }
               resources:
-                limits: { cpu: "2", memory: 2Gi }
+                limits: { cpu: "2", memory: 4Gi }
               volumeMounts:
+                - { name: in, mountPath: /in }
                 - { name: out, mountPath: /out }
           volumes:
+            - name: in
+              csi:
+                driver: gcsfuse.run.googleapis.com
+                readOnly: true
+                volumeAttributes:
+                  bucketName: PROJECT-website-agent-in
+                  mountOptions: uid=1000,gid=1000
             - name: out
               csi:
                 driver: gcsfuse.run.googleapis.com
@@ -301,13 +312,13 @@ What to look out for:
 
 - **A service account for every job**, each with only its own rights, and never a key file. In Cloud Run, a job gets its short-lived access by itself.
 - **`roles/aiplatform.user` allows more than Gemini**, such as other functions of the platform. If the project contains more than this website, use a project of its own, or a role of your own.
-- **Where the source code goes.** Without `--default-buckets-behavior` and a region, Cloud Build stores what you upload in a bucket it creates itself, in the trial in the USA. For a private repository, this matters. The option itself has not been tried out yet, and not every region may accept builds from a new project.
-- **`.gcloudignore`.** Without this file, `gcloud` leaves out everything in `.gitignore`. If `website/` is listed there, it is missing in the container.
-- **Line endings on Windows.** Create the copy with `git -c core.autocrlf=false archive`, so that files do not look changed.
+- **Where the source code goes.** Without `--default-buckets-behavior` and a region, Cloud Build stores what you upload in a bucket it creates itself, in the trial in the USA. With both, as above, it stays in the region.
+- **Files count as memory.** What a job writes outside of a mounted bucket is kept in its memory, also `node_modules`.
+- **Line endings on Windows.** If you bring the website into the bucket by hand for a first try, create the archive with `git -c core.autocrlf=false archive`, so that files do not look changed.
 - **Right after activating a service**, the first build can fail with "Permission denied". Wait a few minutes before you look for missing rights.
 - **The bucket belongs to root** when it is mounted. `uid` and `gid` let another user write to it.
 
-## Access to GitHub 📋
+## Access to GitHub
 
 Use a [GitHub App](https://docs.github.com/en/apps) of your own, installed only for the repository of the website:
 
@@ -318,23 +329,53 @@ Use a [GitHub App](https://docs.github.com/en/apps) of your own, installed only 
 
 Nothing else, above all not "Workflows" or "Administration". A personal token that is limited to one repository works as well and is quicker to set up. The app has advantages: its tokens expire after one hour and can be limited further when they are requested, for example to reading for "Fetch". And the pull requests come from the app, not from you, so they can be told apart.
 
+- **Create the key** in the settings of the app under "Credentials", "Key pairs", "New key". The browser downloads a `.pem` file. Delete it as soon as it is stored.
 - **Store the private key in Secret Manager**, and [give it](https://docs.cloud.google.com/run/docs/configuring/jobs/secrets) only to the jobs "Fetch" and "Propose", with `roles/secretmanager.secretAccessor` for this one secret. Enter it in a terminal or in the console, never in a chat.
-- **Protect the main branch.** "Contents: write" also allows pushing there and merging. Require a pull request for `main`, and do not exempt the app. For private repositories, GitHub offers [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) only with a paid plan. Without one, only the program stands in between: another reason why the agent must not have the key.
+- **Protect the main branch** 📋. "Contents: write" also allows pushing there and merging. Require a pull request for `main`, and do not exempt the app. For private repositories, GitHub offers [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) only with a paid plan. Without one, only the program stands in between: another reason why the agent must not have the key.
 
-The job "Propose" trusts nothing it gets. It takes only the files at the allowed paths, applies them to the current `main`, verifies everything once more, pushes a new branch such as `agent/2027-01-08`, and opens the pull request with the report and the result of the check. It never pushes to `main`, and never changes the branch of somebody else. If there is still an open pull request from last week, it does not open a second one.
+The job "Propose" trusts nothing it gets. It takes only the files at the allowed paths, applies them to the current `main`, verifies once more everything that can be checked without generating the website, pushes a new branch such as `agent/changelog-2027-01-04-7deef7f1a2b3`, and opens the pull request with the report and the result of the check. It never pushes to `main`, and never changes the branch of somebody else. If there is still an open pull request from last week, it does not open a second one.
 
-## The schedule 📋
+The end of the name is the last commit the article covers. So the branch itself remembers where the next article starts, and nothing else has to be stored. If you close a pull request without merging it, the same commits come again.
 
-Several jobs in a row need something that waits for each one, such as [Workflows](https://cloud.google.com/workflows). Cloud Scheduler then starts the workflow once a week. If there is only one job, Cloud Scheduler can [start it directly](https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule):
+## The schedule
 
-```sh
-gcloud services enable cloudscheduler.googleapis.com --project PROJECT
-gcloud iam service-accounts create website-scheduler --project PROJECT
-gcloud run jobs add-iam-policy-binding website-writer --region REGION --member serviceAccount:website-scheduler@PROJECT.iam.gserviceaccount.com --role roles/run.invoker --project PROJECT
-gcloud scheduler jobs create http website-weekly --location REGION --schedule "0 7 * * 1" --time-zone Europe/Berlin --uri https://run.googleapis.com/v2/projects/PROJECT/locations/REGION/jobs/website-writer:run --http-method POST --oauth-service-account-email website-scheduler@PROJECT.iam.gserviceaccount.com --project PROJECT
+Several jobs in a row need something that waits for each one. [Workflows](https://cloud.google.com/workflows) does. If a job fails, the following ones do not start:
+
+```yaml
+main:
+  steps:
+    - jobs:
+        for:
+          value: job
+          in: [website-fetch, website-writer, website-propose]
+          steps:
+            - run:
+                call: googleapis.run.v2.projects.locations.jobs.run
+                args:
+                  name: ${"projects/" + sys.get_env("GOOGLE_CLOUD_PROJECT_ID") + "/locations/REGION/jobs/" + job}
+                  connector_params:
+                    timeout: 3600
 ```
 
-Start everything by hand a few times first. Set up the schedule when you no longer have to correct much. And let yourself be told when a run fails: otherwise, silence looks like a week without news.
+The workflow has a service account of its own. It may start these jobs, read their state, and be started by Cloud Scheduler. Repeat the second command for every job:
+
+```sh
+gcloud services enable workflows.googleapis.com cloudscheduler.googleapis.com --project PROJECT
+gcloud iam service-accounts create website-flow --project PROJECT
+gcloud run jobs add-iam-policy-binding website-writer --region REGION --member serviceAccount:website-flow@PROJECT.iam.gserviceaccount.com --role roles/run.invoker --project PROJECT
+gcloud projects add-iam-policy-binding PROJECT --member serviceAccount:website-flow@PROJECT.iam.gserviceaccount.com --role roles/run.viewer --condition None
+gcloud projects add-iam-policy-binding PROJECT --member serviceAccount:website-flow@PROJECT.iam.gserviceaccount.com --role roles/workflows.invoker --condition None
+gcloud workflows deploy website-weekly --source workflow.yaml --location REGION --service-account website-flow@PROJECT.iam.gserviceaccount.com --project PROJECT
+gcloud workflows run website-weekly --location REGION --project PROJECT
+```
+
+And the schedule, here Mondays at 7:
+
+```sh
+gcloud scheduler jobs create http website-weekly --location REGION --schedule "0 7 * * 1" --time-zone Europe/Berlin --uri https://workflowexecutions.googleapis.com/v1/projects/PROJECT/locations/REGION/workflows/website-weekly/executions --http-method POST --oauth-service-account-email website-flow@PROJECT.iam.gserviceaccount.com --project PROJECT
+```
+
+Start everything by hand a few times first. Set up the schedule when you no longer have to correct much. And let yourself be told when a run fails 📋: otherwise, silence looks like a week without news. Cloud Monitoring can send an email for this, with a policy on the metric `workflows.googleapis.com/finished_execution_count` and the status `FAILED`.
 
 ## Approve and bring online
 
@@ -342,7 +383,37 @@ You read the pull request, change the text if you like, and merge it. That is th
 
 Then the website has to be uploaded. Begin with the usual way: say "Bring the website online" on your computer. NoCMS looks at the remote repository first, offers to take over the new article, and shows the plan.
 
-A job can do this as well 📋, after every merge. It needs its own service account with access to the hosting, and uploads only what is on `main`, after generating and checking it again. An upload replaces the whole website, so let it compare with what is online, and stop if it would remove pages that nobody has removed in the sources. As long as people upload from their computers too, they have to work from the same `main`.
+Or leave your computer out of it, as the next section describes.
+
+## Upload automatically
+
+A second workflow can bring a merged article online 📋. Cloud Scheduler starts it every 30 minutes during the day, and it nearly always finds nothing to do. Three jobs, so that no job has more rights than it needs:
+
+| Job | Does | Access |
+| --- | --- | --- |
+| Sync | Brings `main` with its history, and a list of the agent's pull requests that a person has merged | The key for GitHub |
+| Build | Generates the website from `main` and from the commits before the merged articles, and runs the check program | None, because packages from npm run here |
+| Publish | Compares with what is online, and uploads | The hosting, with Firebase `roles/firebasehosting.admin` |
+
+**The idea: only the article may be new.** "Publish" uploads only if all of this is true:
+
+- [ ] What is online is exactly what the commit before the merged article generates: the same paths, the same content, the same redirects. If several articles are waiting, go back one after the other until it fits
+- [ ] A person has merged the pull request. GitHub names them in `merged_by`, with the type `User`
+- [ ] The check program reports `Errors: 0`
+- [ ] No page would disappear
+- [ ] This state has not been online before. Otherwise the job would bring back an article that somebody has just taken offline
+
+If not, it changes nothing, and the run fails, so that you get a message. What you change yourself is never uploaded by it. If such a change is merged but not online yet, the article waits as well, until you upload the website as usual.
+
+What has proven itself when building it:
+
+- **Look at the website again right before the release**, and stop if somebody else has uploaded in the meantime. Afterwards, compare once more.
+- **Report the same problem only once.** Remember the commit and the versions that were online, and do not look at the same combination again. Otherwise there is an email every 30 minutes.
+- **Keep the names of the versions before the upload**, to be able to go back.
+- **Merge or squash, do not rebase.** After a rebase, the commit before the article cannot be found this way.
+- **The record on your computer does not know these uploads.** With the next upload from there, NoCMS warns that another version is online. Take over `main` first, and let it compare with the live version.
+
+Test this part against an imitation of GitHub and of the hosting first, above all the cases in which it must not upload anything. Then start it once while everything is online: the right result is that there is nothing to do. This also shows whether the website generated in the cloud is the same as the one from your computer.
 
 ## Two authors, one repository
 
@@ -370,6 +441,8 @@ What a run has needed, with 46 commits as material, two articles and one indepen
 | Output, with thinking | 50,000 | 79,000 |
 | Costs of the model, calculated from list prices in January 2027 | about $0.90 | about $1.80 |
 
+The first complete run in the cloud, with Gemini 4 Neon, took 12 minutes for all three jobs and about $1.60.
+
 These are single runs, not a comparison of the models. Look up the [present prices](https://cloud.google.com/vertex-ai/generative-ai/pricing) before you decide. Thinking and reading cost nearly everything, the article itself almost nothing, so a shorter article does not save money. Less material and fewer files to read do.
 
 ## The order that has proven itself
@@ -377,6 +450,6 @@ These are single runs, not a comparison of the models. Look up the [present pric
 1. Prepare the website, and write one article of this kind in a conversation. What you correct there belongs in the rules.
 2. Test the program on your computer with a scripted model, which costs nothing: one good run, and one for every mistake the verification has to find.
 3. Run the writing job in the cloud by hand, and read the drafts.
-4. Add the pull request. 📋
-5. Add the schedule. 📋
-6. Only then think about uploading without your computer. 📋
+4. Add the pull request.
+5. Add the schedule, and the message about failed runs.
+6. Only then add the automatic upload.
