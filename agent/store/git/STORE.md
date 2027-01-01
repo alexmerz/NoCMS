@@ -16,8 +16,39 @@ its paths to every command, so that other work in the repository is left alone.
 ## Sync
 
 1. Look at `git status` for the website. If a merge, rebase or similar is in progress, stop and tell the user.
-2. If the branch is known to be behind its remote, say so and ask before changing anything. Do not pull unasked.
-3. Commit uncommitted changes in `data/`, `design/` and `config/` as `external`, before changing anything.
+2. Commit uncommitted changes in `data/`, `design/` and `config/` as `external`, before changing anything.
+3. If the branch follows one of a remote, see "Shared repository".
+
+### Shared repository
+
+Others may work on the same website: a colleague, a second computer, or an agent that adds articles on its own. `git fetch` changes no file, so run it without asking. Then compare:
+
+```sh
+git rev-list --left-right --count HEAD...@{upstream}
+git diff --stat HEAD...@{upstream} -- <website>
+```
+
+The first number counts commits that are only here, the second those that are only on the remote.
+
+| Only here | Only on the remote | What to do |
+| --- | --- | --- |
+| any | 0 | Nothing is missing. Go on |
+| 0 | 1 or more | Name what was added or changed, and ask whether to take it over: `git merge --ff-only @{upstream}` |
+| 1 or more | 1 or more | Both sides have changed. Name both, and ask whether to join them: `git merge --no-edit @{upstream}` |
+
+- If the user wants this to happen without a question from now on, note it in `config/rules.md`. Without that rule, ask every time.
+- **Conflict:** run `git merge --abort`, so that nothing is left half done. Show the places with both versions, ask, and only then merge again with the decision of the user.
+- A merge that touches files outside of the website concerns the rest of the repository as well. Say so before.
+- After taking something over, generate the website again with the `render` skill and check it. Two articles created at the same time can have the same id: the one that is not public yet gets a new one.
+- If the remote cannot be reached, say so and go on with the content. It then counts as not checked for "Current".
+
+## Current
+
+Before an upload: is anything missing here that others have added? Run `git fetch`, also if `Sync` has done so earlier in this task, and look at the second number above.
+
+- No remote, or 0: yes, it is current.
+- 1 or more: **no.** Take it over as under "Shared repository", generate and check again, and make a new plan. Changes on other branches, such as a draft that waits for its approval, do not count.
+- If it cannot be checked, say so, and let the user decide.
 
 ## Record
 

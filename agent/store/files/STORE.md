@@ -60,6 +60,10 @@ changing anything.
 
 If `history/` does not exist, do the setup first.
 
+## Current
+
+Always yes: there is only this copy. If the user says that they work on the website at a second place, recommend the module `git`.
+
 ## Record
 
 1. Create the directory of the change and copy the files into `files/`. Copy them, do not write them again from

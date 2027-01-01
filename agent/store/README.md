@@ -33,6 +33,7 @@ Every module describes these operations in its `STORE.md`:
 | --- | --- |
 | Setup | Prepares the store and records the whole current state as the starting point |
 | Sync | Before the first change of a task: brings the working copy up to date and finds changes that were never recorded |
+| Current | Before an upload: says whether others have added something that is missing here |
 | Record | After a task: stores all changes of the task together, as one change |
 | List | Lists the changes of one content, one file or the whole website, newest first |
 | Read | Returns a file as it was at an earlier point, even if it has been removed since |
