@@ -1,0 +1,11 @@
+{
+  "name": "nocms-bing-webmaster-tools",
+  "version": "0.1.0",
+  "description": "Optional module for NoCMS: compares the data of the Bing Webmaster Tools with the content of the website, suggests improvements and makes the ones the user agrees to",
+  "author": {
+    "name": "Alexander Merz"
+  },
+  "repository": "https://github.com/alexmerz/NoCMS",
+  "license": "MIT",
+  "dependencies": ["nocms"]
+}

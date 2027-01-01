@@ -5,6 +5,12 @@ Every version has a section. "Websites" says what existing websites need. The `s
 A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
 
+## 0.20.0
+
+- New optional module `nocms-bing-webmaster-tools`, a plugin of its own in the same marketplace: it compares the data of the Bing Webmaster Tools with the content of the website, names pages Bing had problems with, suggests improvements and makes those the user agrees to. Whoever does not install it has nothing of it. See `docs/bing-webmaster-tools.md` in the repository.
+
+**Websites:** nothing to do.
+
 ## 0.19.1
 
 - The optional module for the Google Search Console is now called `nocms-google-search-console`, before `nocms-search-console`. Whoever has it installed updates the marketplace and installs it once under the new name.
