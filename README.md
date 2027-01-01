@@ -80,7 +80,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Confirmation of code in texts, privacy check of other servers | 🔨 Implemented | The questions in a conversation, a website with a consent tool |
 | Overlays for embeds from others | 🔨 Implemented, tried out in a browser with YouTube, X and Instagram | The questions in a conversation, a real website, a consent tool instead of the overlay, screen readers |
 | Data from the Google Search Console, as a module of its own | ✅ Tested, on a real website, with read access and with an export | Exports of a single article, making suggested changes |
-| Data from the Bing Webmaster Tools, as a module of its own | 🔨 Implemented, login, access and visited pages tried out with real websites | Real numbers, because Bing had none for these websites yet, and making suggested changes |
+| Data from the Bing Webmaster Tools, as a module of its own | ✅ Tested, on real websites | Search numbers, because Bing had none for these websites yet, and making suggested changes |
 
 ### When it does not fit
 
