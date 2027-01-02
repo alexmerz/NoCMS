@@ -3,7 +3,9 @@
 **The CMS framework without a CMS.** Maintain a website by talking to Claude or Codex, without a CMS or a database, and without a build tool unless you want one.
 
 NoCMS is a framework with plugins for [Claude Code](https://claude.com/claude-code) and [Codex](docs/codex.md): a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
-you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with Claude.
+you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with your agent.
+
+Where the texts say Claude, this also applies to Codex, unless they say otherwise.
 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
@@ -12,7 +14,7 @@ writes the source, generates the pages, checks the result and records the change
 
 ## What it brings, and what you add
 
-| NoCMS brings | You add, with the help of Claude |
+| NoCMS brings | You add, with the help of your agent |
 | --- | --- |
 | A data format for articles, pages, authors, categories, blocks, images and languages | Your content, and [your own fields](agent/skills/customize/references/customization.md) |
 | Workflows for writing, translating, generating, checking, undoing and uploading | Your own rules, for example [how your texts sound](docs/texts.md), or required images |
@@ -128,7 +130,7 @@ Then start a new chat, because the plugin is only loaded at the beginning. The m
 
 ## First steps
 
-1. Create an empty directory for your website and start Claude Code in it.
+1. Create an empty directory for your website and start Claude Code or Codex in it.
 2. Say: "Set up a new website with NoCMS." Claude asks for the name, domain, languages, publisher, author and editors, and how
    earlier versions of your content should be kept.
 3. Continue in your own language, for example:
@@ -202,7 +204,7 @@ Only the contents of `www-public/` and `www-domains/` belong on the web server.
 
 ## Several websites and updates
 
-Every website has its own directory with everything that belongs to it. Start Claude Code there, one chat per website. The plugin itself stores nothing about them.
+Every website has its own directory with everything that belongs to it. Start Claude Code or Codex there, one chat per website. The plugin itself stores nothing about them.
 
 By default, the plugin is installed for all directories. With `--scope local`, it is installed only for the current one, so websites can use different versions:
 

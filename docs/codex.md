@@ -1,5 +1,7 @@
 # NoCMS for Codex
 
+NoCMS works the same way in Codex as in Claude Code. Where the texts say Claude, this also applies to Codex, unless they say otherwise.
+
 You need a Codex CLI with the plugin commands. Install NoCMS directly from GitHub:
 
 ```sh

@@ -1,6 +1,6 @@
 {
   "name": "nocms",
-  "description": "The CMS framework without a CMS: maintain static websites by talking to Claude",
+  "description": "The CMS framework without a CMS: maintain static websites by talking to an AI agent",
   "owner": {
     "name": "Alexander Merz"
   },
