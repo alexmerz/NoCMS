@@ -3,6 +3,8 @@ name: render
 description: Generates a NoCMS website from its sources into www-public/, completely or only the pages affected by a change, and changes its layout, templates or CSS in design/. Use it when the user wants pages regenerated, a layout of its own for some pages (such as products or blog articles), a different look, colors, header, footer or structure of the page, or another output format. It does not write content (create-page) and does not put anything online (deploy).
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Generate the website
 
 These things are kept apart:

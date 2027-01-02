@@ -3,6 +3,8 @@ name: check-page
 description: Checks a NoCMS website or single pages for differences between source and output, dead links, missing metadata, incomplete languages, accessibility and content problems, has texts read by an independent agent, and writes a report. Use it when a website with data/site.json and www-public/ should be checked, before publishing, and after changes made by create-page.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Check pages
 
 This skill finds and reports problems. Apart from its report, it changes nothing.

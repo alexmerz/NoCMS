@@ -3,6 +3,8 @@ name: setup
 description: Sets up a new NoCMS website and changes its basic settings later. Use it when the user wants to start a website, enter or change its name, domain, publisher, time zone or modules, manage the editors who work on it, or bring an existing website up to date after an update of the plugin. Not for content (create-page), own fields and rules (customize) or uploading (deploy).
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Set up a website
 
 Talk to the user in their language and in plain words. They do not need to know files or field names. Never invent names, addresses or details about people or the

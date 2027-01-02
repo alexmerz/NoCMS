@@ -1,0 +1,18 @@
+{
+  "time": "2027-01-02T11:25:12+01:00",
+  "kind": "change",
+  "reason": "Add bilingual article on static websites for football clubs and link it from both home pages and menus",
+  "content": [
+    "20270102-1",
+    "20261224-3",
+    "20270102-2",
+    "20261224-1"
+  ],
+  "files": {
+    "data/pages/de/artikel/vorteile-statischer-websites.md": "added",
+    "data/pages/de/index.md": "changed",
+    "data/pages/en/articles/benefits-of-static-websites.md": "added",
+    "data/pages/en/index.md": "changed",
+    "data/site.json": "changed"
+  }
+}

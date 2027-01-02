@@ -3,6 +3,8 @@ name: editorial
 description: Manages the rules for the texts of a NoCMS website, such as style, wording, form of address, structure, kinds of text (news, report, personal blog post) and the own voice of an author. Use it when the user wants to import a style guide or a set of rules from a person or another tool, adds, changes or removes a rule on how texts are written, wants to define a kind of text or a voice, or asks which rules apply to a text. It does not write pages (create-page) and does not check them (review-text).
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Rules for texts
 
 NoCMS brings only the few basics in [references/writing.md](references/writing.md). All other rules belong to the user, who writes them, has them written, or imports them from people and other tools. Never make up rules, and never add

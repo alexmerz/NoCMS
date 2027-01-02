@@ -3,6 +3,8 @@ name: recheck
 description: Keeps the content of a NoCMS website up to date. Use it when the user wants to be reminded to look at an article again, on a date or after a period such as "in 6 months", asks which articles are due or outdated, or wants to check whether an article is still current. It is about the content over time, not about technical errors (check-page).
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Keep content current
 
 `recheck`, `recheckFrom` and `recheckNote` are described in

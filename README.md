@@ -1,18 +1,20 @@
 # NoCMS
 
-**The CMS framework without a CMS.** Maintain a website by talking to Claude, without a CMS or a database, and without a build tool unless you want one.
+**The CMS framework without a CMS.** Maintain a website by talking to Claude or Codex, without a CMS or a database, and without a build tool unless you want one.
 
-NoCMS is a framework as a plugin for [Claude Code](https://claude.com/claude-code): a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
-you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with Claude.
+NoCMS is a framework with plugins for [Claude Code](https://claude.com/claude-code) and [Codex](docs/codex.md): a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
+you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with your agent.
+
+Where the texts say Claude, this also applies to Codex, unless they say otherwise.
 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.21.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.22.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
-| NoCMS brings | You add, with the help of Claude |
+| NoCMS brings | You add, with the help of your agent |
 | --- | --- |
 | A data format for articles, pages, authors, categories, blocks, images and languages | Your content, and [your own fields](agent/skills/customize/references/customization.md) |
 | Workflows for writing, translating, generating, checking, undoing and uploading | Your own rules, for example [how your texts sound](docs/texts.md), or required images |
@@ -69,6 +71,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | History in files or in Git, restoring | ✅ Tested | Removing content for good, changing from one to the other |
 | Several people or agents in a shared Git repository | 🔨 Beta, the Git commands tried out with two copies | The questions in a conversation, a real website |
 | Agent with Gemini in the Google Cloud, as a [guide](docs/agentic-workflow-google-cloud.md) | ✅ Tested, on a real website, from fetching to the pull request | Automatic upload of a new article, the email after a failed run, a protected `main` |
+| Use with [Codex](docs/codex.md) instead of Claude Code | 🔨 Beta, installation and the check program tried out | Maintaining a website in a conversation, the independent reader, uploads, planned publications, the modules for search engines |
 | Checks with the program | ✅ Tested | |
 | Upload with SFTP | ✅ Tested, on a real hosting | Other programs than the script it brings |
 | Independent reader for texts | ✅ Tested, once | The whole way from writing to publishing |
@@ -100,7 +103,20 @@ You choose how the pages are made, and can change it later without losing conten
 
 ## Installation
 
-You need Claude Code. Run these commands in a terminal:
+### Codex
+
+Run these commands in a terminal:
+
+```sh
+codex plugin marketplace add alexmerz/NoCMS
+codex plugin add nocms@nocms
+```
+
+Then start a new session. The [guide for Codex](docs/codex.md) describes updates, the optional modules and a first try with the example website. Claude Code and Codex use the same skills and website files.
+
+### Claude Code
+
+Run these commands in a terminal:
 
 ```sh
 claude plugin marketplace add alexmerz/NoCMS
@@ -114,7 +130,7 @@ Then start a new chat, because the plugin is only loaded at the beginning. The m
 
 ## First steps
 
-1. Create an empty directory for your website and start Claude Code in it.
+1. Create an empty directory for your website and start Claude Code or Codex in it.
 2. Say: "Set up a new website with NoCMS." Claude asks for the name, domain, languages, publisher, author and editors, and how
    earlier versions of your content should be kept.
 3. Continue in your own language, for example:
@@ -188,7 +204,7 @@ Only the contents of `www-public/` and `www-domains/` belong on the web server.
 
 ## Several websites and updates
 
-Every website has its own directory with everything that belongs to it. Start Claude Code there, one chat per website. The plugin itself stores nothing about them.
+Every website has its own directory with everything that belongs to it. Start Claude Code or Codex there, one chat per website. The plugin itself stores nothing about them.
 
 By default, the plugin is installed for all directories. With `--scope local`, it is installed only for the current one, so websites can use different versions:
 
@@ -270,6 +286,13 @@ After changes to `google-search-console/` or to `--inventory` of the check progr
 
 The data formats also exist as [JSON Schemas](agent/schemas/README.md). After every change to a format, run `node tools/test-schemas.mjs`. It compares them with the descriptions, the examples and the example website. With the directory of a
 website, it checks that one as well.
+
+NoCMS is for Claude Code and Codex, and every change has to work in both:
+
+- `version` and `name` are the same in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` of a plugin.
+- Plugins are listed in both marketplaces, `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`.
+- Every `SKILL.md` begins with a paragraph "In Codex". If a skill needs something only Claude Code has, it says there what Codex does instead.
+- After changes to plugins or skills, run `python tools/test-codex.py`. It needs the Codex CLI and installs everything in a temporary profile.
 
 ## License
 

@@ -3,6 +3,8 @@ name: review-text
 description: Has texts of a NoCMS website checked by an independent agent for language, the style and structure rules of the website, the kind of text, the voice of the author, and quality. Use it before a text is published, after a published text was reworded, and when the user wants texts proofread or checked against the rules. Technical errors are the job of check-page, the rules themselves of editorial.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory. For `nocms:text-reviewer`, start a fresh subagent without inherited chat context for each text. Give it the absolute path to `agents/text-reviewer.md` under the plugin root as its read-only instructions plus the inputs below. If unavailable, report the missing independent review.
+
 # Independent check of texts
 
 Whoever has written a text overlooks its weaknesses. Therefore, an agent that does not know this conversation reads it before it is published. This also applies to texts the user has written.

@@ -3,6 +3,8 @@ name: customize
 description: Adapts a NoCMS website to its owner by defining additional metadata fields and own rules in config/. Use it when the user wants extra information on pages, articles, authors or images (such as a price or reading time), wants something to always or never apply to the website (such as required images), or wants to change or remove such customizations. Rules on how texts are written belong to editorial.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Customize a website
 
 Customizations belong to the website, in `config/` next to `data/`. Never change the files of the

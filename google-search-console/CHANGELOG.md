@@ -1,5 +1,9 @@
 # Changelog of nocms-google-search-console
 
+## 0.2.1
+
+- The module can also be installed in Codex, together with `nocms` 0.22.0 or newer. What it does stays the same.
+
 ## 0.2.0
 
 The module is now called `nocms-google-search-console`, before `nocms-search-console`, because other search engines have such tools as well. What it does stays the same.

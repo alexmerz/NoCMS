@@ -2,7 +2,7 @@
   "name": "Example.com",
   "baseUrl": "https://example.com",
   "formatVersion": 1,
-  "pluginVersion": "0.21.0",
+  "pluginVersion": "0.22.0",
   "render": "pure-static-html",
   "store": "files",
   "backend": "manual",
@@ -34,6 +34,7 @@
       "navigation": [
         { "label": "Home", "page": "index.md" },
         { "label": "Web", "category": "web" },
+        { "label": "Static websites", "page": "articles/benefits-of-static-websites.md" },
         { "label": "About", "page": "about.md" }
       ],
       "tagPath": "tags",
@@ -94,6 +95,7 @@
       "navigation": [
         { "label": "Start", "page": "index.md" },
         { "label": "Web", "category": "web" },
+        { "label": "Statische Websites", "page": "artikel/vorteile-statischer-websites.md" },
         { "label": "Über", "page": "ueber.md" }
       ],
       "tagPath": "schlagwoerter",

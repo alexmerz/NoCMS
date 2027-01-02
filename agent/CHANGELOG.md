@@ -2,8 +2,15 @@
 
 Every version has a section. "Websites" says what existing websites need. The `setup` skill reads it after an update.
 
-A new version needs a new `version` in `.claude-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
+A new version needs a new `version` in `.claude-plugin/plugin.json` and the same one in `.codex-plugin/plugin.json`. Without it, installed plugins are not updated. If the data format changes so that older
 versions can no longer read it, `formatVersion` goes up as well, and "Websites" describes the conversion.
+
+## 0.22.0
+
+- NoCMS also works as a plugin for Codex, with the same skills, modules and website files. The optional modules for the Google Search Console and the Bing Webmaster Tools are available there as well. See `docs/codex.md` in the repository.
+- The example website has a new article in both languages, about the benefits of a static website.
+
+**Websites:** nothing to do. The same website can be maintained with Claude Code and with Codex.
 
 ## 0.21.0
 

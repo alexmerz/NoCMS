@@ -3,6 +3,8 @@ name: blocks
 description: Creates, changes, lists, organizes, inserts or removes reusable blocks of a NoCMS website, such as a disclaimer, a product box or a summary box that appears in several articles. Use it when the user wants something to recur or always look the same, asks which blocks exist, wants to change a text everywhere at once, or when a passage repeats across pages.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Reusable blocks
 
 A block is content of its own that appears only inside pages and articles. It has no address. Besides its content it says
