@@ -68,6 +68,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | Order and content of overview pages, one preview image for the whole website | ✅ Tested | With `pure-static-html` |
 | History in files or in Git, restoring | ✅ Tested | Removing content for good, changing from one to the other |
 | Several people or agents in a shared Git repository | 🔨 Beta, the Git commands tried out with two copies | The questions in a conversation, a real website |
+| Agent with Gemini in the Google Cloud, as a [guide](docs/agentic-workflow-google-cloud.md) | ✅ Tested, on a real website, from fetching to the pull request | Automatic upload of a new article, the email after a failed run, a protected `main` |
 | Checks with the program | ✅ Tested | |
 | Upload with SFTP | ✅ Tested, on a real hosting | Other programs than the script it brings |
 | Independent reader for texts | ✅ Tested, once | The whole way from writing to publishing |
