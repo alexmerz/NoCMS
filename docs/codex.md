@@ -1,14 +1,24 @@
 # NoCMS for Codex
 
-Use a Codex CLI with the plugin commands and a local checkout of this repository. Run the following in the repository root, on a branch containing `.agents/plugins/marketplace.json`. Keep that checkout available for marketplace updates.
+You need a Codex CLI with the plugin commands. Install NoCMS directly from GitHub:
 
 ```sh
-codex plugin marketplace add .
+codex plugin marketplace add alexmerz/NoCMS
 codex plugin add nocms@nocms
-codex plugin list --json -m nocms
 ```
 
-Start a new session in the website directory. For the demo, open `example.com` and ask:
+`codex plugin list -m nocms` shows what is installed.
+
+To update, refresh the marketplace, install the plugin again and start a new session. Do the same for the optional plugins you use.
+
+```sh
+codex plugin marketplace upgrade nocms
+codex plugin add nocms@nocms
+```
+
+## First try
+
+Start a new session in the website directory. For the demo, clone this repository, open `example.com` and ask:
 
 > Use nocms:check-page to check this website. Summarize the findings here without changing files or publishing anything.
 
@@ -32,5 +42,7 @@ The [Codex marketplace](https://developers.openai.com/codex/plugins/build) point
 Each installed skill resolves paths relative to its own directory. The placeholder in shared instructions requires no shell environment variable. The review skill uses the existing reviewer instructions in an independent Codex subagent when available. A scheduled publication requires a client that supports a one-time task, permissions and access to the site at execution time. Installation schedules nothing and grants no deployment access.
 
 ## Test a checkout
+
+To use a local checkout instead of GitHub, for example to try out your own changes, run `codex plugin marketplace add .` in the root of the repository. Keep the checkout as long as you use the plugin.
 
 Run `python tools/test-codex.py` from the repository root with Python 3.10+, Node.js and the Codex CLI on PATH. It registers this checkout in a temporary CODEX_HOME, installs all three plugins, asks the Codex app server for enabled skills and checks the example with the installed checker. It does not start a model turn, connect external accounts or deploy the site.

@@ -103,7 +103,14 @@ You choose how the pages are made, and can change it later without losing conten
 
 ### Codex
 
-Follow the [Codex installation guide](docs/codex.md) to install the local marketplace and try the example website. Both clients use the same skills and website files.
+Run these commands in a terminal:
+
+```sh
+codex plugin marketplace add alexmerz/NoCMS
+codex plugin add nocms@nocms
+```
+
+Then start a new session. The [guide for Codex](docs/codex.md) describes updates, the optional modules and a first try with the example website. Claude Code and Codex use the same skills and website files.
 
 ### Claude Code
 
