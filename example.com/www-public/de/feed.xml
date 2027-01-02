@@ -8,6 +8,16 @@
     <language>de</language>
     <atom:link href="https://example.com/de/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Vorteile statischer Websites am Beispiel eines Spielplans</title>
+      <link>https://example.com/de/web/statische-webseiten/vorteile-statischer-websites/</link>
+      <guid isPermaLink="false">20270102-1</guid>
+      <description>Du kannst einen Spielplan vorab prüfen, dieselbe Datei an alle Fans ausliefern und bei Fehlern die vorige Fassung wiederherstellen.</description>
+      <category>Statische Webseiten</category>
+      <category>HTML</category>
+      <category>Markdown</category>
+      <pubDate>Sat, 02 Jan 2027 11:25:12 +0100</pubDate>
+    </item>
+    <item>
       <title>So entsteht eine Seite</title>
       <link>https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/</link>
       <guid isPermaLink="false">20261225-1</guid>

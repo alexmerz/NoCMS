@@ -8,6 +8,16 @@
     <language>en</language>
     <atom:link href="https://example.com/en/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>The benefits of a static website for a football fixture list</title>
+      <link>https://example.com/en/web/static-websites/benefits-of-static-websites/</link>
+      <guid isPermaLink="false">20270102-2</guid>
+      <description>You can check the fixture list before publishing, serve the same file to every fan and restore the previous version if something goes wrong.</description>
+      <category>Static websites</category>
+      <category>HTML</category>
+      <category>Markdown</category>
+      <pubDate>Sat, 02 Jan 2027 11:25:12 +0100</pubDate>
+    </item>
+    <item>
       <title>How a page is made</title>
       <link>https://example.com/en/web/static-websites/how-a-page-is-made/</link>
       <guid isPermaLink="false">20261224-5</guid>

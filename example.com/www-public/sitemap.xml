@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://example.com/de/autoren/jane-doe/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/de/datenschutz/</loc>
@@ -23,11 +23,11 @@
   </url>
   <url>
     <loc>https://example.com/de/schlagwoerter/html/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/de/schlagwoerter/markdown/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/de/ueber/</loc>
@@ -35,11 +35,11 @@
   </url>
   <url>
     <loc>https://example.com/de/web/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/de/web/statische-webseiten/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/de/web/statische-webseiten/so-entsteht-eine-seite/</loc>
@@ -55,7 +55,7 @@
   </url>
   <url>
     <loc>https://example.com/en/authors/jane-doe/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/en/embeds/</loc>
@@ -67,22 +67,30 @@
   </url>
   <url>
     <loc>https://example.com/en/tags/html/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/en/tags/markdown/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/en/web/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/en/web/static-websites/</loc>
-    <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
   <url>
     <loc>https://example.com/en/web/static-websites/how-a-page-is-made/</loc>
     <lastmod>2026-12-25T14:10:44+01:00</lastmod>
+  </url>
+  <url>
+    <loc>https://example.com/de/web/statische-webseiten/vorteile-statischer-websites/</loc>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
+  </url>
+  <url>
+    <loc>https://example.com/en/web/static-websites/benefits-of-static-websites/</loc>
+    <lastmod>2027-01-02T11:25:12+01:00</lastmod>
   </url>
 </urlset>
