@@ -3,6 +3,8 @@ name: publish-later
 description: Publishes a page or article of a NoCMS website, or a change to a public one, at a set time. Use it when the user names a future time, such as "publish this on Monday at 9" or "show the new prices from January 1", wants to see, move or cancel planned publications, when the time of a planned one has come or was missed, and when a scheduled task calls it.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory. Where the workflow names Claude as the scheduler, use Codex. For scheduled tasks use a supported one-time Codex automation if available. Confirm creation before reporting a schedule.
+
 # Publish later
 
 `publishAt` is the time at which something should be public: in the metadata of an unpublished page or article, or of a planned version of a public one, see "Changes to public content". The field only stores the wish: something has to act at that time. What this can be depends on the backend module.

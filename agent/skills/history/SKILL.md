@@ -3,6 +3,8 @@ name: history
 description: Shows how the content of a NoCMS website has changed and brings earlier states back. Use it when the user asks what changed, when or why, wants to compare versions, undo a change, restore an older version or a removed page, article, image or design, wants to remove something from the history for good, or wants to change where the history is stored.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # History
 
 `store` in `data/site.json` names the store module. Read `${CLAUDE_PLUGIN_ROOT}/store/README.md` and

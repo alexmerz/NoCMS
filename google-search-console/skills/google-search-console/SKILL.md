@@ -3,6 +3,8 @@ name: google-search-console
 description: Compares the data of the Google Search Console with the content of a NoCMS website, suggests improvements and makes those the user agrees to. Use it when the user wants to connect the Search Console, asks how the website or an article does in Google, which articles lose visitors, are not found or not indexed, which topics are missing, what to improve for the search, or whether an earlier change has helped.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory. Load the separate `nocms` plugin for `nocms:*` skills and resolve its root independently. If missing, ask for it before continuing.
+
 # Google Search Console
 
 Google knows which queries a website was shown for, at which position, and how often people clicked. This skill compares that with the content. It measures nothing on the website itself: no script, no cookie, nothing that needs a consent of the visitors. Never suggest tracking to fill gaps in the data.

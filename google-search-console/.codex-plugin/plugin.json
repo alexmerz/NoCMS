@@ -1,0 +1,16 @@
+{
+  "name": "nocms-google-search-console",
+  "version": "0.2.0",
+  "description": "Optional module for NoCMS: compares the data of the Google Search Console with the content of the website, suggests improvements and makes the ones the user agrees to",
+  "author": {
+    "name": "Alexander Merz"
+  },
+  "repository": "https://github.com/alexmerz/NoCMS",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "NoCMS Google Search Console",
+    "shortDescription": "Compare search performance with NoCMS content. Requires NoCMS.",
+    "category": "Productivity"
+  }
+}

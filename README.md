@@ -1,8 +1,8 @@
 # NoCMS
 
-**The CMS framework without a CMS.** Maintain a website by talking to Claude, without a CMS or a database, and without a build tool unless you want one.
+**The CMS framework without a CMS.** Maintain a website by talking to Claude or Codex, without a CMS or a database, and without a build tool unless you want one.
 
-NoCMS is a framework as a plugin for [Claude Code](https://claude.com/claude-code): a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
+NoCMS is a framework with plugins for [Claude Code](https://claude.com/claude-code) and [Codex](docs/codex.md): a foundation, not a finished system. It brings a content model, the workflows around it, and modules for output, history and hosting that
 you can exchange. What your website looks like and which rules it follows is up to you: you develop that together with Claude.
 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
@@ -100,7 +100,13 @@ You choose how the pages are made, and can change it later without losing conten
 
 ## Installation
 
-You need Claude Code. Run these commands in a terminal:
+### Codex
+
+Follow the [Codex installation guide](docs/codex.md) to install the local marketplace and try the example website. Both clients use the same skills and website files.
+
+### Claude Code
+
+Run these commands in a terminal:
 
 ```sh
 claude plugin marketplace add alexmerz/NoCMS

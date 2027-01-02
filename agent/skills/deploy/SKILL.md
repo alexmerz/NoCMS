@@ -3,6 +3,8 @@ name: deploy
 description: Brings the generated files of a NoCMS website to its web server or hosting service and checks the live website. Use it when the user wants to put the website online, upload or deploy it, choose or change the hosting, develop a backend module of their own for a server or service, or check whether the live website works, including HTTPS, redirects, removed addresses and the error page. Also use it to choose how redirects and statuses such as 410 take effect on the server. It does not generate pages (render).
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Put the website online
 
 `backend` in `data/site.json` names the backend module. Read `${CLAUDE_PLUGIN_ROOT}/backend/README.md` and then the `BACKEND.md` of the module: from

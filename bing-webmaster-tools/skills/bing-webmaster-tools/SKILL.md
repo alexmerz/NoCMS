@@ -3,6 +3,8 @@ name: bing-webmaster-tools
 description: Compares the data of the Bing Webmaster Tools with the content of a NoCMS website, suggests improvements and makes those the user agrees to. Use it when the user wants to connect Bing, asks how the website or an article does in Bing or Copilot, whether Bing finds and visits the pages, which pages have problems there, what to improve for Bing, or whether an earlier change has helped there.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory. Load the separate `nocms` plugin for `nocms:*` skills and resolve its root independently. If missing, ask for it before continuing.
+
 # Bing Webmaster Tools
 
 Bing knows which queries a website was shown for, at which position, how often people clicked, and which problems it had when visiting the pages. This skill compares that with the content. It measures nothing on the website itself: no script, no cookie, nothing that needs a consent of the visitors. Never suggest tracking to fill gaps in the data.

@@ -3,6 +3,8 @@ name: create-page
 description: Writes, changes or removes the pages and articles of a NoCMS website. Also use it to change the navigation, to add sources or links between articles, to translate content, to synchronize or separate its language versions, to create or change author profiles and the publisher, to add a language or versions of it for countries. To start a new website or change its settings, use setup. Recognizable by a directory with data/site.json, design/ and www-public/.
 ---
 
+**In Codex**, resolve the `CLAUDE_PLUGIN_ROOT` placeholder in all instructions and commands to the absolute path of `../..` from this installed skill directory. Quote paths and keep the website as the working directory.
+
 # Create or change a page
 
 ## Ground rules

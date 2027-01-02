@@ -1,0 +1,16 @@
+{
+  "name": "nocms",
+  "version": "0.21.0",
+  "description": "The CMS framework without a CMS, for static websites: content model, workflows and exchangeable modules for output, history and hosting",
+  "author": {
+    "name": "Alexander Merz"
+  },
+  "repository": "https://github.com/alexmerz/NoCMS",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "NoCMS",
+    "shortDescription": "Write, translate, render and check static websites.",
+    "category": "Productivity"
+  }
+}
