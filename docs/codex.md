@@ -1,4 +1,4 @@
-﻿# NoCMS for Codex
+# NoCMS for Codex
 
 Use a Codex CLI with the plugin commands and a local checkout of this repository. Run the following in the repository root, on a branch containing `.agents/plugins/marketplace.json`. Keep that checkout available for marketplace updates.
 

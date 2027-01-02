@@ -1,5 +1,9 @@
 # Changelog of nocms-bing-webmaster-tools
 
+## 0.1.1
+
+- The module can also be installed in Codex, together with `nocms` 0.22.0 or newer. What it does stays the same.
+
 ## 0.1.0
 
 First version. Needs `nocms` 0.18.0 or newer.

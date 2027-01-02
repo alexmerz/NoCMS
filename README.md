@@ -8,7 +8,7 @@ you can exchange. What your website looks like and which rules it follows is up 
 Your content is stored as plain Markdown and JSON files. You say what should change, and Claude
 writes the source, generates the pages, checks the result and records the change. You can read, copy and move all files without NoCMS.
 
-> **Status:** 0.21.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
+> **Status:** 0.22.0, an early version. The data format may still change. So far it has mainly been tried out on Windows.
 
 ## What it brings, and what you add
 
@@ -69,6 +69,7 @@ Claude does not invent facts, sources, credentials or legal texts. If something 
 | History in files or in Git, restoring | ✅ Tested | Removing content for good, changing from one to the other |
 | Several people or agents in a shared Git repository | 🔨 Beta, the Git commands tried out with two copies | The questions in a conversation, a real website |
 | Agent with Gemini in the Google Cloud, as a [guide](docs/agentic-workflow-google-cloud.md) | ✅ Tested, on a real website, from fetching to the pull request | Automatic upload of a new article, the email after a failed run, a protected `main` |
+| Use with [Codex](docs/codex.md) instead of Claude Code | 🔨 Beta, installation and the check program tried out | Maintaining a website in a conversation, the independent reader, uploads, planned publications, the modules for search engines |
 | Checks with the program | ✅ Tested | |
 | Upload with SFTP | ✅ Tested, on a real hosting | Other programs than the script it brings |
 | Independent reader for texts | ✅ Tested, once | The whole way from writing to publishing |
@@ -276,6 +277,13 @@ After changes to `google-search-console/` or to `--inventory` of the check progr
 
 The data formats also exist as [JSON Schemas](agent/schemas/README.md). After every change to a format, run `node tools/test-schemas.mjs`. It compares them with the descriptions, the examples and the example website. With the directory of a
 website, it checks that one as well.
+
+NoCMS is for Claude Code and Codex, and every change has to work in both:
+
+- `version` and `name` are the same in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` of a plugin.
+- Plugins are listed in both marketplaces, `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`.
+- Every `SKILL.md` begins with a paragraph "In Codex". If a skill needs something only Claude Code has, it says there what Codex does instead.
+- After changes to plugins or skills, run `python tools/test-codex.py`. It needs the Codex CLI and installs everything in a temporary profile.
 
 ## License
 

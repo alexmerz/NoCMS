@@ -27,7 +27,7 @@ If something is missing, do not stop at "Node.js is required". Find out the syst
 1. what is missing, what it is for, and that it is free of charge
 2. the exact steps for this computer, one after the other, with the command or the page to open, and which of them you can do yourself
 3. what changes: an update of Node.js can affect other projects on the computer. If there are any, suggest a version manager
-4. how to see that it worked, and whether Claude Code has to be restarted to find the new program
+4. how to see that it worked, and whether Claude Code or Codex has to be restarted to find the new program
 
 Install nothing without consent. This applies to Node.js and to the packages. If the user does not want it or it is not possible, such as on a computer managed by a company, offer `pure-static-html`.
 
