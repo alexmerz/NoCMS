@@ -34,7 +34,3 @@ Each installed skill resolves paths relative to its own directory. The placehold
 ## Test a checkout
 
 Run `python tools/test-codex.py` from the repository root with Python 3.10+, Node.js and the Codex CLI on PATH. It registers this checkout in a temporary CODEX_HOME, installs all three plugins, asks the Codex app server for enabled skills and checks the example with the installed checker. It does not start a model turn, connect external accounts or deploy the site.
-
-## Roadmap
-
-- [ ] **Generate Codex plugins automatically at release time.** Keep Codex-specific instructions in one place and insert them into packaged copies of the shared skills. Leave the original `SKILL.md` files unchanged. Estimated effort is medium. This adds a build step for maintainers.
